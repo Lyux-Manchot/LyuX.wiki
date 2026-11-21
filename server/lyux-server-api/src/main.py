@@ -294,6 +294,79 @@ def import_csv_endpoint(req: CsvImportRequest):
                 CLASSES_CATALOG[classe]["teachers"].append(uname)
     return {"success": True, "count": len(imported), "imported": imported, "dry_run": req.dry_run}
 
+
+class ChangeStudentClassRequest(BaseModel):
+    username: str
+    new_classe: str
+    new_subgroup: Optional[str] = "-"
+
+class RolloverRequest(BaseModel):
+    school_year: str
+    archive_terminales: bool = True
+    promote_students: bool = True
+
+@app.post("/api/v1/students/change-class")
+def change_student_class(req: ChangeStudentClassRequest):
+    user = next((u for u in TEST_USERS if u["username"] == req.username), None)
+    if not user:
+        raise HTTPException(status_code=404, detail="Élève introuvable")
+    
+    old_class = user.get("classe", "")
+    user["classe"] = req.new_classe
+    user["subgroup"] = req.new_subgroup or "-"
+    
+    # Update student counts in catalog
+    if old_class in CLASSES_CATALOG and CLASSES_CATALOG[old_class]["students_count"] > 0:
+        CLASSES_CATALOG[old_class]["students_count"] -= 1
+    if req.new_classe in CLASSES_CATALOG:
+        CLASSES_CATALOG[req.new_classe]["students_count"] += 1
+        
+    return {"success": True, "username": req.username, "old_class": old_class, "new_class": req.new_classe, "subgroup": req.new_subgroup}
+
+@app.post("/api/v1/rollover/simulate")
+def simulate_rollover(req: RolloverRequest):
+    promoted = []
+    archived = []
+    for u in TEST_USERS:
+        if u.get("role") == "eleve":
+            cls = u.get("classe", "")
+            if "TERM" in cls.upper() or "TG" in cls.upper():
+                archived.append({"username": u["username"], "name": u["display_name"], "classe": cls, "action": "Archivage (Sortant)"})
+            elif "1G" in cls.upper() or "1ERE" in cls.upper():
+                promoted.append({"username": u["username"], "name": u["display_name"], "from": cls, "to": "TG1", "action": "Promotion en Terminale"})
+            elif "2NDE" in cls.upper():
+                promoted.append({"username": u["username"], "name": u["display_name"], "from": cls, "to": "1G1", "action": "Promotion en Première"})
+    return {
+        "success": True,
+        "school_year": req.school_year,
+        "summary": {
+            "promoted_count": len(promoted),
+            "archived_count": len(archived),
+            "total_students": len([u for u in TEST_USERS if u.get("role") == "eleve"])
+        },
+        "promoted": promoted,
+        "archived": archived
+    }
+
+@app.post("/api/v1/rollover/apply")
+def apply_rollover(req: RolloverRequest):
+    count_promoted = 0
+    count_archived = 0
+    for u in TEST_USERS:
+        if u.get("role") == "eleve":
+            cls = u.get("classe", "")
+            if "TERM" in cls.upper() or "TG" in cls.upper():
+                u["classe"] = "Anciens Élèves (Archivés)"
+                u["subgroup"] = "Sortant"
+                count_archived += 1
+            elif "1G" in cls.upper() or "1ERE" in cls.upper():
+                u["classe"] = "TG1"
+                count_promoted += 1
+            elif "2NDE" in cls.upper():
+                u["classe"] = "1G1"
+                count_promoted += 1
+    return {"success": True, "message": f"Bascule {req.school_year} appliquée avec succès ({count_promoted} promus, {count_archived} archivés)."}
+
 @app.get("/api/v1/rooms")
 def list_rooms():
     return ROOM_CATALOG

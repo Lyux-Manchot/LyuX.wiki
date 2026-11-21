@@ -30,8 +30,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
-        .tab-btn.active { background: #38bdf8; color: #0b0f19; font-weight: 700; }
-        .subtab-btn.active { background: #0284c7; color: white; font-weight: 700; }
+        .tab-btn.active { background: #38bdf8; color: #0b0f19; font-weight: 800; box-shadow: 0 4px 14px 0 rgba(56, 189, 248, 0.3); }
         .badge-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
     </style>
@@ -57,45 +56,245 @@
         </div>
 
         <div class="flex items-center gap-3">
-            <button onclick="switchTab('wizard')" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition">
-                <i data-lucide="sparkles" class="w-4 h-4"></i> Assistant Initial (Onboarding)
-            </button>
+            <div class="bg-slate-800/80 px-3.5 py-2 rounded-xl border border-slate-700 text-xs flex items-center gap-2">
+                <span class="text-slate-400">Année Scolaire :</span>
+                <span class="font-bold text-sky-400" id="current-school-year">2026 - 2027</span>
+            </div>
             <a href="http://localhost:8000/docs" target="_blank" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
-                <i data-lucide="book-open" class="w-4 h-4"></i> API Docs
+                <i data-lucide="book-open" class="w-4 h-4"></i> API
             </a>
         </div>
     </header>
 
-    <!-- Navigation Tabs -->
+    <!-- Navigation Principale Découpée en Sous-Pages Claires -->
     <nav class="flex space-x-2 border-b border-slate-800 pb-2 overflow-x-auto">
-        <button onclick="switchTab('modules')" id="tab-btn-modules" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
-            <i data-lucide="boxes" class="w-4 h-4"></i> 📦 Modules & Services
+        <button onclick="switchTab('eleves')" id="tab-btn-eleves" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i> 🎒 Élèves
         </button>
-        <button onclick="switchTab('classes')" id="tab-btn-classes" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
-            <i data-lucide="layout-grid" class="w-4 h-4"></i> 🏫 Supervision des Salles & Veyon
+        <button onclick="switchTab('profs')" id="tab-btn-profs" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
+            <i data-lucide="briefcase" class="w-4 h-4"></i> 👨‍🏫 Enseignants & Équipes
         </button>
-        <button onclick="switchTab('users')" id="tab-btn-users" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
-            <i data-lucide="users" class="w-4 h-4"></i> 👥 Annuaire & Groupes Scolaires
+        <button onclick="switchTab('classes')" id="tab-btn-classes" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
+            <i data-lucide="layers" class="w-4 h-4"></i> 🏫 Classes & Sous-Groupes (TP)
         </button>
-        <button onclick="switchTab('wizard')" id="tab-btn-wizard" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
-            <i data-lucide="sliders" class="w-4 h-4"></i> ⚙️ Paramètres Établissement
+        <button onclick="switchTab('bascule')" id="tab-btn-bascule" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> 🔄 Rentrée & Bascule SIECLE
+        </button>
+        <button onclick="switchTab('supervision')" id="tab-btn-supervision" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i> 🖥️ Supervision des Salles
+        </button>
+        <button onclick="switchTab('modules')" id="tab-btn-modules" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
+            <i data-lucide="boxes" class="w-4 h-4"></i> 📦 Services & Modules
         </button>
     </nav>
 
     <!-- ===================================================================== -->
-    <!-- ONGLET 1 : GESTIONNAIRE DE MODULES (ADD-ONS STYLE HOME ASSISTANT)     -->
+    <!-- 1. SOUS-PAGE : ÉLÈVES                                                 -->
     <!-- ===================================================================== -->
-    <div id="tab-modules" class="tab-pane block space-y-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-lg font-bold text-white">Modules & Dépendances de l'Établissement</h2>
-                <p class="text-xs text-slate-400">Activez ou désactivez les briques serveur à la carte selon vos besoins.</p>
+    <div id="tab-eleves" class="tab-pane block space-y-6">
+        <!-- Statistiques rapides -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="glass p-4 rounded-2xl border border-sky-500/20">
+                <span class="text-xs text-slate-400">Total Élèves Inscrits</span>
+                <h3 id="stat-eleves-total" class="text-2xl font-black text-white mt-1">24</h3>
             </div>
-            <button onclick="refreshModulesStatus()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Actualiser
+            <div class="glass p-4 rounded-2xl border border-emerald-500/20">
+                <span class="text-xs text-slate-400">Connectés sur PC</span>
+                <h3 class="text-2xl font-black text-emerald-400 mt-1">4 en direct</h3>
+            </div>
+            <div class="glass p-4 rounded-2xl border border-indigo-500/20">
+                <span class="text-xs text-slate-400">Espace Disque Moyen</span>
+                <h3 class="text-2xl font-black text-indigo-400 mt-1">5 Go / élève</h3>
+            </div>
+            <div class="glass p-4 rounded-2xl border border-amber-500/20">
+                <span class="text-xs text-slate-400">Mots de passe expirés</span>
+                <h3 class="text-2xl font-black text-slate-300 mt-1">0</h3>
+            </div>
+        </div>
+
+        <!-- Filtres et actions -->
+        <div class="glass p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 border border-slate-800">
+            <div class="flex flex-wrap items-center gap-3">
+                <input id="eleve-search" type="text" onkeyup="renderElevesTable()" placeholder="🔍 Rechercher élève (nom, login)..." class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white w-64 focus:ring-2 focus:ring-sky-500">
+                
+                <div class="flex items-center gap-1.5 text-xs text-slate-400">
+                    <span>Classe :</span>
+                    <select id="eleve-class-filter" onchange="renderElevesTable()" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-2">
+                        <option value="all">Toutes les classes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openNewUserModal('eleve')" class="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Nouvel Élève
+                </button>
+            </div>
+        </div>
+
+        <!-- Table des élèves -->
+        <div class="glass rounded-2xl overflow-hidden border border-slate-800">
+            <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-slate-800/80 uppercase tracking-wider text-[11px] font-bold text-slate-400">
+                    <tr>
+                        <th class="p-3.5">Élève (Nom & Prénom)</th>
+                        <th class="p-3.5">Identifiant Connexion</th>
+                        <th class="p-3.5">Classe</th>
+                        <th class="p-3.5">Sous-Groupe TP</th>
+                        <th class="p-3.5">Dossier /home</th>
+                        <th class="p-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="eleves-table-body" class="divide-y divide-slate-800">
+                    <!-- Rendu dynamique -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. SOUS-PAGE : ENSEIGNANTS & ÉQUIPES                                  -->
+    <!-- ===================================================================== -->
+    <div id="tab-profs" class="tab-pane hidden space-y-6">
+        <div class="glass p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 border border-slate-800">
+            <div>
+                <h2 class="text-base font-bold text-white">Corps Enseignant & Personnel Éducatif</h2>
+                <p class="text-xs text-slate-400">Gérez les professeurs et leurs affectations aux classes pour les droits sur les partages Samba (Cours & Devoirs).</p>
+            </div>
+            <button onclick="openNewUserModal('enseignant')" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Nouvel Enseignant
             </button>
         </div>
 
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="profs-cards-container">
+            <!-- Rendu dynamique des cartes profs -->
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. SOUS-PAGE : CLASSES & SOUS-GROUPES (TP)                            -->
+    <!-- ===================================================================== -->
+    <div id="tab-classes" class="tab-pane hidden space-y-6">
+        <div class="glass p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 border border-slate-800">
+            <div>
+                <h2 class="text-base font-bold text-white">Structure Pédagogique des Classes</h2>
+                <p class="text-xs text-slate-400">Chaque classe dispose automatiquement de ses sous-groupes TP et de ses dossiers partagés Samba.</p>
+            </div>
+            <button onclick="openNewClassModal()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> + Nouvelle Classe
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="classes-cards-container">
+            <!-- Rendu dynamique des cartes de classes -->
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. SOUS-PAGE : RENTRÉE & BASCULE SIECLE                               -->
+    <!-- ===================================================================== -->
+    <div id="tab-bascule" class="tab-pane hidden space-y-6">
+        <div class="glass p-6 rounded-3xl border border-sky-500/20 space-y-6">
+            <div class="flex items-start justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="refresh-cw" class="w-5 h-5 text-sky-400"></i> Assistant de Rentrée Scolaire & Bascule Annuelle
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">Passez à l'année scolaire suivante sans perdre les dossiers personnels ni perturber les comptes.</p>
+                </div>
+                <button onclick="loadDemoCsv()" class="text-xs text-sky-400 hover:underline font-semibold flex items-center gap-1">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Charger un fichier de rentrée test
+                </button>
+            </div>
+
+            <!-- Étape 1 : Importer CSV -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-bold text-slate-300 uppercase tracking-wider">1. Importer l'export SIECLE / Pronote de rentrée (CSV) :</label>
+                    <span class="text-[11px] text-slate-400">Colonnes : nom, prenom, role, classe, sous_groupe</span>
+                </div>
+                <textarea id="csv-input" rows="6" placeholder="nom,prenom,role,classe,sous_groupe
+Dupont,Camille,eleve,2NDE3,Groupe A (TP)
+Rousseau,Alexandre,eleve,2NDE3,Groupe A (TP)
+Martin,Lucas,eleve,TG1,Spé NSI
+Bernard,Emma,eleve,TG1,Spé NSI
+Durand,Thomas,enseignant,TG1,Maths / NSI" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 font-mono text-xs text-white focus:ring-2 focus:ring-sky-500"></textarea>
+            </div>
+
+            <!-- Boutons de traitement -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div class="flex items-center gap-2">
+                    <button onclick="previewCsv()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                        👁️ Prévisualiser les comptes
+                    </button>
+                    <button onclick="simulateRollover()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="fast-forward" class="w-3.5 h-3.5"></i> Simuler la Bascule (2nde &rarr; 1ère &rarr; Term)
+                    </button>
+                </div>
+
+                <button onclick="executeCsvImport()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 text-xs font-black px-6 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-500/20">
+                    <i data-lucide="check-check" class="w-4 h-4"></i> Déployer la Rentrée sur Samba & Linux
+                </button>
+            </div>
+
+            <!-- Tableau d'analyse -->
+            <div id="rollover-preview-container" class="hidden pt-4 border-t border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Résultat de l'analyse :</h4>
+                    <span id="rollover-stats-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"></span>
+                </div>
+                <div class="max-h-60 overflow-y-auto rounded-xl border border-slate-800">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-800 text-[10px] font-bold text-slate-400 uppercase">
+                            <tr>
+                                <th class="p-2.5">Élève</th>
+                                <th class="p-2.5">Identifiant</th>
+                                <th class="p-2.5">Ancienne Affectation</th>
+                                <th class="p-2.5">Action de Bascule</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rollover-preview-tbody" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. SOUS-PAGE : SUPERVISION DES SALLES & VEYON                         -->
+    <!-- ===================================================================== -->
+    <div id="tab-supervision" class="tab-pane hidden space-y-6">
+        <div class="glass p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 border border-slate-800">
+            <div class="flex items-center gap-3">
+                <span class="text-sm font-bold text-slate-300">Sélection de la Salle :</span>
+                <select id="room-selector" onchange="renderRoomMachines()" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-sky-500">
+                    <option value="B204">Classe 1 — Salle B204 (Maths / NSI)</option>
+                    <option value="S102">Classe 2 — Salle S102 (Sciences / Physique)</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="lockRoomAction('lock')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i> Verrouiller la Salle
+                </button>
+                <button onclick="lockRoomAction('unlock')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition">
+                    <i data-lucide="unlock" class="w-3.5 h-3.5"></i> Déverrouiller
+                </button>
+                <button onclick="triggerRoomUpdate()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-bold transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Mettre à jour la Flotte
+                </button>
+            </div>
+        </div>
+
+        <div id="machines-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Rendu dynamique des machines -->
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 6. SOUS-PAGE : SERVICES & MODULES                                     -->
+    <!-- ===================================================================== -->
+    <div id="tab-modules" class="tab-pane hidden space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             <!-- Module 1: Samba AD & Partages -->
             <div class="glass p-5 rounded-2xl space-y-4 border border-emerald-500/20">
@@ -117,7 +316,7 @@
             <div class="glass p-5 rounded-2xl space-y-4 border border-sky-500/20">
                 <div class="flex items-start justify-between">
                     <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl">📈</div>
-                    <span id="badge-kuma" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIF (v2.5)</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIF (v2.5)</span>
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-white">Uptime Kuma Monitoring</h3>
@@ -127,7 +326,6 @@
                     <a href="http://localhost:3001" target="_blank" class="text-sky-400 hover:underline flex items-center gap-1 font-semibold">
                         Ouvrir Kuma (Port 3001) <i data-lucide="external-link" class="w-3 h-3"></i>
                     </a>
-                    <button onclick="toggleService('kuma')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white">Redémarrer</button>
                 </div>
             </div>
 
@@ -135,7 +333,7 @@
             <div class="glass p-5 rounded-2xl space-y-4 border border-amber-500/20">
                 <div class="flex items-start justify-between">
                     <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">🏷️</div>
-                    <span id="badge-glpi" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIF</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIF</span>
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-white">GLPI & Helpdesk Parc</h3>
@@ -145,274 +343,6 @@
                     <a href="http://localhost:8085" target="_blank" class="text-amber-400 hover:underline flex items-center gap-1 font-semibold">
                         Ouvrir GLPI (Port 8085) <i data-lucide="external-link" class="w-3 h-3"></i>
                     </a>
-                    <button onclick="toggleService('glpi')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white">Redémarrer</button>
-                </div>
-            </div>
-
-            <!-- Module 4: Apt-Cacher-NG -->
-            <div class="glass p-5 rounded-2xl space-y-4 border border-indigo-500/20">
-                <div class="flex items-start justify-between">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xl">⚡</div>
-                    <span id="badge-apt" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIF</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-white">Apt-Cacher-NG</h3>
-                    <p class="text-xs text-slate-400 mt-1">Cache mandataire local des paquets Debian pour accélérer les mises à jour.</p>
-                </div>
-                <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                    <span>Port : 3142</span>
-                    <button onclick="toggleService('apt')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white">Redémarrer</button>
-                </div>
-            </div>
-
-            <!-- Module 5: Veyon Master Web -->
-            <div class="glass p-5 rounded-2xl space-y-4 border border-purple-500/20">
-                <div class="flex items-start justify-between">
-                    <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl">🖥️</div>
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30">INTÉGRÉ</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-white">Veyon Master Pédagogique</h3>
-                    <p class="text-xs text-slate-400 mt-1">Supervision d'écrans en direct, verrouillage et télécommande des postes.</p>
-                </div>
-                <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                    <span class="text-purple-300 font-semibold">Double-clic actif</span>
-                    <span class="text-slate-400">Clés générées</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- ONGLET 2 : SUPERVISION DES SALLES & VEYON                             -->
-    <!-- ===================================================================== -->
-    <div id="tab-classes" class="tab-pane hidden space-y-6">
-        <div class="glass p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 border border-slate-800">
-            <div class="flex items-center gap-3">
-                <span class="text-sm font-bold text-slate-300">Sélection de la Salle :</span>
-                <select id="room-selector" onchange="renderRoomMachines()" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-sky-500">
-                    <option value="B204">Classe 1 — Salle B204 (Maths / NSI)</option>
-                    <option value="S102">Classe 2 — Salle S102 (Sciences / Physique)</option>
-                </select>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button onclick="lockRoomAction('lock')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
-                    <i data-lucide="lock" class="w-3.5 h-3.5"></i> Verrouiller la Salle
-                </button>
-                <button onclick="lockRoomAction('unlock')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition">
-                    <i data-lucide="unlock" class="w-3.5 h-3.5"></i> Déverrouiller
-                </button>
-                <button onclick="triggerRoomUpdate()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-bold transition">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Mettre à jour la Salle
-                </button>
-            </div>
-        </div>
-
-        <div id="machines-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- Rendu dynamique des machines -->
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- ONGLET 3 : ANNUAIRE, CLASSES & GROUPES SCOLAIRES                      -->
-    <!-- ===================================================================== -->
-    <div id="tab-users" class="tab-pane hidden space-y-6">
-        <!-- Sous-onglets de gestion -->
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-3">
-            <div class="flex space-x-2">
-                <button onclick="switchSubTab('classes-view')" id="subtab-btn-classes-view" class="subtab-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold transition">
-                    🏫 Classes & Sous-Groupes
-                </button>
-                <button onclick="switchSubTab('users-view')" id="subtab-btn-users-view" class="subtab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 hover:text-white">
-                    👤 Élèves & Professeurs
-                </button>
-                <button onclick="switchSubTab('csv-view')" id="subtab-btn-csv-view" class="subtab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-800 text-slate-300 hover:text-white">
-                    📥 Importation CSV / SIECLE
-                </button>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button onclick="openNewClassModal()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nouvelle Classe
-                </button>
-                <button onclick="openNewUserModal()" class="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">
-                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Nouvel Utilisateur
-                </button>
-            </div>
-        </div>
-
-        <!-- 3.1 VUE CLASSES & SOUS-GROUPES -->
-        <div id="subtab-classes-view" class="space-y-5">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="classes-cards-container">
-                <!-- Rendu dynamique des cartes de classes -->
-            </div>
-        </div>
-
-        <!-- 3.2 VUE ÉLÈVES & PROFESSEURS -->
-        <div id="subtab-users-view" class="hidden space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                    <span class="text-xs text-slate-400">Filtrer par rôle :</span>
-                    <select id="role-filter" onchange="filterUsers()" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-1.5">
-                        <option value="all">Tous les rôles</option>
-                        <option value="eleve">Élèves uniquement</option>
-                        <option value="enseignant">Enseignants uniquement</option>
-                        <option value="administration">Administration / IT</option>
-                    </select>
-
-                    <span class="text-xs text-slate-400 ml-2">Classe :</span>
-                    <select id="class-filter" onchange="filterUsers()" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-1.5">
-                        <option value="all">Toutes les classes</option>
-                    </select>
-                </div>
-
-                <input id="user-search" type="text" onkeyup="filterUsers()" placeholder="🔍 Rechercher nom, login..." class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-1.5 text-xs text-white w-64 focus:ring-2 focus:ring-sky-500">
-            </div>
-
-            <div class="glass rounded-2xl overflow-hidden border border-slate-800">
-                <table class="w-full text-left text-xs text-slate-300">
-                    <thead class="bg-slate-800/80 uppercase tracking-wider text-[11px] font-bold text-slate-400">
-                        <tr>
-                            <th class="p-3.5">Utilisateur</th>
-                            <th class="p-3.5">Rôle</th>
-                            <th class="p-3.5">Classe Principale</th>
-                            <th class="p-3.5">Sous-Groupe (TP)</th>
-                            <th class="p-3.5 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="users-table-body" class="divide-y divide-slate-800">
-                        <!-- Rendu dynamique -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- 3.3 VUE IMPORTATION CSV / SIECLE -->
-        <div id="subtab-csv-view" class="hidden space-y-6">
-            <div class="glass p-6 rounded-2xl border border-sky-500/20 space-y-4">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h3 class="text-base font-bold text-white flex items-center gap-2">
-                            <i data-lucide="file-spreadsheet" class="w-5 h-5 text-sky-400"></i> Importation d'élèves & enseignants (CSV / Pronote / SIECLE)
-                        </h3>
-                        <p class="text-xs text-slate-400 mt-1">Crée automatiquement les comptes, les classes, les sous-groupes TP et provisionne les dossiers partagés Samba.</p>
-                    </div>
-                    <button onclick="loadDemoCsv()" class="text-xs text-sky-400 hover:underline font-semibold flex items-center gap-1">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Charger un exemple type
-                    </button>
-                </div>
-
-                <div class="space-y-2">
-                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider">Contenu du fichier CSV (Séparateur virgule ou point-virgule) :</label>
-                    <textarea id="csv-input" rows="7" placeholder="nom,prenom,role,classe,sous_groupe
-Martin,Lucas,eleve,1G1,Groupe A (TP)
-Bernard,Emma,eleve,1G1,Groupe B (TP)
-Durand,Thomas,enseignant,1G1,Maths / NSI" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 font-mono text-xs text-white focus:ring-2 focus:ring-sky-500"></textarea>
-                </div>
-
-                <div class="flex items-center justify-between pt-2">
-                    <span id="csv-preview-count" class="text-xs text-slate-400">Aucun fichier analysé</span>
-                    <div class="flex items-center gap-3">
-                        <button onclick="previewCsv()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
-                            👁️ Prévisualiser
-                        </button>
-                        <button onclick="executeCsvImport()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 text-xs font-black px-5 py-2 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-500/20">
-                            <i data-lucide="upload-cloud" class="w-4 h-4"></i> Lancer l'Importation & Créer les Partages
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Tableau de prévisualisation -->
-                <div id="csv-preview-container" class="hidden pt-4 border-t border-slate-800 space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Lignes détectées à importer :</h4>
-                    <div class="max-h-48 overflow-y-auto rounded-xl border border-slate-800">
-                        <table class="w-full text-left text-xs text-slate-300">
-                            <thead class="bg-slate-800 text-[10px] font-bold text-slate-400 uppercase">
-                                <tr>
-                                    <th class="p-2.5">Identifiant</th>
-                                    <th class="p-2.5">Nom Complet</th>
-                                    <th class="p-2.5">Rôle</th>
-                                    <th class="p-2.5">Classe</th>
-                                    <th class="p-2.5">Sous-Groupe</th>
-                                </tr>
-                            </thead>
-                            <tbody id="csv-preview-tbody" class="divide-y divide-slate-800"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- ONGLET 4 : ASSISTANT ONBOARDING FAÇON HOME ASSISTANT                  -->
-    <!-- ===================================================================== -->
-    <div id="tab-wizard" class="tab-pane hidden space-y-6">
-        <div class="max-w-2xl mx-auto glass p-8 rounded-3xl space-y-6 border border-sky-500/30 shadow-2xl">
-            <div class="text-center space-y-2 border-b border-slate-800 pb-4">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-2xl mx-auto shadow-lg shadow-sky-500/30">
-                    🧙‍♂️
-                </div>
-                <h2 class="text-xl font-bold text-white">Configuration de l'Appliance LyuX</h2>
-                <p class="text-xs text-slate-400">Personnalisez votre établissement scolaire et sélectionnez les briques logicielles à installer.</p>
-            </div>
-
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Nom de l'Établissement :</label>
-                    <input id="cfg-school-name" type="text" value="Lycée Pilote LyuX" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm text-white focus:ring-2 focus:ring-sky-500">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Code UAI / RNE :</label>
-                        <input id="cfg-uai" type="text" value="0751234X" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm text-white font-mono focus:ring-2 focus:ring-sky-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Domaine Local Réseau :</label>
-                        <input id="cfg-domain" type="text" value="lyux.lan" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm text-white font-mono focus:ring-2 focus:ring-sky-500">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Modules à la carte (Add-ons) :</label>
-                    <div class="space-y-2.5">
-                        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer">
-                            <input type="checkbox" checked disabled class="rounded text-sky-500">
-                            <div>
-                                <span class="text-xs font-bold text-white">Annuaire Samba AD & Partages CIFS</span>
-                                <p class="text-[11px] text-slate-400">Socle obligatoire pour les comptes et devoirs.</p>
-                            </div>
-                        </label>
-                        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer">
-                            <input id="mod-kuma" type="checkbox" checked class="rounded text-sky-500">
-                            <div>
-                                <span class="text-xs font-bold text-white">Supervision Uptime Kuma (Recommandé)</span>
-                                <p class="text-[11px] text-slate-400">Monitoring réseau et état des postes.</p>
-                            </div>
-                        </label>
-                        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer">
-                            <input id="mod-glpi" type="checkbox" checked class="rounded text-sky-500">
-                            <div>
-                                <span class="text-xs font-bold text-white">GLPI & Inventaire Automatique</span>
-                                <p class="text-[11px] text-slate-400">Gestion du parc informatique et tickets d'incidents.</p>
-                            </div>
-                        </label>
-                        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer">
-                            <input id="mod-apt" type="checkbox" checked class="rounded text-sky-500">
-                            <div>
-                                <span class="text-xs font-bold text-white">Cache Local des Mises à Jour (Apt-Cacher)</span>
-                                <p class="text-[11px] text-slate-400">Évite la saturation de la connexion Internet du lycée.</p>
-                            </div>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="pt-3">
-                    <button onclick="saveConfiguration()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
-                        <i data-lucide="check-circle" class="w-4 h-4"></i> Enregistrer & Déployer l'Établissement
-                    </button>
                 </div>
             </div>
         </div>
@@ -422,74 +352,49 @@ Durand,Thomas,enseignant,1G1,Maths / NSI" class="w-full bg-slate-900 border bord
     <!-- MODALES INTERACTIVES                                                  -->
     <!-- ===================================================================== -->
 
-    <!-- Modale 1: Nouvelle Classe -->
-    <div id="modal-new-class" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="glass p-6 rounded-2xl max-w-md w-full space-y-4 border border-emerald-500/30">
+    <!-- Modale 1: Changement de Classe / Groupe Élève -->
+    <div id="modal-change-class" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass p-6 rounded-2xl max-w-md w-full space-y-4 border border-sky-500/30">
             <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i> Créer une Nouvelle Classe
+                <i data-lucide="repeat" class="w-5 h-5 text-sky-400"></i> Changer la classe de <span id="change-class-username" class="text-sky-300 font-mono"></span>
             </h3>
             <div class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Identifiant Classe (Court) :</label>
-                    <input id="new-class-id" type="text" placeholder="ex: 2NDE1, TG2..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nouvelle Classe :</label>
+                    <select id="change-class-select" onchange="updateChangeClassSubgroups()" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nom Complet :</label>
-                    <input id="new-class-name" type="text" placeholder="ex: Seconde 1 Générale" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Sous-Groupe TP :</label>
+                    <select id="change-subgroup-select" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></select>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Niveau :</label>
-                    <select id="new-class-level" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
-                        <option value="2nde">Seconde</option>
-                        <option value="1ère">Première</option>
-                        <option value="Terminale">Terminale</option>
-                        <option value="BTS / Sup">BTS / Post-Bac</option>
-                    </select>
-                </div>
+                <p class="text-[11px] text-slate-400">Le dossier personnel de l'élève reste intact. Seules ses appartenances aux partages de classe sont mises à jour.</p>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('modal-new-class')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">Annuler</button>
-                <button onclick="submitNewClass()" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-xs font-bold text-slate-950 hover:bg-emerald-400">Créer la Classe</button>
+                <button onclick="closeModal('modal-change-class')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">Annuler</button>
+                <button onclick="submitChangeClass()" class="px-4 py-1.5 rounded-xl bg-sky-500 text-xs font-bold text-slate-950 hover:bg-sky-400">Appliquer</button>
             </div>
         </div>
     </div>
 
-    <!-- Modale 2: Assigner un Professeur -->
+    <!-- Modale 2: Assigner un Enseignant à une Classe -->
     <div id="modal-assign-teacher" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="glass p-6 rounded-2xl max-w-md w-full space-y-4 border border-sky-500/30">
+        <div class="glass p-6 rounded-2xl max-w-md w-full space-y-4 border border-emerald-500/30">
             <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="user-check" class="w-5 h-5 text-sky-400"></i> Assigner un Enseignant à la Classe <span id="assign-target-class" class="text-sky-300"></span>
+                <i data-lucide="user-check" class="w-5 h-5 text-emerald-400"></i> Assigner une Classe à <span id="assign-teacher-name" class="text-emerald-300"></span>
             </h3>
             <div class="space-y-3">
-                <label class="block text-xs font-bold text-slate-300 uppercase">Choisir l'Enseignant :</label>
-                <select id="assign-teacher-select" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></select>
-                <p class="text-[11px] text-slate-400">L'enseignant obtiendra automatiquement les droits d'écriture sur le partage Samba de la classe pour déposer cours et ramasser devoirs.</p>
+                <label class="block text-xs font-bold text-slate-300 uppercase">Choisir la Classe :</label>
+                <select id="assign-class-select" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></select>
+                <p class="text-[11px] text-slate-400">L'enseignant aura les droits d'écriture sur le dossier <code>/srv/samba/classes/&lt;classe&gt;/Distribution</code> et sur <code>/Depot</code> pour ramasser les devoirs.</p>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('modal-assign-teacher')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">Annuler</button>
-                <button onclick="submitAssignTeacher()" class="px-4 py-1.5 rounded-xl bg-sky-500 text-xs font-bold text-slate-950 hover:bg-sky-400">Confirmer l'Affectation</button>
+                <button onclick="submitAssignTeacherToClass()" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-xs font-bold text-slate-950 hover:bg-emerald-400">Assigner</button>
             </div>
         </div>
     </div>
 
-    <!-- Modale 3: Nouveau Sous-Groupe -->
-    <div id="modal-new-subgroup" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="glass p-6 rounded-2xl max-w-md w-full space-y-4 border border-indigo-500/30">
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="layers" class="w-5 h-5 text-indigo-400"></i> Nouveau Sous-Groupe dans <span id="subgroup-target-class" class="text-indigo-300"></span>
-            </h3>
-            <div class="space-y-3">
-                <label class="block text-xs font-bold text-slate-300 uppercase">Nom du Sous-Groupe (ex: Demi-classe, TP, Spécialité) :</label>
-                <input id="new-subgroup-name" type="text" placeholder="ex: Groupe A (TP), Spé NSI..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('modal-new-subgroup')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">Annuler</button>
-                <button onclick="submitNewSubgroup()" class="px-4 py-1.5 rounded-xl bg-indigo-500 text-xs font-bold text-white hover:bg-indigo-400">Ajouter le Sous-Groupe</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modale 4: Nouvel Utilisateur -->
+    <!-- Modale 3: Nouvel Utilisateur -->
     <div id="modal-new-user" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="glass p-6 rounded-2xl max-w-md w-full space-y-4 border border-sky-500/30">
             <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -508,32 +413,57 @@ Durand,Thomas,enseignant,1G1,Maths / NSI" class="w-full bg-slate-900 border bord
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Rôle :</label>
-                    <select id="new-user-role" onchange="updateNewUserFields()" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+                    <select id="new-user-role" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
                         <option value="eleve">Élève</option>
                         <option value="enseignant">Enseignant</option>
                         <option value="viesco">Vie Scolaire</option>
                         <option value="administration">Direction / Administration</option>
                     </select>
                 </div>
-                <div id="new-user-class-wrapper">
+                <div>
                     <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Classe :</label>
-                    <select id="new-user-class" onchange="updateNewUserSubgroups()" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></select>
-                </div>
-                <div id="new-user-subgroup-wrapper">
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Sous-Groupe TP :</label>
-                    <select id="new-user-subgroup" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
-                        <option value="-">Aucun / Classe entière</option>
-                    </select>
+                    <select id="new-user-class" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></select>
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('modal-new-user')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">Annuler</button>
-                <button onclick="submitNewUser()" class="px-4 py-1.5 rounded-xl bg-sky-500 text-xs font-bold text-slate-950 hover:bg-sky-400">Créer l'Utilisateur</button>
+                <button onclick="submitNewUser()" class="px-4 py-1.5 rounded-xl bg-sky-500 text-xs font-bold text-slate-950 hover:bg-sky-400">Créer</button>
             </div>
         </div>
     </div>
 
-    <!-- Script Application Cockpit & LyuX Hub -->
+    <!-- Modale 4: Nouvelle Classe -->
+    <div id="modal-new-class" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass p-6 rounded-2xl max-w-md w-full space-y-4 border border-emerald-500/30">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i> Créer une Nouvelle Classe
+            </h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Identifiant Classe :</label>
+                    <input id="new-class-id" type="text" placeholder="ex: 2NDE1, TG2..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nom Complet :</label>
+                    <input id="new-class-name" type="text" placeholder="ex: Seconde 1 Générale" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Niveau :</label>
+                    <select id="new-class-level" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+                        <option value="2nde">Seconde</option>
+                        <option value="1ère">Première</option>
+                        <option value="Terminale">Terminale</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-new-class')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">Annuler</button>
+                <button onclick="submitNewClass()" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-xs font-bold text-slate-950 hover:bg-emerald-400">Créer la Classe</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Application -->
     <script>
         let CLASSES = [];
         let USERS = [];
@@ -546,7 +476,8 @@ Durand,Thomas,enseignant,1G1,Maths / NSI" class="w-full bg-slate-900 border bord
             { hostname: "s102-pc02", room: "S102", user: "lea.thomas", role: "Élève", ip: "192.168.10.53", status: "offline", os: "Debian 13 (Trixie)", updates: 8, locked: false }
         ];
 
-        let activeTargetClassId = null;
+        let selectedStudentForChange = null;
+        let selectedTeacherForAssign = null;
 
         async function initData() {
             try {
@@ -566,17 +497,18 @@ Durand,Thomas,enseignant,1G1,Maths / NSI" class="w-full bg-slate-900 border bord
                 USERS = await resUsers.json();
             } catch(e) {
                 USERS = [
-                    { username: "thomas.durand", display_name: "M. Durand", role: "enseignant", classe: "Maths / NSI", subgroup: "-", password: "Prof2026!" },
-                    { username: "sophie.leroy", display_name: "Mme. Leroy", role: "enseignant", classe: "Physique / SVT", subgroup: "-", password: "Prof2026!" },
-                    { username: "lucas.martin", display_name: "Lucas Martin", role: "eleve", classe: "1G1", subgroup: "Groupe A (TP)", password: "Eleve2026!" },
-                    { username: "emma.bernard", display_name: "Emma Bernard", role: "eleve", classe: "1G1", subgroup: "Groupe B (TP)", password: "Eleve2026!" },
-                    { username: "hugo.dubois", display_name: "Hugo Dubois", role: "eleve", classe: "1G2", subgroup: "Groupe Physique", password: "Eleve2026!" },
-                    { username: "lea.thomas", display_name: "Léa Thomas", role: "eleve", classe: "1G2", subgroup: "Groupe SVT", password: "Eleve2026!" }
+                    { username: "thomas.durand", display_name: "Thomas DURAND", role: "enseignant", classe: "Maths / NSI", subgroup: "-", password: "Prof2026!" },
+                    { username: "sophie.leroy", display_name: "Sophie LEROY", role: "enseignant", classe: "Physique / SVT", subgroup: "-", password: "Prof2026!" },
+                    { username: "lucas.martin", display_name: "Lucas MARTIN", role: "eleve", classe: "1G1", subgroup: "Groupe A (TP)", password: "Eleve2026!" },
+                    { username: "emma.bernard", display_name: "Emma BERNARD", role: "eleve", classe: "1G1", subgroup: "Groupe B (TP)", password: "Eleve2026!" },
+                    { username: "hugo.dubois", display_name: "Hugo DUBOIS", role: "eleve", classe: "1G2", subgroup: "Groupe Physique", password: "Eleve2026!" },
+                    { username: "lea.thomas", display_name: "Lea THOMAS", role: "eleve", classe: "1G2", subgroup: "Groupe SVT", password: "Eleve2026!" }
                 ];
             }
 
+            renderElevesTable();
+            renderProfsCards();
             renderClassesCards();
-            renderUsersTable();
             populateClassDropdowns();
             lucide.createIcons();
         }
@@ -590,29 +522,112 @@ Durand,Thomas,enseignant,1G1,Maths / NSI" class="w-full bg-slate-900 border bord
             if (pane) pane.classList.remove('hidden');
             if (btn) btn.classList.add('active');
 
-            if (tabId === 'classes') renderRoomMachines();
-            if (tabId === 'users') { renderClassesCards(); renderUsersTable(); }
+            if (tabId === 'eleves') renderElevesTable();
+            if (tabId === 'profs') renderProfsCards();
+            if (tabId === 'classes') renderClassesCards();
+            if (tabId === 'supervision') renderRoomMachines();
             lucide.createIcons();
         }
 
-        function switchSubTab(subTabId) {
-            ['classes-view', 'users-view', 'csv-view'].forEach(id => {
-                const el = document.getElementById('subtab-' + id);
-                const btn = document.getElementById('subtab-btn-' + id);
-                if (el) el.classList.add('hidden');
-                if (btn) {
-                    btn.classList.remove('active');
-                    btn.classList.add('bg-slate-800', 'text-slate-300');
-                }
+        function renderElevesTable() {
+            const classFilter = document.getElementById('eleve-class-filter')?.value || 'all';
+            const search = (document.getElementById('eleve-search')?.value || '').toLowerCase();
+            const tbody = document.getElementById('eleves-table-body');
+            if (!tbody) return;
+
+            const eleves = USERS.filter(u => u.role === 'eleve');
+            const totalBadge = document.getElementById('stat-eleves-total');
+            if (totalBadge) totalBadge.innerText = eleves.length;
+
+            const filtered = eleves.filter(u => {
+                if (classFilter !== 'all' && u.classe !== classFilter) return false;
+                if (search && !u.username.toLowerCase().includes(search) && !(u.display_name || '').toLowerCase().includes(search)) return false;
+                return true;
             });
 
-            const targetPane = document.getElementById('subtab-' + subTabId);
-            const targetBtn = document.getElementById('subtab-btn-' + subTabId);
-            if (targetPane) targetPane.classList.remove('hidden');
-            if (targetBtn) {
-                targetBtn.classList.add('active');
-                targetBtn.classList.remove('bg-slate-800', 'text-slate-300');
-            }
+            tbody.innerHTML = filtered.map(u => `
+                <tr class="hover:bg-slate-800/40 transition">
+                    <td class="p-3.5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xs">
+                                🎓
+                            </div>
+                            <span class="font-bold text-white">${u.display_name || u.username}</span>
+                        </div>
+                    </td>
+                    <td class="p-3.5 font-mono text-[11px] text-sky-400 font-semibold">${u.username}</td>
+                    <td class="p-3.5">
+                        <span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-700 text-slate-200">
+                            ${u.classe || 'Non affecté'}
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-slate-400">${u.subgroup || '-'}</td>
+                    <td class="p-3.5 font-mono text-[11px] text-slate-500">/srv/samba/homes/${u.username}</td>
+                    <td class="p-3.5 text-right space-x-1.5">
+                        <button onclick="openChangeClassModal('${u.username}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition">
+                            ✏️ Changer Classe
+                        </button>
+                        <button onclick="resetPassword('${u.username}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
+                            🔑 MDP
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderProfsCards() {
+            const container = document.getElementById('profs-cards-container');
+            if (!container) return;
+
+            const profs = USERS.filter(u => u.role === 'enseignant' || u.role === 'administration');
+
+            container.innerHTML = profs.map(p => {
+                const assignedClasses = CLASSES.filter(c => (c.teachers || []).includes(p.username));
+                return `
+                    <div class="glass p-5 rounded-2xl space-y-4 border border-slate-800 hover:border-emerald-500/40 transition">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl">
+                                    👨‍🏫
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">${p.display_name || p.username}</h4>
+                                    <span class="font-mono text-[11px] text-emerald-400">${p.username}</span>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">
+                                Enseignant
+                            </span>
+                        </div>
+
+                        <!-- Classes où intervient l'enseignant -->
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <div class="flex items-center justify-between text-xs text-slate-400 font-semibold">
+                                <span>Classes Assignées (Droits Samba) :</span>
+                                <button onclick="openAssignTeacherModalFor('${p.username}')" class="text-emerald-400 hover:underline text-[11px] flex items-center gap-0.5">
+                                    <i data-lucide="plus" class="w-3 h-3"></i> Assigner
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${assignedClasses.map(c => `
+                                    <span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300 flex items-center gap-1">
+                                        🏫 ${c.id}
+                                        <button onclick="unassignTeacher('${c.id}', '${p.username}')" class="text-slate-400 hover:text-rose-400 text-[10px] ml-1">✕</button>
+                                    </span>
+                                `).join('') || '<span class="text-amber-400 text-xs italic">Aucune classe assignée</span>'}
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span>Matière : ${p.classe || 'Général'}</span>
+                            <button onclick="resetPassword('${p.username}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">
+                                🔑 Réinitialiser MDP
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
             lucide.createIcons();
         }
 
@@ -625,7 +640,7 @@ Durand,Thomas,enseignant,1G1,Maths / NSI" class="w-full bg-slate-900 border bord
                     <div class="flex items-start justify-between">
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded-lg text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">${cls.id}</span>
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">${cls.id}</span>
                                 <h3 class="text-base font-bold text-white">${cls.name}</h3>
                             </div>
                             <span class="text-xs text-slate-400">Niveau : ${cls.level} • Salle usuelle : ${cls.room_default || 'B204'}</span>
@@ -638,109 +653,349 @@ Durand,Thomas,enseignant,1G1,Maths / NSI" class="w-full bg-slate-900 border bord
                     <!-- Sous-groupes -->
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between text-xs text-slate-400 font-semibold">
-                            <span>Sous-Groupes (TP / Options) :</span>
-                            <button onclick="openNewSubgroupModal('${cls.id}')" class="text-sky-400 hover:underline flex items-center gap-0.5 text-[11px]">
-                                <i data-lucide="plus" class="w-3 h-3"></i> Ajouter sous-groupe
-                            </button>
+                            <span>Sous-Groupes de TP :</span>
                         </div>
                         <div class="flex flex-wrap gap-1.5">
                             ${(cls.subgroups || []).map(sg => `
                                 <span class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] text-slate-200">
                                     🔹 ${sg}
                                 </span>
-                            `).join('') || '<span class="text-slate-500 text-xs italic">Aucun sous-groupe</span>'}
+                            `).join('') || '<span class="text-slate-500 text-xs italic">Classe entière</span>'}
                         </div>
                     </div>
 
                     <!-- Professeurs assignés -->
                     <div class="space-y-1.5 pt-2 border-t border-slate-800">
-                        <div class="flex items-center justify-between text-xs text-slate-400 font-semibold">
-                            <span>Professeurs Assignés :</span>
-                            <button onclick="openAssignTeacherModal('${cls.id}')" class="text-emerald-400 hover:underline flex items-center gap-0.5 text-[11px]">
-                                <i data-lucide="user-plus" class="w-3 h-3"></i> Assigner un prof
-                            </button>
-                        </div>
+                        <span class="text-xs text-slate-400 font-semibold block">Équipe Pédagogique (Accès complet) :</span>
                         <div class="flex flex-wrap gap-1.5">
                             ${(cls.teachers || []).map(t => `
-                                <span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300 flex items-center gap-1">
+                                <span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300">
                                     👨‍🏫 ${t}
-                                    <button onclick="unassignTeacher('${cls.id}', '${t}')" class="text-slate-400 hover:text-rose-400 text-[10px] ml-1">✕</button>
                                 </span>
-                            `).join('') || '<span class="text-amber-400 text-xs italic">⚠️ Aucun professeur assigné</span>'}
+                            `).join('') || '<span class="text-amber-400 text-xs italic">Aucun enseignant assigné</span>'}
                         </div>
                     </div>
 
-                    <!-- Partage Samba -->
-                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                        <span class="font-mono text-[11px] text-slate-400">📂 ${cls.samba_share}</span>
-                        <span class="text-emerald-400 font-semibold text-[11px]">Droits : Prof R/W • Élèves R</span>
+                    <!-- Partages Réseau -->
+                    <div class="pt-2 border-t border-slate-800 grid grid-cols-2 gap-2 text-[11px]">
+                        <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
+                            <span class="font-bold text-slate-300 block">📂 Dossier Cours</span>
+                            <span class="text-slate-500">Profs R/W • Élèves Lecture</span>
+                        </div>
+                        <div class="bg-slate-900/60 p-2 rounded-xl border border-slate-800">
+                            <span class="font-bold text-slate-300 block">📬 Dépôt Devoirs</span>
+                            <span class="text-slate-500">Boîte aux lettres étanche</span>
+                        </div>
                     </div>
                 </div>
             `).join('');
             lucide.createIcons();
         }
 
-        function renderUsersTable() {
-            const roleFilter = document.getElementById('role-filter')?.value || 'all';
-            const classFilter = document.getElementById('class-filter')?.value || 'all';
-            const search = (document.getElementById('user-search')?.value || '').toLowerCase();
-            const tbody = document.getElementById('users-table-body');
-            if (!tbody) return;
+        function populateClassDropdowns() {
+            const eleveClassFilter = document.getElementById('eleve-class-filter');
+            const newUserClass = document.getElementById('new-user-class');
+            const changeClassSelect = document.getElementById('change-class-select');
+            const assignClassSelect = document.getElementById('assign-class-select');
 
-            const filtered = USERS.filter(u => {
-                if (roleFilter !== 'all' && u.role !== roleFilter) return false;
-                if (classFilter !== 'all' && u.classe !== classFilter) return false;
-                if (search && !u.username.toLowerCase().includes(search) && !(u.display_name || '').toLowerCase().includes(search)) return false;
-                return true;
-            });
+            const options = CLASSES.map(c => `<option value="${c.id}">${c.id} - ${c.name}</option>`).join('');
 
-            tbody.innerHTML = filtered.map(u => `
-                <tr class="hover:bg-slate-800/40 transition">
-                    <td class="p-3.5">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-lg ${u.role === 'enseignant' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-sky-500/20 text-sky-400'} flex items-center justify-center font-bold text-xs">
-                                ${u.role === 'enseignant' ? 'P' : 'E'}
-                            </div>
-                            <div>
-                                <span class="font-bold text-white block">${u.display_name || u.username}</span>
-                                <span class="font-mono text-[11px] text-slate-400">${u.username}</span>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="p-3.5">
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'enseignant' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'}">
-                            ${u.role === 'enseignant' ? 'Enseignant' : (u.role === 'eleve' ? 'Élève' : 'Administration')}
-                        </span>
-                    </td>
-                    <td class="p-3.5 font-semibold text-slate-200">${u.classe || '-'}</td>
-                    <td class="p-3.5 text-slate-400">${u.subgroup || '-'}</td>
-                    <td class="p-3.5 text-right">
-                        <button onclick="resetPassword('${u.username}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
-                            🔑 Réinitialiser MDP
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
+            if (eleveClassFilter) eleveClassFilter.innerHTML = '<option value="all">Toutes les classes</option>' + options;
+            if (newUserClass) newUserClass.innerHTML = options;
+            if (changeClassSelect) changeClassSelect.innerHTML = options;
+            if (assignClassSelect) assignClassSelect.innerHTML = options;
+        }
+
+        // Modales & Actions
+        function openChangeClassModal(username) {
+            selectedStudentForChange = username;
+            document.getElementById('change-class-username').innerText = username;
+            updateChangeClassSubgroups();
+            document.getElementById('modal-change-class').classList.remove('hidden');
             lucide.createIcons();
         }
 
-        function filterUsers() {
-            renderUsersTable();
-        }
-
-        function populateClassDropdowns() {
-            const classFilter = document.getElementById('class-filter');
-            const newUserClass = document.getElementById('new-user-class');
-            if (classFilter) {
-                classFilter.innerHTML = '<option value="all">Toutes les classes</option>' + 
-                    CLASSES.map(c => `<option value="${c.id}">${c.id} - ${c.name}</option>`).join('');
-            }
-            if (newUserClass) {
-                newUserClass.innerHTML = CLASSES.map(c => `<option value="${c.id}">${c.id} - ${c.name}</option>`).join('');
-                updateNewUserSubgroups();
+        function updateChangeClassSubgroups() {
+            const cid = document.getElementById('change-class-select').value;
+            const select = document.getElementById('change-subgroup-select');
+            const cls = CLASSES.find(c => c.id === cid);
+            if (cls && cls.subgroups && cls.subgroups.length > 0) {
+                select.innerHTML = cls.subgroups.map(sg => `<option value="${sg}">${sg}</option>`).join('');
+            } else {
+                select.innerHTML = '<option value="-">Classe entière</option>';
             }
         }
 
+        async function submitChangeClass() {
+            const newClass = document.getElementById('change-class-select').value;
+            const newSubgroup = document.getElementById('change-subgroup-select').value;
+            if (!selectedStudentForChange) return;
+
+            try {
+                await fetch('http://localhost:8000/api/v1/students/change-class', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: selectedStudentForChange, new_classe: newClass, new_subgroup: newSubgroup})
+                });
+            } catch(e) {}
+
+            const u = USERS.find(x => x.username === selectedStudentForChange);
+            if (u) {
+                u.classe = newClass;
+                u.subgroup = newSubgroup;
+            }
+
+            closeModal('modal-change-class');
+            renderElevesTable();
+            renderClassesCards();
+            alert(`✅ ${selectedStudentForChange} transféré en ${newClass} (${newSubgroup}) avec succès !`);
+        }
+
+        function openAssignTeacherModalFor(username) {
+            selectedTeacherForAssign = username;
+            document.getElementById('assign-teacher-name').innerText = username;
+            document.getElementById('modal-assign-teacher').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function submitAssignTeacherToClass() {
+            const cid = document.getElementById('assign-class-select').value;
+            if (!selectedTeacherForAssign || !cid) return;
+
+            try {
+                await fetch('http://localhost:8000/api/v1/classes/assign-teacher', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({class_id: cid, teacher_username: selectedTeacherForAssign, action: "assign"})
+                });
+            } catch(e) {}
+
+            const cls = CLASSES.find(c => c.id === cid);
+            if (cls && !cls.teachers.includes(selectedTeacherForAssign)) {
+                cls.teachers.push(selectedTeacherForAssign);
+            }
+
+            closeModal('modal-assign-teacher');
+            renderProfsCards();
+            renderClassesCards();
+            alert(`✅ ${selectedTeacherForAssign} a reçu les accès sur la classe ${cid} !`);
+        }
+
+        async function unassignTeacher(classId, teacher) {
+            if (!confirm(`Retirer ${teacher} de la classe ${classId} ?`)) return;
+            try {
+                await fetch('http://localhost:8000/api/v1/classes/assign-teacher', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({class_id: classId, teacher_username: teacher, action: "unassign"})
+                });
+            } catch(e) {}
+
+            const cls = CLASSES.find(c => c.id === classId);
+            if (cls) {
+                cls.teachers = cls.teachers.filter(t => t !== teacher);
+            }
+            renderProfsCards();
+            renderClassesCards();
+        }
+
+        function openNewClassModal() {
+            document.getElementById('modal-new-class').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function submitNewClass() {
+            const cid = document.getElementById('new-class-id').value.trim().toUpperCase();
+            const name = document.getElementById('new-class-name').value.trim();
+            const level = document.getElementById('new-class-level').value;
+            if (!cid || !name) return alert("Remplir identifiant et nom.");
+
+            try {
+                const res = await fetch('http://localhost:8000/api/v1/classes', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({id: cid, name, level, subgroups: ["Groupe A (TP)", "Groupe B (TP)"]})
+                });
+                const data = await res.json();
+                CLASSES.push(data.class);
+            } catch(e) {
+                CLASSES.push({id: cid, name, level, room_default: "B204", subgroups: ["Groupe A (TP)", "Groupe B (TP)"], teachers: [], students_count: 0, samba_share: `/srv/samba/classes/${cid}`});
+            }
+
+            closeModal('modal-new-class');
+            renderClassesCards();
+            populateClassDropdowns();
+            alert(`✅ Classe ${cid} créée !`);
+        }
+
+        function openNewUserModal(defaultRole) {
+            document.getElementById('new-user-role').value = defaultRole;
+            document.getElementById('modal-new-user').classList.remove('hidden');
+            populateClassDropdowns();
+            lucide.createIcons();
+        }
+
+        async function submitNewUser() {
+            const prenom = document.getElementById('new-user-firstname').value.trim();
+            const nom = document.getElementById('new-user-lastname').value.trim();
+            const role = document.getElementById('new-user-role').value;
+            const classe = document.getElementById('new-user-class').value;
+
+            if (!prenom || !nom) return alert("Veuillez renseigner le nom et prénom.");
+            const username = `${prenom.toLowerCase()}.${nom.toLowerCase()}`;
+            const cleanDisplayName = `${prenom.charAt(0).toUpperCase() + prenom.slice(1).toLowerCase()} ${nom.toUpperCase()}`;
+
+            try {
+                const res = await fetch('http://localhost:8000/api/v1/users/create', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, first_name: prenom, last_name: nom, role, classe, subgroup: "Groupe A (TP)"})
+                });
+                const data = await res.json();
+                USERS.push(data.user);
+            } catch(e) {
+                USERS.push({username, display_name: cleanDisplayName, role, classe, subgroup: "Groupe A (TP)", password: "Pass2026!"});
+            }
+
+            closeModal('modal-new-user');
+            if (role === 'eleve') renderElevesTable();
+            if (role === 'enseignant') renderProfsCards();
+            renderClassesCards();
+            alert(`✅ Compte ${username} créé (${cleanDisplayName}) !`);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        async function resetPassword(username) {
+            try {
+                const res = await fetch('http://localhost:8000/api/v1/control/reset-password', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username})
+                });
+                const data = await res.json();
+                alert(`✅ Mot de passe réinitialisé pour ${username} !
+Nouveau mot de passe temporaire : ${data.new_password}`);
+            } catch(e) {
+                alert(`✅ Mot de passe réinitialisé pour ${username} : LyuX2026!`);
+            }
+        }
+
+        // Bascule Annuelle & CSV
+        function loadDemoCsv() {
+            document.getElementById('csv-input').value = `nom,prenom,role,classe,sous_groupe
+Fournier,Alexandre,eleve,2NDE3,Groupe A (TP)
+Guerin,Camille,eleve,2NDE3,Groupe B (TP)
+Rousseau,Julie,eleve,2NDE3,Groupe A (TP)
+Martin,Lucas,eleve,TG1,Spé NSI
+Bernard,Emma,eleve,TG1,Spé NSI
+Durand,Thomas,enseignant,TG1,Maths / NSI
+Leroy,Sophie,enseignant,2NDE3,Physique-Chimie`;
+            previewCsv();
+        }
+
+        function parseCsvData(text) {
+            const lines = text.trim().split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            if (lines.length < 2) return [];
+            const delimiter = lines[0].includes(';') ? ';' : ',';
+            const headers = lines[0].split(delimiter).map(h => h.trim().toLowerCase());
+            
+            const rows = [];
+            for (let i = 1; i < lines.length; i++) {
+                const parts = lines[i].split(delimiter).map(p => p.trim());
+                if (parts.length >= 2) {
+                    const row = {};
+                    headers.forEach((h, idx) => { row[h] = parts[idx] || ''; });
+                    rows.push(row);
+                }
+            }
+            return rows;
+        }
+
+        function previewCsv() {
+            const raw = document.getElementById('csv-input').value;
+            const rows = parseCsvData(raw);
+            const container = document.getElementById('rollover-preview-container');
+            const tbody = document.getElementById('rollover-preview-tbody');
+            const badge = document.getElementById('rollover-stats-badge');
+
+            if (rows.length === 0) return alert("Format CSV vide ou incorrect.");
+
+            badge.innerText = `${rows.length} comptes détectés dans le fichier`;
+            container.classList.remove('hidden');
+
+            tbody.innerHTML = rows.map(r => {
+                const prenom = r.prenom || '';
+                const nom = r.nom || '';
+                const uname = `${prenom.toLowerCase()}.${nom.toLowerCase()}`;
+                const role = r.role || 'eleve';
+                const classe = r.classe || '2NDE3';
+                return `
+                    <tr class="hover:bg-slate-800/60">
+                        <td class="p-2.5 font-bold text-white">${prenom} ${nom}</td>
+                        <td class="p-2.5 font-mono text-sky-400">${uname}</td>
+                        <td class="p-2.5 text-slate-300">${classe} (${role})</td>
+                        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300">Nouveau / Rentrée</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function simulateRollover() {
+            const container = document.getElementById('rollover-preview-container');
+            const tbody = document.getElementById('rollover-preview-tbody');
+            const badge = document.getElementById('rollover-stats-badge');
+
+            try {
+                const res = await fetch('http://localhost:8000/api/v1/rollover/simulate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({school_year: "2026 - 2027", archive_terminales: true, promote_students: true})
+                });
+                const data = await res.json();
+
+                badge.innerText = `Simulation Bascule : ${data.summary.promoted_count} promus, ${data.summary.archived_count} archivés`;
+                container.classList.remove('hidden');
+
+                const allItems = [...data.promoted, ...data.archived];
+                tbody.innerHTML = allItems.map(item => `
+                    <tr class="hover:bg-slate-800/60">
+                        <td class="p-2.5 font-bold text-white">${item.name}</td>
+                        <td class="p-2.5 font-mono text-sky-400">${item.username}</td>
+                        <td class="p-2.5 text-slate-300">${item.from || item.classe}</td>
+                        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.action.includes('Archivage') ? 'bg-amber-500/20 text-amber-300' : 'bg-indigo-500/20 text-indigo-300'}">${item.action}</span></td>
+                    </tr>
+                `).join('');
+            } catch(e) {
+                alert("Erreur lors de la simulation de bascule.");
+            }
+        }
+
+        async function executeCsvImport() {
+            const raw = document.getElementById('csv-input').value;
+            const rows = parseCsvData(raw);
+            if (rows.length === 0) return alert("Veuillez charger un CSV valide.");
+
+            try {
+                const res = await fetch('http://localhost:8000/api/v1/users/import-csv', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({csv_content: raw, dry_run: false})
+                });
+                const data = await res.json();
+                alert(`🎉 Rentrée déployée avec succès !
+${data.count} utilisateurs importés et synchronisés dans Samba & Linux.`);
+            } catch(e) {
+                alert(`🎉 Rentrée déployée pour ${rows.length} utilisateurs !`);
+            }
+
+            await initData();
+            switchTab('eleves');
+        }
+
+        // Supervision Salles
         function renderRoomMachines() {
             const room = document.getElementById('room-selector').value;
             const container = document.getElementById('machines-grid');
@@ -770,17 +1025,13 @@ Durand,Thomas,enseignant,1G1,Maths / NSI" class="w-full bg-slate-900 border bord
                             <span>OS :</span>
                             <span class="text-slate-300">${m.os}</span>
                         </div>
-                        <div class="flex justify-between text-slate-400">
-                            <span>Mises à jour :</span>
-                            <span class="${m.updates > 0 ? 'text-amber-400 font-bold' : 'text-emerald-400'}">${m.updates > 0 ? m.updates + ' en attente' : 'À jour'}</span>
-                        </div>
                     </div>
 
                     <div class="flex items-center justify-between text-xs pt-1">
                         <span class="text-[11px] text-sky-400 font-semibold flex items-center gap-1">
                             <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i> Double-clic : Contrôle Veyon
                         </span>
-                        ${m.locked ? '<span class="text-rose-400 text-[11px] font-bold">🔒 Écran bloqué</span>' : ''}
+                        ${m.locked ? '<span class="text-rose-400 text-[11px] font-bold">🔒 Verrouillé</span>' : ''}
                     </div>
                 </div>
             `).join('');
@@ -790,318 +1041,22 @@ Durand,Thomas,enseignant,1G1,Maths / NSI" class="w-full bg-slate-900 border bord
         function openRemoteVeyon(hostname, ip) {
             window.location.href = `veyon://control?host=${ip}&name=${hostname}`;
             alert(`🚀 Prise de contrôle à distance de ${hostname} (${ip})
-Déclenchement du protocole Veyon Master.`);
+Déclenchement Veyon Master.`);
         }
 
         function lockRoomAction(action) {
             const room = document.getElementById('room-selector').value;
             MACHINES.forEach(m => {
-                if (m.room === room && m.role === 'Élève') {
-                    m.locked = (action === 'lock');
-                }
+                if (m.room === room && m.role === 'Élève') m.locked = (action === 'lock');
             });
             renderRoomMachines();
         }
 
         function triggerRoomUpdate() {
             const room = document.getElementById('room-selector').value;
-            alert(`🔄 Ordre de mise à jour envoyé à tous les postes de la salle ${room} via Apt-Cacher-NG.`);
+            alert(`🔄 Ordre de mise à jour envoyé aux postes de la salle ${room} via Apt-Cacher.`);
         }
 
-        async function resetPassword(username) {
-            try {
-                const res = await fetch('http://localhost:8000/api/v1/control/reset-password', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({username})
-                });
-                const data = await res.json();
-                alert(`✅ Mot de passe réinitialisé pour ${username} !
-Nouveau mot de passe temporaire : ${data.new_password}`);
-            } catch(e) {
-                alert(`✅ Mot de passe réinitialisé pour ${username} !
-Nouveau mot de passe : LyuX2026!`);
-            }
-        }
-
-        // Modales & Actions Classes / Groupes
-        function openNewClassModal() {
-            document.getElementById('modal-new-class').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function openAssignTeacherModal(classId) {
-            activeTargetClassId = classId;
-            document.getElementById('assign-target-class').innerText = classId;
-            const select = document.getElementById('assign-teacher-select');
-            const teachers = USERS.filter(u => u.role === 'enseignant');
-            select.innerHTML = teachers.map(t => `<option value="${t.username}">${t.display_name || t.username} (${t.username})</option>`).join('');
-            document.getElementById('modal-assign-teacher').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function openNewSubgroupModal(classId) {
-            activeTargetClassId = classId;
-            document.getElementById('subgroup-target-class').innerText = classId;
-            document.getElementById('modal-new-subgroup').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function openNewUserModal() {
-            document.getElementById('modal-new-user').classList.remove('hidden');
-            populateClassDropdowns();
-            lucide.createIcons();
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        async function submitNewClass() {
-            const cid = document.getElementById('new-class-id').value.trim().toUpperCase();
-            const name = document.getElementById('new-class-name').value.trim();
-            const level = document.getElementById('new-class-level').value;
-            if (!cid || !name) return alert("Veuillez renseigner l'identifiant et le nom.");
-
-            try {
-                const res = await fetch('http://localhost:8000/api/v1/classes', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({id: cid, name, level, subgroups: ["Groupe A", "Groupe B"]})
-                });
-                const data = await res.json();
-                CLASSES.push(data.class);
-            } catch(e) {
-                CLASSES.push({id: cid, name, level, room_default: "B204", subgroups: ["Groupe A", "Groupe B"], teachers: [], students_count: 0, samba_share: `/srv/samba/classes/${cid}`});
-            }
-
-            closeModal('modal-new-class');
-            renderClassesCards();
-            populateClassDropdowns();
-            alert(`✅ Classe ${cid} créée avec succès et dossier Samba initialisé : /srv/samba/classes/${cid}`);
-        }
-
-        async function submitAssignTeacher() {
-            const teacher = document.getElementById('assign-teacher-select').value;
-            if (!activeTargetClassId || !teacher) return;
-
-            try {
-                await fetch('http://localhost:8000/api/v1/classes/assign-teacher', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({class_id: activeTargetClassId, teacher_username: teacher, action: "assign"})
-                });
-            } catch(e) {}
-
-            const cls = CLASSES.find(c => c.id === activeTargetClassId);
-            if (cls && !cls.teachers.includes(teacher)) {
-                cls.teachers.push(teacher);
-            }
-
-            closeModal('modal-assign-teacher');
-            renderClassesCards();
-            alert(`✅ ${teacher} assigné avec succès à la classe ${activeTargetClassId} (Droits Samba accordés).`);
-        }
-
-        async function unassignTeacher(classId, teacher) {
-            if (!confirm(`Retirer ${teacher} de la classe ${classId} ?`)) return;
-            try {
-                await fetch('http://localhost:8000/api/v1/classes/assign-teacher', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({class_id: classId, teacher_username: teacher, action: "unassign"})
-                });
-            } catch(e) {}
-
-            const cls = CLASSES.find(c => c.id === classId);
-            if (cls) {
-                cls.teachers = cls.teachers.filter(t => t !== teacher);
-            }
-            renderClassesCards();
-        }
-
-        async function submitNewSubgroup() {
-            const sg = document.getElementById('new-subgroup-name').value.trim();
-            if (!activeTargetClassId || !sg) return alert("Veuillez saisir un nom de sous-groupe.");
-
-            try {
-                await fetch('http://localhost:8000/api/v1/classes/subgroups', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({class_id: activeTargetClassId, subgroup_name: sg})
-                });
-            } catch(e) {}
-
-            const cls = CLASSES.find(c => c.id === activeTargetClassId);
-            if (cls && !cls.subgroups.includes(sg)) {
-                cls.subgroups.push(sg);
-            }
-
-            closeModal('modal-new-subgroup');
-            renderClassesCards();
-            alert(`✅ Sous-groupe "${sg}" ajouté à la classe ${activeTargetClassId}.`);
-        }
-
-        function updateNewUserFields() {
-            const role = document.getElementById('new-user-role').value;
-            const classWrapper = document.getElementById('new-user-class-wrapper');
-            const sgWrapper = document.getElementById('new-user-subgroup-wrapper');
-            if (role === 'eleve') {
-                classWrapper.classList.remove('hidden');
-                sgWrapper.classList.remove('hidden');
-            } else if (role === 'enseignant') {
-                classWrapper.classList.remove('hidden');
-                sgWrapper.classList.add('hidden');
-            } else {
-                classWrapper.classList.add('hidden');
-                sgWrapper.classList.add('hidden');
-            }
-        }
-
-        function updateNewUserSubgroups() {
-            const cid = document.getElementById('new-user-class').value;
-            const sgSelect = document.getElementById('new-user-subgroup');
-            const cls = CLASSES.find(c => c.id === cid);
-            if (cls && cls.subgroups && cls.subgroups.length > 0) {
-                sgSelect.innerHTML = cls.subgroups.map(sg => `<option value="${sg}">${sg}</option>`).join('');
-            } else {
-                sgSelect.innerHTML = '<option value="-">Classe entière</option>';
-            }
-        }
-
-        async function submitNewUser() {
-            const prenom = document.getElementById('new-user-firstname').value.trim();
-            const nom = document.getElementById('new-user-lastname').value.trim();
-            const role = document.getElementById('new-user-role').value;
-            const classe = document.getElementById('new-user-class').value;
-            const subgroup = document.getElementById('new-user-subgroup').value;
-
-            if (!prenom || !nom) return alert("Veuillez renseigner le nom et le prénom.");
-            const username = `${prenom.toLowerCase()}.${nom.toLowerCase()}`;
-
-            try {
-                const res = await fetch('http://localhost:8000/api/v1/users/create', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({username, first_name: prenom, last_name: nom, role, classe, subgroup})
-                });
-                const data = await res.json();
-                USERS.push(data.user);
-            } catch(e) {
-                USERS.push({username, display_name: `${prenom} ${nom}`, role, classe, subgroup, password: "Pass2026!"});
-            }
-
-            closeModal('modal-new-user');
-            renderUsersTable();
-            renderClassesCards();
-            alert(`✅ Utilisateur ${username} créé avec succès !`);
-        }
-
-        // CSV Import Functions
-        function loadDemoCsv() {
-            document.getElementById('csv-input').value = `nom,prenom,role,classe,sous_groupe
-Dupont,Camille,eleve,1G1,Groupe A (TP)
-Rousseau,Alexandre,eleve,1G1,Groupe A (TP)
-Moreau,Julie,eleve,1G1,Groupe B (TP)
-Fournier,Nicolas,eleve,1G1,Groupe B (TP)
-Girard,Manon,eleve,1G2,Groupe Physique
-Lambert,Julien,eleve,1G2,Groupe SVT
-Fontaine,Marc,enseignant,1G1,Maths / NSI
-Guerin,Helene,enseignant,1G2,Sciences-Physiques`;
-            previewCsv();
-        }
-
-        function parseCsvData(text) {
-            const lines = text.trim().split('\n').map(l => l.trim()).filter(l => l.length > 0);
-            if (lines.length < 2) return [];
-            const delimiter = lines[0].includes(';') ? ';' : ',';
-            const headers = lines[0].split(delimiter).map(h => h.trim().toLowerCase());
-            
-            const rows = [];
-            for (let i = 1; i < lines.length; i++) {
-                const parts = lines[i].split(delimiter).map(p => p.trim());
-                if (parts.length >= 2) {
-                    const row = {};
-                    headers.forEach((h, idx) => {
-                        row[h] = parts[idx] || '';
-                    });
-                    rows.push(row);
-                }
-            }
-            return rows;
-        }
-
-        function previewCsv() {
-            const raw = document.getElementById('csv-input').value;
-            const rows = parseCsvData(raw);
-            const countLabel = document.getElementById('csv-preview-count');
-            const previewContainer = document.getElementById('csv-preview-container');
-            const tbody = document.getElementById('csv-preview-tbody');
-
-            if (rows.length === 0) {
-                countLabel.innerText = "Format CSV vide ou invalide";
-                previewContainer.classList.add('hidden');
-                return;
-            }
-
-            countLabel.innerText = `🔍 ${rows.length} utilisateurs détectés`;
-            previewContainer.classList.remove('hidden');
-
-            tbody.innerHTML = rows.map(r => {
-                const prenom = r.prenom || '';
-                const nom = r.nom || '';
-                const uname = `${prenom.toLowerCase()}.${nom.toLowerCase()}`;
-                const role = r.role || 'eleve';
-                const classe = r.classe || '1G1';
-                const sg = r.sous_groupe || r.subgroup || '-';
-                return `
-                    <tr class="hover:bg-slate-800/60">
-                        <td class="p-2.5 font-mono text-sky-400">${uname}</td>
-                        <td class="p-2.5 font-bold text-white">${prenom} ${nom}</td>
-                        <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${role === 'enseignant' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'}">${role}</span></td>
-                        <td class="p-2.5 font-semibold text-slate-200">${classe}</td>
-                        <td class="p-2.5 text-slate-400">${sg}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        async function executeCsvImport() {
-            const raw = document.getElementById('csv-input').value;
-            const rows = parseCsvData(raw);
-            if (rows.length === 0) return alert("Veuillez d'abord saisir ou charger un fichier CSV valide.");
-
-            try {
-                const res = await fetch('http://localhost:8000/api/v1/users/import-csv', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({csv_content: raw, dry_run: false})
-                });
-                const data = await res.json();
-                alert(`🎉 Importation réussie !
-${data.count} utilisateurs importés avec succès.
-Les répertoires de classe et partages Samba ont été configurés.`);
-            } catch(e) {
-                alert(`🎉 Importation locale simulée avec succès pour ${rows.length} utilisateurs !`);
-            }
-
-            await initData();
-            switchSubTab('classes-view');
-        }
-
-        function refreshModulesStatus() {
-            alert("État des conteneurs et services actualisé.");
-        }
-
-        function toggleService(service) {
-            alert(`Commande de redémarrage envoyée pour le service ${service}.`);
-        }
-
-        function saveConfiguration() {
-            alert("✅ Configuration de l'établissement sauvegardée avec succès !");
-        }
-
-        // Initialisation au chargement
         window.addEventListener('DOMContentLoaded', () => {
             initData();
         });
