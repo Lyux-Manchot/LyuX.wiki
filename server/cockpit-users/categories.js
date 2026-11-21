@@ -1,17 +1,13 @@
 /**
- * LyuX Cockpit Extension: Catégorisation intelligente et filtrage des groupes scolaires
- * S'intègre sans altérer le moteur React natif de Cockpit.
+ * LyuX Cockpit Extension: Nettoyage et Catégorisation intelligente des groupes scolaires
  */
 (function() {
     'use strict';
 
     let currentFilter = '';
-    let systemGroupsOpen = false;
 
-    // Définition des règles de catégorisation des groupes
     function getGroupCategory(name) {
         const n = name.toLowerCase();
-        // Classes: 1g1, 1g2, tg1, 2nde1, etc.
         if (/^(1g|2nde|tg|term|premiere|seconde|bts|cap|bac)/i.test(n) || /^[0-9]+[a-z]+[0-9]*/i.test(n)) {
             return 'classes';
         }
@@ -19,9 +15,9 @@
             return 'profs';
         }
         if (n === 'eleves') {
-            return 'eleves_global';
+            return 'eleves';
         }
-        if (n.includes('direction') || n.includes('viesco') || n.includes('admin') && !n.includes('sudo') && !n.includes('root')) {
+        if (n.includes('direction') || n.includes('viesco') || n.includes('administration')) {
             return 'direction';
         }
         if (n.includes('sudo') || n.includes('root') || n.includes('docker') || n.includes('technicien') || n.includes('informatique')) {
@@ -30,7 +26,6 @@
         return 'system';
     }
 
-    // Filtre natif Cockpit en déclenchant l'event React sur #accounts-filter
     function filterCockpitAccounts(searchTerm) {
         const input = document.getElementById('accounts-filter');
         if (!input) return;
@@ -43,7 +38,6 @@
         updateActivePillState();
     }
 
-    // Met à jour l'affichage de la pilule active
     function updateActivePillState() {
         document.querySelectorAll('.lyux-cat-pill').forEach(pill => {
             const groupName = pill.getAttribute('data-group');
@@ -61,7 +55,7 @@
                     <span style="font-size: 12px; font-weight: 600; color: #0066cc;">
                         Filtre actif : <strong>${currentFilter.toUpperCase()}</strong>
                     </span>
-                    <button id="lyux-clear-filter-btn" style="border: none; background: #e7f1fa; color: #004080; border-radius: 12px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                    <button id="lyux-clear-filter-btn" style="border: 1px solid #b8d4f0; background: #e7f1fa; color: #004080; border-radius: 12px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
                         ✕ Afficher tout
                     </button>
                 `;
@@ -75,8 +69,7 @@
         }
     }
 
-    // Récupère les groupes depuis le système Linux ou le DOM
-    async function fetchGroupsData() {
+    async function fetchCleanGroups() {
         try {
             if (window.cockpit && cockpit.file) {
                 const groupContent = await cockpit.file('/etc/group').read();
@@ -86,15 +79,18 @@
                     const parts = line.split(':');
                     if (parts.length >= 4) {
                         const name = parts[0];
+                        const gid = parseInt(parts[2], 10);
                         const members = parts[3] ? parts[3].split(',').filter(Boolean) : [];
-                        groups.push({ name, membersCount: members.length });
+                        // On ne garde que les groupes utiles (gid >= 1000 ou avec membres ou sudo/root)
+                        if (gid >= 1000 || members.length > 0 || ['sudo', 'docker', 'users'].includes(name)) {
+                            groups.push({ name, membersCount: members.length });
+                        }
                     }
                 }
                 return groups;
             }
         } catch(e) {}
 
-        // Fallback statique si cockpit.file restreint
         return [
             { name: "1g1", membersCount: 2 },
             { name: "1g2", membersCount: 2 },
@@ -107,25 +103,22 @@
             { name: "administration", membersCount: 2 },
             { name: "sudo", membersCount: 2 },
             { name: "docker", membersCount: 1 },
-            { name: "users", membersCount: 1 },
-            { name: "root", membersCount: 1 }
+            { name: "informatique", membersCount: 1 }
         ];
     }
 
-    // Injecte la barre de catégories au-dessus du tableau et sous le header Groupes
     async function injectCategoriesUI() {
         if (document.getElementById('lyux-categories-container')) return;
 
         const groupsCard = document.querySelector('.ct-card');
         if (!groupsCard) return;
 
-        const groups = await fetchGroupsData();
+        const groups = await fetchCleanGroups();
         const categorized = {
             classes: [],
             profs: [],
             direction: [],
-            tech: [],
-            system: []
+            tech: []
         };
 
         groups.forEach(g => {
@@ -134,14 +127,11 @@
             else if (cat === 'profs') categorized.profs.push(g);
             else if (cat === 'direction') categorized.direction.push(g);
             else if (cat === 'tech') categorized.tech.push(g);
-            else categorized.system.push(g);
         });
 
-        // Conteneur principal inséré dans la carte Groupes
         const container = document.createElement('div');
         container.id = 'lyux-categories-container';
         container.style.cssText = `
-            margin-top: 10px;
             padding: 12px 16px;
             background: #ffffff;
             border-top: 1px solid #e0e0e0;
@@ -151,7 +141,6 @@
             font-size: 13px;
         `;
 
-        // CSS des pilules et catégories
         const style = document.createElement('style');
         style.textContent = `
             .lyux-cat-row {
@@ -166,7 +155,7 @@
                 text-transform: uppercase;
                 letter-spacing: 0.5px;
                 color: #6a6e73;
-                min-width: 130px;
+                min-width: 120px;
             }
             .lyux-cat-pill {
                 display: inline-flex;
@@ -189,7 +178,6 @@
                 outline: 2px solid #0066cc;
                 font-weight: 700;
             }
-            /* Classes: Bleu vif */
             .pill-classe {
                 background: #e7f1fa;
                 color: #004080;
@@ -199,7 +187,6 @@
                 background: #0066cc;
                 color: #ffffff;
             }
-            /* Profs: Violet / Indigo */
             .pill-prof {
                 background: #f2f0f9;
                 color: #4a2c7a;
@@ -209,7 +196,6 @@
                 background: #6753ac;
                 color: #ffffff;
             }
-            /* Direction / Vie scolaire: Vert */
             .pill-staff {
                 background: #edf8f0;
                 color: #1e8449;
@@ -219,41 +205,18 @@
                 background: #3e8635;
                 color: #ffffff;
             }
-            /* Tech: Jaune / Or */
             .pill-tech {
                 background: #fef3d6;
                 color: #795600;
                 border-color: #f6d173;
             }
-            /* Système Linux: Gris compact */
-            .pill-system {
-                background: #f0f0f0;
-                color: #4a4a4a;
-                border-color: #d2d2d2;
-                font-size: 11px;
-                padding: 2px 7px;
-            }
-            .lyux-toggle-system-btn {
-                background: none;
-                border: 1px dashed #b8bbbe;
-                color: #6a6e73;
-                border-radius: 12px;
-                padding: 2px 8px;
-                font-size: 11px;
-                font-weight: 600;
-                cursor: pointer;
-                transition: all 0.15s;
-            }
-            .lyux-toggle-system-btn:hover {
-                background: #f0f2f5;
-                color: #151515;
-            }
         `;
         document.head.appendChild(style);
 
-        // Construction du HTML catégorisé
+        const totalStudents = categorized.classes.reduce((sum, c) => sum + c.membersCount, 0);
+
         container.innerHTML = `
-            <!-- Catégorie 1 : Classes Scolaires (chaque élève y est directement rattaché) -->
+            <!-- Classes Scolaires (chaque élève dans sa classe) -->
             <div class="lyux-cat-row">
                 <span class="lyux-cat-title">🏫 Classes :</span>
                 ${categorized.classes.map(c => `
@@ -262,21 +225,24 @@
                     </span>
                 `).join('')}
                 <span class="lyux-cat-pill pill-classe" data-group="eleves" onclick="window.__lyuxFilter('eleves')" style="border-style: dashed;">
-                    🎒 Tous les élèves (${categorized.classes.reduce((sum, c) => sum + c.membersCount, 0)})
+                    🎒 Tous les élèves (${totalStudents})
                 </span>
             </div>
 
-            <!-- Catégorie 2 : Corps Enseignant & Matières -->
+            <!-- Corps Enseignant & Matières -->
             <div class="lyux-cat-row">
                 <span class="lyux-cat-title">👨‍🏫 Pédagogie :</span>
+                <span class="lyux-cat-pill pill-prof" data-group="enseignants" onclick="window.__lyuxFilter('enseignants')">
+                    👨‍🏫 Tous les profs
+                </span>
                 ${categorized.profs.map(p => `
                     <span class="lyux-cat-pill pill-prof" data-group="${p.name}" onclick="window.__lyuxFilter('${p.name}')">
-                        👨‍🏫 ${p.name} <span style="font-size: 10px; opacity: 0.85;">(${p.membersCount})</span>
+                        📐 ${p.name.replace('profs_', '')} <span style="font-size: 10px; opacity: 0.85;">(${p.membersCount})</span>
                     </span>
                 `).join('')}
             </div>
 
-            <!-- Catégorie 3 : Direction & Vie Scolaire -->
+            <!-- Direction & Vie Scolaire -->
             <div class="lyux-cat-row">
                 <span class="lyux-cat-title">🏛️ Établissement :</span>
                 ${categorized.direction.map(d => `
@@ -284,63 +250,32 @@
                         🏛️ ${d.name} <span style="font-size: 10px; opacity: 0.85;">(${d.membersCount})</span>
                     </span>
                 `).join('')}
-            </div>
-
-            <!-- Catégorie 4 : Système Linux (Rapetissé & replié par défaut) -->
-            <div class="lyux-cat-row">
-                <span class="lyux-cat-title">⚙️ Système Linux :</span>
                 <span class="lyux-cat-pill pill-tech" data-group="sudo" onclick="window.__lyuxFilter('sudo')">
-                    admin (sudo)
+                    💻 admin (sudo)
                 </span>
-                <button class="lyux-toggle-system-btn" id="lyux-system-toggle-btn" onclick="window.__lyuxToggleSystem()">
-                    + ${categorized.system.length} autres groupes système ▾
-                </button>
-                <div id="lyux-system-groups-box" style="display: none; width: 100%; margin-top: 6px; padding: 8px; background: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px; flex-wrap: wrap; gap: 4px;">
-                    ${categorized.system.map(s => `
-                        <span class="lyux-cat-pill pill-system" data-group="${s.name}" onclick="window.__lyuxFilter('${s.name}')">
-                            ${s.name}
-                        </span>
-                    `).join('')}
-                </div>
             </div>
 
-            <!-- Indicateur de filtre actif -->
+            <!-- Filtre actif -->
             <div id="lyux-active-filter-indicator" style="display: none; align-items: center; gap: 8px; margin-top: 4px; padding-top: 6px; border-top: 1px dashed #e0e0e0;"></div>
         `;
 
-        // Insertion sous la carte Groupes
         groupsCard.appendChild(container);
 
-        // Expose les fonctions globales pour les événements onclick
         window.__lyuxFilter = function(groupName) {
             if (currentFilter && currentFilter.toLowerCase() === groupName.toLowerCase()) {
-                filterCockpitAccounts(''); // Déselectionne si on reclique
+                filterCockpitAccounts('');
             } else {
                 filterCockpitAccounts(groupName);
             }
         };
-
-        window.__lyuxToggleSystem = function() {
-            systemGroupsOpen = !systemGroupsOpen;
-            const box = document.getElementById('lyux-system-groups-box');
-            const btn = document.getElementById('lyux-system-toggle-btn');
-            if (box && btn) {
-                box.style.display = systemGroupsOpen ? 'flex' : 'none';
-                btn.innerHTML = systemGroupsOpen 
-                    ? `▴ Replier les ${categorized.system.length} groupes système` 
-                    : `+ ${categorized.system.length} autres groupes système ▾`;
-            }
-        };
     }
 
-    // Améliore visuellement les badges dans la table des comptes
     function enhanceTableBadges() {
         const table = document.getElementById('accounts-list');
         if (!table) return;
 
         const cells = table.querySelectorAll('td');
         cells.forEach(td => {
-            // Cherche les labels de groupes
             const labels = td.querySelectorAll('.pf-v6-c-label, [class*="label"], [class*="badge"]');
             labels.forEach(lbl => {
                 const text = lbl.innerText.trim().toLowerCase();
@@ -367,7 +302,6 @@
         });
     }
 
-    // Surveillance de l'arbre DOM pour réagir aux rendus React sans délai
     const observer = new MutationObserver(() => {
         injectCategoriesUI();
         enhanceTableBadges();
@@ -378,7 +312,6 @@
         subtree: true
     });
 
-    // Tentative initiale
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             injectCategoriesUI();
