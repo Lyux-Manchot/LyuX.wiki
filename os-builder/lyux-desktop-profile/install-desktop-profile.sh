@@ -124,6 +124,14 @@ if [ -d "${SCRIPT_DIR}/lockscreen" ]; then
     fi
 fi
 
+# 10.1 Menu des applications Kickoff personnalisé LyuX
+echo "📱 Déploiement du menu des applications Kickoff..."
+if [ -d "${SCRIPT_DIR}/kickoff" ]; then
+    mkdir -p /usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/ui/
+    cp "${SCRIPT_DIR}/kickoff/"*.qml /usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/ui/ 2>/dev/null || true
+    chmod 644 /usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/ui/*.qml 2>/dev/null || true
+fi
+
 # 11. Modèle par défaut /etc/skel
 echo "📋 Déploiement du modèle utilisateur dans /etc/skel..."
 mkdir -p /etc/skel/.config /etc/skel/Bureau
