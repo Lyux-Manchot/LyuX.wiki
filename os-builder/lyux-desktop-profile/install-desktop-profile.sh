@@ -70,7 +70,7 @@ if [ -f "${SCRIPT_DIR}/99-lyux-silent-boot.cfg" ]; then
     cp "${SCRIPT_DIR}/99-lyux-silent-boot.cfg" /etc/default/grub.d/99-lyux-silent-boot.cfg
     chmod 644 /etc/default/grub.d/99-lyux-silent-boot.cfg
 fi
-echo "kernel.printk = 0 0 0 0" > /etc/sysctl.d/20-quiet-boot.conf
+echo "kernel.printk = 1 1 1 1" > /etc/sysctl.d/20-quiet-boot.conf
 chmod 644 /etc/sysctl.d/20-quiet-boot.conf
 sysctl -p /etc/sysctl.d/20-quiet-boot.conf 2>/dev/null || true
 apt-get install -y plymouth plymouth-theme-breeze 2>/dev/null || true
@@ -94,10 +94,29 @@ fi
 # 10. Écran de Verrouillage Moderne (KScreenLocker)
 echo "🔒 Déploiement du thème d'écran de verrouillage LyuX..."
 if [ -d "${SCRIPT_DIR}/lockscreen" ]; then
-    mkdir -p /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
-    cp "${SCRIPT_DIR}/lockscreen/Clock.qml" /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/Clock.qml 2>/dev/null || true
-    cp "${SCRIPT_DIR}/lockscreen/MainBlock.qml" /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MainBlock.qml 2>/dev/null || true
+    mkdir -p /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/assets
+    mkdir -p /usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/breeze/components/
+    
+    cp "${SCRIPT_DIR}/lockscreen/LockScreenUi.qml" /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/ 2>/dev/null || true
+    cp "${SCRIPT_DIR}/lockscreen/MainBlock.qml" /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/ 2>/dev/null || true
+    cp "${SCRIPT_DIR}/lockscreen/UserDelegate.qml" /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/ 2>/dev/null || true
+    cp "${SCRIPT_DIR}/lockscreen/ActionButton.qml" /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/ 2>/dev/null || true
+    cp "${SCRIPT_DIR}/lockscreen/UserDelegate.qml" /usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/breeze/components/ 2>/dev/null || true
+    cp "${SCRIPT_DIR}/lockscreen/ActionButton.qml" /usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/breeze/components/ 2>/dev/null || true
+    
+    # Préférer les composants QML sur disque plutôt que les binaires compilés internes
+    if [ -f /usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/breeze/components/qmldir ]; then
+        sed -i '/prefer :/d' /usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/breeze/components/qmldir
+    fi
+    
+    if [ -d "${SCRIPT_DIR}/lockscreen/assets" ]; then
+        cp -a "${SCRIPT_DIR}/lockscreen/assets/"* /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/assets/ 2>/dev/null || true
+    fi
+    
     chmod 644 /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/*.qml 2>/dev/null || true
+    chmod 644 /usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/breeze/components/UserDelegate.qml 2>/dev/null || true
+    chmod 644 /usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/breeze/components/ActionButton.qml 2>/dev/null || true
+    
     if [ -f "${SCRIPT_DIR}/lockscreen/kscreenlockerrc" ]; then
         mkdir -p /etc/xdg
         cp "${SCRIPT_DIR}/lockscreen/kscreenlockerrc" /etc/xdg/kscreenlockerrc
@@ -106,12 +125,12 @@ if [ -d "${SCRIPT_DIR}/lockscreen" ]; then
 fi
 
 # 11. Modèle par défaut /etc/skel
-echo "📁 Déploiement du modèle utilisateur dans /etc/skel..."
+echo "📋 Déploiement du modèle utilisateur dans /etc/skel..."
 mkdir -p /etc/skel/.config /etc/skel/Bureau
 cp -r "${SCRIPT_DIR}/skel/.config/"* /etc/skel/.config/
 cp "${SCRIPT_DIR}/skel/Bureau/"* /etc/skel/Bureau/
 # Création du raccourci Corbeille avec syntaxe Linux
-cat << 'EOF' > /etc/skel/Bureau/trash:⁄.desktop
+cat << 'EOF' > /etc/skel/Bureau/trash:∕.desktop
 [Desktop Entry]
 EmptyIcon=user-trash
 Icon=user-trash-full
@@ -134,7 +153,7 @@ for USER_DIR in /srv/samba/homes/* /home/*; do
         mkdir -p "$USER_DIR/.config" "$USER_DIR/Bureau"
         cp -r "${SCRIPT_DIR}/skel/.config/"* "$USER_DIR/.config/" 2>/dev/null || true
         cp "${SCRIPT_DIR}/skel/Bureau/"* "$USER_DIR/Bureau/" 2>/dev/null || true
-        cat << 'EOF' > "$USER_DIR/Bureau/trash:⁄.desktop"
+        cat << 'EOF' > "$USER_DIR/Bureau/trash:∕.desktop"
 [Desktop Entry]
 EmptyIcon=user-trash
 Icon=user-trash-full

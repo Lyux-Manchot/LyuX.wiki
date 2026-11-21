@@ -1,5 +1,6 @@
 /*
     SPDX-FileCopyrightText: 2016 David Edmundson <davidedmundson@kde.org>
+    SPDX-FileCopyrightText: 2026 LyuX OS / FlowCreativeStudio
     SPDX-License-Identifier: LGPL-2.0-or-later
 */
 
@@ -8,7 +9,6 @@ import QtQuick.Layouts 1.15
 import QtQuick.Controls 2.15 as QQC2
 
 import org.kde.plasma.components 3.0 as PlasmaComponents3
-import org.kde.plasma.extras 2.0 as PlasmaExtras
 import org.kde.kirigami 2.20 as Kirigami
 import org.kde.kscreenlocker 1.0 as ScreenLocker
 
@@ -39,63 +39,114 @@ SessionManagementScreen {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 8
+        Layout.preferredHeight: 44
+        spacing: 10
 
-        PlasmaExtras.PasswordField {
-            id: passwordBox
-            font.family: "Inter"
-            font.pointSize: 11
-            color: "#ffffff"
+        Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 42
-            text: PasswordSync.password
 
-            placeholderText: i18nd("plasma_shell_org.kde.plasma.desktop", "Password")
-            focus: true
-            enabled: !authenticator.graceLocked
-            cursorVisible: visible
+            QQC2.TextField {
+                id: passwordBox
+                anchors.fill: parent
+                font.family: "Inter"
+                font.pointSize: 11
+                color: "#ffffff"
+                palette.text: "#ffffff"
+                echoMode: showPassword ? TextInput.Normal : TextInput.Password
+                passwordCharacter: "●"
+                placeholderText: i18nd("plasma_shell_org.kde.plasma.desktop", "Mot de passe")
+                placeholderTextColor: "#99ffffff"
+                focus: true
+                enabled: !authenticator.graceLocked
+                leftPadding: 16
+                rightPadding: 44
+                selectByMouse: true
+                selectionColor: "#1d99f3"
+                selectedTextColor: "#ffffff"
+                verticalAlignment: TextInput.AlignVCenter
+                text: PasswordSync.password
 
-            background: Rectangle {
-                implicitHeight: 42
-                radius: 21
-                color: passwordBox.activeFocus ? "#38ffffff" : "#20ffffff"
-                border.color: passwordBox.activeFocus ? "#3daee9" : "#48ffffff"
-                border.width: passwordBox.activeFocus ? 2 : 1
+                property bool showPassword: false
 
-                Behavior on color {
-                    ColorAnimation { duration: 150 }
+                background: Rectangle {
+                    implicitHeight: 42
+                    radius: 21
+                    color: passwordBox.activeFocus ? "#35ffffff" : "#20ffffff"
+                    border.color: passwordBox.activeFocus ? "#3daee9" : "#45ffffff"
+                    border.width: passwordBox.activeFocus ? 2 : 1
+
+                    Behavior on color {
+                        ColorAnimation { duration: 150 }
+                    }
+                    Behavior on border.color {
+                        ColorAnimation { duration: 150 }
+                    }
                 }
-                Behavior on border.color {
-                    ColorAnimation { duration: 150 }
+
+                onAccepted: {
+                    if (lockScreenUiVisible) {
+                        startLogin();
+                    }
+                }
+
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Left && !text) {
+                        userList.decrementCurrentIndex();
+                        event.accepted = true
+                    }
+                    if (event.key === Qt.Key_Right && !text) {
+                        userList.incrementCurrentIndex();
+                        event.accepted = true
+                    }
+                }
+
+                Connections {
+                    target: root
+                    function onClearPassword() {
+                        passwordBox.forceActiveFocus()
+                        passwordBox.text = "";
+                        passwordBox.text = Qt.binding(() => PasswordSync.password);
+                    }
+                    function onNotificationRepeated() {
+                        sessionManager.playHighlightAnimation();
+                    }
                 }
             }
 
-            onAccepted: {
-                if (lockScreenUiVisible) {
-                    startLogin();
-                }
-            }
+            // Bouton oeil pour afficher/masquer le mot de passe
+            Item {
+                id: eyeButton
+                anchors.right: parent.right
+                anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                width: 28
+                height: 28
 
-            Keys.onPressed: event => {
-                if (event.key === Qt.Key_Left && !text) {
-                    userList.decrementCurrentIndex();
-                    event.accepted = true
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 14
+                    color: eyeMouseArea.containsMouse ? "#33ffffff" : "transparent"
                 }
-                if (event.key === Qt.Key_Right && !text) {
-                    userList.incrementCurrentIndex();
-                    event.accepted = true
-                }
-            }
 
-            Connections {
-                target: root
-                function onClearPassword() {
-                    passwordBox.forceActiveFocus()
-                    passwordBox.text = "";
-                    passwordBox.text = Qt.binding(() => PasswordSync.password);
+                Image {
+                    anchors.centerIn: parent
+                    width: 18
+                    height: 18
+                    source: passwordBox.showPassword ? Qt.resolvedUrl("assets/eye-off.svg") : Qt.resolvedUrl("assets/eye.svg")
+                    opacity: passwordBox.text.length > 0 ? (eyeMouseArea.containsMouse ? 1.0 : 0.85) : 0.40
+                    smooth: true
                 }
-                function onNotificationRepeated() {
-                    sessionManager.playHighlightAnimation();
+
+                MouseArea {
+                    id: eyeMouseArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    preventStealing: true
+                    onClicked: {
+                        passwordBox.showPassword = !passwordBox.showPassword;
+                    }
                 }
             }
         }
@@ -106,24 +157,38 @@ SessionManagementScreen {
             value: passwordBox.text
         }
 
-        PlasmaComponents3.Button {
+        // Bouton rond de validation (flèche droite moderne en verre dépoli)
+        Item {
             id: loginButton
-            Accessible.name: i18nd("plasma_shell_org.kde.plasma.desktop", "Unlock")
-            Layout.preferredHeight: 42
             Layout.preferredWidth: 42
+            Layout.preferredHeight: 42
 
-            icon.name: LayoutMirroring.enabled ? "go-previous" : "go-next"
-
-            background: Rectangle {
+            Rectangle {
+                anchors.fill: parent
                 radius: 21
-                color: loginButton.down ? "#44ffffff" : (loginButton.hovered ? "#35ffffff" : "#22ffffff")
-                border.color: loginButton.hovered ? "#3daee9" : "#44ffffff"
+                color: loginMouseArea.pressed ? "#50ffffff" : (loginMouseArea.containsMouse ? "#38ffffff" : "#22ffffff")
+                border.color: loginMouseArea.containsMouse ? "#3daee9" : "#45ffffff"
                 border.width: 1
+
+                Behavior on color {
+                    ColorAnimation { duration: 120 }
+                }
             }
 
-            onClicked: startLogin()
-            Keys.onEnterPressed: clicked()
-            Keys.onReturnPressed: clicked()
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: 20
+                height: 20
+                source: LayoutMirroring.enabled ? "go-previous" : "go-next"
+            }
+
+            MouseArea {
+                id: loginMouseArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: startLogin()
+            }
         }
     }
 
@@ -137,6 +202,8 @@ SessionManagementScreen {
         textFormat: Text.PlainText
         horizontalAlignment: Text.AlignHCenter
         Layout.fillWidth: true
+        color: "#ffffff"
+        palette.text: "#ffffff"
 
         RejectPasswordAnimation {
             id: _rejectAnimation
