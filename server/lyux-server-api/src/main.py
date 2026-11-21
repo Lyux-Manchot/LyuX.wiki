@@ -38,6 +38,80 @@ ACTIVE_OTPS = {
     "LYUX-S102-2026": {"room_id": "S102", "expires_at": "2026-12-31T23:59:59"}
 }
 
+
+CLASSES_CATALOG = {
+    "1G1": {
+        "id": "1G1",
+        "name": "Première Générale 1",
+        "level": "1ère",
+        "room_default": "B204",
+        "subgroups": ["Groupe A (TP)", "Groupe B (TP)", "Spécialité NSI"],
+        "teachers": ["thomas.durand"],
+        "students_count": 24,
+        "samba_share": "/srv/samba/classes/1G1"
+    },
+    "1G2": {
+        "id": "1G2",
+        "name": "Première Générale 2 (Sciences)",
+        "level": "1ère",
+        "room_default": "S102",
+        "subgroups": ["Groupe Physique", "Groupe SVT"],
+        "teachers": ["sophie.leroy"],
+        "students_count": 22,
+        "samba_share": "/srv/samba/classes/1G2"
+    },
+    "TG1": {
+        "id": "TG1",
+        "name": "Terminale Générale 1",
+        "level": "Terminale",
+        "room_default": "B204",
+        "subgroups": ["Spécialité NSI", "Spécialité Maths"],
+        "teachers": ["thomas.durand"],
+        "students_count": 28,
+        "samba_share": "/srv/samba/classes/TG1"
+    },
+    "2NDE3": {
+        "id": "2NDE3",
+        "name": "Seconde 3",
+        "level": "2nde",
+        "room_default": "B204",
+        "subgroups": ["Groupe 1 (SNT)", "Groupe 2 (SNT)"],
+        "teachers": ["thomas.durand", "sophie.leroy"],
+        "students_count": 32,
+        "samba_share": "/srv/samba/classes/2NDE3"
+    }
+}
+
+class CreateClassRequest(BaseModel):
+    id: str
+    name: str
+    level: str
+    room_default: Optional[str] = "B204"
+    subgroups: Optional[List[str]] = []
+    teachers: Optional[List[str]] = []
+
+class AssignTeacherRequest(BaseModel):
+    class_id: str
+    teacher_username: str
+    action: str = "assign"
+
+class AddSubgroupRequest(BaseModel):
+    class_id: str
+    subgroup_name: str
+
+class CreateUserRequest(BaseModel):
+    username: str
+    first_name: str
+    last_name: str
+    role: str
+    classe: Optional[str] = ""
+    subgroup: Optional[str] = ""
+    classes_assigned: Optional[List[str]] = []
+
+class CsvImportRequest(BaseModel):
+    csv_content: str
+    dry_run: bool = False
+
 ROOM_CATALOG = {
     "B204": {
         "name": "Classe 1 — Salle Informatique NSI / Maths (1G1)",
@@ -106,6 +180,119 @@ class ResetPasswordRequest(BaseModel):
 @app.get("/health")
 def health_check():
     return {"status": "ok", "project": "LyuX Control API", "version": settings.VERSION}
+
+
+@app.get("/api/v1/classes")
+def list_classes():
+    return list(CLASSES_CATALOG.values())
+
+@app.post("/api/v1/classes")
+def create_class(req: CreateClassRequest):
+    cid = req.id.upper().strip()
+    if cid in CLASSES_CATALOG:
+        raise HTTPException(status_code=400, detail="Cette classe existe déjà")
+    CLASSES_CATALOG[cid] = {
+        "id": cid,
+        "name": req.name,
+        "level": req.level,
+        "room_default": req.room_default,
+        "subgroups": req.subgroups or ["Groupe A", "Groupe B"],
+        "teachers": req.teachers or [],
+        "students_count": 0,
+        "samba_share": f"/srv/samba/classes/{cid}"
+    }
+    return {"success": True, "class": CLASSES_CATALOG[cid]}
+
+@app.post("/api/v1/classes/assign-teacher")
+def assign_teacher_to_class(req: AssignTeacherRequest):
+    cid = req.class_id.upper().strip()
+    if cid not in CLASSES_CATALOG:
+        raise HTTPException(status_code=404, detail="Classe introuvable")
+    cls = CLASSES_CATALOG[cid]
+    if req.action == "assign":
+        if req.teacher_username not in cls["teachers"]:
+            cls["teachers"].append(req.teacher_username)
+    elif req.action == "unassign":
+        if req.teacher_username in cls["teachers"]:
+            cls["teachers"].remove(req.teacher_username)
+    return {"success": True, "class_id": cid, "teachers": cls["teachers"]}
+
+@app.post("/api/v1/classes/subgroups")
+def add_subgroup(req: AddSubgroupRequest):
+    cid = req.class_id.upper().strip()
+    if cid not in CLASSES_CATALOG:
+        raise HTTPException(status_code=404, detail="Classe introuvable")
+    cls = CLASSES_CATALOG[cid]
+    sg = req.subgroup_name.strip()
+    if sg and sg not in cls["subgroups"]:
+        cls["subgroups"].append(sg)
+    return {"success": True, "class_id": cid, "subgroups": cls["subgroups"]}
+
+@app.post("/api/v1/users/create")
+def create_user_endpoint(req: CreateUserRequest):
+    uname = req.username.lower().strip()
+    if any(u["username"] == uname for u in TEST_USERS):
+        raise HTTPException(status_code=400, detail="Nom d'utilisateur déjà existant")
+    new_user = {
+        "username": uname,
+        "display_name": f"{req.first_name.capitalize()} {req.last_name.upper()}",
+        "role": req.role,
+        "classe": req.classe or "Sans affectation",
+        "subgroup": req.subgroup or "-",
+        "password": f"Pass{random.randint(1000, 9999)}!",
+        "room": "B204",
+        "app": "Thonny IDE" if req.role == "eleve" else "Veyon Master"
+    }
+    TEST_USERS.append(new_user)
+    if req.classe and req.classe.upper() in CLASSES_CATALOG and req.role == "eleve":
+        CLASSES_CATALOG[req.classe.upper()]["students_count"] += 1
+    return {"success": True, "user": new_user}
+
+@app.post("/api/v1/users/import-csv")
+def import_csv_endpoint(req: CsvImportRequest):
+    import io, csv
+    f = io.StringIO(req.csv_content.strip())
+    reader = csv.DictReader(f)
+    imported = []
+    for row in reader:
+        nom = (row.get("nom") or "").strip()
+        prenom = (row.get("prenom") or "").strip()
+        role = (row.get("role") or "eleve").strip().lower()
+        classe = (row.get("classe") or "1G1").strip().upper()
+        subgroup = (row.get("sous_groupe") or row.get("subgroup") or "Groupe A").strip()
+        if not nom or not prenom:
+            continue
+        uname = f"{prenom.lower()}.{nom.lower()}"
+        user = {
+            "username": uname,
+            "display_name": f"{prenom.capitalize()} {nom.upper()}",
+            "role": role,
+            "classe": classe,
+            "subgroup": subgroup,
+            "password": f"Pass{random.randint(1000, 9999)}!",
+            "room": "B204",
+            "app": "Thonny IDE" if role == "eleve" else "Veyon Master"
+        }
+        imported.append(user)
+        if not req.dry_run:
+            if not any(u["username"] == uname for u in TEST_USERS):
+                TEST_USERS.append(user)
+            if classe not in CLASSES_CATALOG:
+                CLASSES_CATALOG[classe] = {
+                    "id": classe,
+                    "name": f"Classe {classe}",
+                    "level": "Auto",
+                    "room_default": "B204",
+                    "subgroups": [subgroup] if subgroup else ["Groupe A"],
+                    "teachers": [],
+                    "students_count": 0,
+                    "samba_share": f"/srv/samba/classes/{classe}"
+                }
+            if role == "eleve":
+                CLASSES_CATALOG[classe]["students_count"] += 1
+            if role in ["enseignant", "prof"] and uname not in CLASSES_CATALOG[classe]["teachers"]:
+                CLASSES_CATALOG[classe]["teachers"].append(uname)
+    return {"success": True, "count": len(imported), "imported": imported, "dry_run": req.dry_run}
 
 @app.get("/api/v1/rooms")
 def list_rooms():
