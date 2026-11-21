@@ -63,7 +63,18 @@ mkdir -p /etc/xdg
 cp "${SCRIPT_DIR}/xdg/kdeglobals" /etc/xdg/kdeglobals
 chmod 644 /etc/xdg/kdeglobals
 
-# 8. Modèle par défaut /etc/skel
+# 8. Démarrage silencieux (Silent Boot) & Écran de chargement Plymouth
+echo "🚀 Configuration du démarrage silencieux et de l'écran Plymouth..."
+if [ -f "${SCRIPT_DIR}/99-lyux-silent-boot.cfg" ]; then
+    mkdir -p /etc/default/grub.d
+    cp "${SCRIPT_DIR}/99-lyux-silent-boot.cfg" /etc/default/grub.d/99-lyux-silent-boot.cfg
+    chmod 644 /etc/default/grub.d/99-lyux-silent-boot.cfg
+fi
+apt-get install -y plymouth plymouth-theme-breeze 2>/dev/null || true
+plymouth-set-default-theme -R breeze 2>/dev/null || true
+update-grub 2>/dev/null || true
+
+# 9. Modèle par défaut /etc/skel
 echo "📁 Déploiement du modèle utilisateur dans /etc/skel..."
 mkdir -p /etc/skel/.config /etc/skel/Bureau
 cp -r "${SCRIPT_DIR}/skel/.config/"* /etc/skel/.config/
