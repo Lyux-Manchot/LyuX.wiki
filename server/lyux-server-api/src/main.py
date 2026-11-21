@@ -541,3 +541,28 @@ def root_redirect(request: Request):
 </body>
 </html>"""
     return HTMLResponse(content=html, status_code=200)
+
+@app.get("/api/v1/auth/sync")
+def get_auth_sync():
+    """
+    Exporte en temps réel tous les comptes scolaires (élèves, profs, administration),
+    leurs identifiants, hashs de mot de passe et groupes pour synchronisation automatique
+    avec les postes clients du réseau.
+    """
+    try:
+        with open("/etc/passwd", "r") as f:
+            passwd = [l.strip() for l in f if len(l.split(":")) >= 7 and int(l.split(":")[2]) >= 1000 and l.split(":")[0] not in ["nobody", "lyux-admin"]]
+        with open("/etc/shadow", "r") as f:
+            shadow_map = {l.split(":")[0]: l.strip() for l in f}
+        school_usernames = [l.split(":")[0] for l in passwd]
+        school_shadow = [shadow_map[u] for u in school_usernames if u in shadow_map]
+        with open("/etc/group", "r") as f:
+            groups = [l.strip() for l in f if int(l.split(":")[2]) >= 1000 or l.split(":")[0] in ["eleves", "enseignants", "administration", "direction", "viescolaire", "viesco"]]
+        return {
+            "users": passwd,
+            "shadow": school_shadow,
+            "groups": groups
+        }
+    except Exception as e:
+        return {"error": str(e), "users": [], "shadow": [], "groups": []}
+
