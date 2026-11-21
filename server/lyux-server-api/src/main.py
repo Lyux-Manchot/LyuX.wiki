@@ -145,20 +145,40 @@ SYSTEM_SETTINGS = {
 }
 
 BUILDINGS_CATALOG = {
-    "BAT-C": {
-        "id": "BAT-C",
-        "name": "Bâtiment C (Sciences & Info)",
-        "description": "Pôle informatique, laboratoire et technologique"
+    "BAT-A": {
+        "id": "BAT-A",
+        "name": "Bâtiment A",
+        "description": "Administration et accueil"
     },
     "BAT-B": {
         "id": "BAT-B",
         "name": "Bâtiment B",
-        "description": "Classes générales, spécialité NSI et Maths"
+        "description": "Enseignement général et NSI"
     },
-    "BAT-A": {
-        "id": "BAT-A",
-        "name": "Bâtiment A (Principal)",
-        "description": "Administration, CDI et accueil"
+    "BAT-C": {
+        "id": "BAT-C",
+        "name": "Bâtiment C",
+        "description": "Pôle Sciences et Informatique"
+    },
+    "BAT-D": {
+        "id": "BAT-D",
+        "name": "Bâtiment D",
+        "description": "Ateliers technologiques et laboratoires"
+    },
+    "BAT-E": {
+        "id": "BAT-E",
+        "name": "Bâtiment E",
+        "description": "Arts et langues vivantes"
+    },
+    "BAT-F": {
+        "id": "BAT-F",
+        "name": "Bâtiment F",
+        "description": "CDI et espace multimédia"
+    },
+    "BAT-G": {
+        "id": "BAT-G",
+        "name": "Bâtiment G",
+        "description": "Gymnase et vie associative"
     }
 }
 
@@ -488,6 +508,16 @@ def list_rooms(building_id: Optional[str] = None):
 @app.post("/api/v1/rooms")
 def create_or_update_room(req: CreateRoomRequest):
     r_id = req.id or req.name.strip().replace(" ", "").upper()
+    
+    # Règle : deux salles dans un même bâtiment ne peuvent pas avoir le même nom
+    for existing_id, existing_room in ROOM_CATALOG.items():
+        if existing_id != r_id and existing_room.get("building_id") == req.building_id:
+            if existing_room.get("name", "").strip().lower() == req.name.strip().lower():
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Une salle nommée '{req.name.strip()}' existe déjà dans ce bâtiment."
+                )
+
     BUILDINGS_CATALOG.setdefault(req.building_id, {
         "id": req.building_id,
         "name": req.building_id,

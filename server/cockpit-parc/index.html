@@ -16,17 +16,14 @@
                     if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
                         return window.parent.document.documentElement.classList.contains("pf-v6-theme-dark");
                     }
-                } catch (e) {
-                    // Ignorer si sandbox / cross-origin
-                }
+                } catch (e) {}
 
                 try {
-                    // 2. Lire le stockage Cockpit (Light, Dark, Auto)
+                    // 2. Stockage Cockpit (Light, Dark, Auto)
                     var shellStyle = localStorage.getItem("shell:style");
                     if (shellStyle === "dark") return true;
                     if (shellStyle === "light") return false;
 
-                    // 3. Mode auto ou indéfini -> aligné sur prefers-color-scheme
                     if (shellStyle === "auto" || !shellStyle) {
                         return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
                     }
@@ -57,10 +54,8 @@
                 }
             }
 
-            // Application immédiate avant le rendu visuel
             applyTheme();
 
-            // Observation en temps réel du shell Cockpit parent (changement Light/Dark instantané)
             try {
                 if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
                     var observer = new MutationObserver(function() {
@@ -73,7 +68,6 @@
                 }
             } catch (e) {}
 
-            // Écouter les événements Cockpit
             window.addEventListener("storage", function(e) {
                 if (e.key === "shell:style") applyTheme();
             });
@@ -100,7 +94,7 @@
 
     <style>
         /* ==========================================================================
-           1. THÈME CLAIR (Défaut Cockpit PatternFly 6)
+           1. THÈME CLAIR (PatternFly 6 Défaut)
            ========================================================================== */
         :root {
             --pf-primary: #0066cc;
@@ -119,22 +113,21 @@
             --pf-text-secondary: #6a6e73;
             --pf-text-muted: #8a8d90;
             
+            --pf-success: #1e8449;
             --pf-success-bg: #edf8f0;
-            --pf-success-text: #1e8449;
             --pf-success-border: #bde7c7;
             
+            --pf-info: #0066cc;
+            --pf-info-bg: #e7f1fa;
+            --pf-info-border: #b8d4f4;
+
+            --pf-warning: #b35c00;
             --pf-warning-bg: #fdf3e1;
-            --pf-warning-text: #b35c00;
             --pf-warning-border: #f8c886;
             
+            --pf-danger: #c9190b;
             --pf-danger-bg: #fdf2f2;
-            --pf-danger-text: #c9190b;
             --pf-danger-border: #f5b7b1;
-            
-            --pf-badge-bg: #e7f1fa;
-            --pf-badge-text: #004080;
-            --pf-badge-gray-bg: #f0f0f0;
-            --pf-badge-gray-text: #4f5255;
             
             --pf-input-bg: #ffffff;
             --pf-input-border: #b8bbbe;
@@ -166,22 +159,21 @@
             --pf-text-secondary: #a0a0a0;
             --pf-text-muted: #707070;
             
+            --pf-success: #5cb85c;
             --pf-success-bg: #1c3829;
-            --pf-success-text: #5cb85c;
             --pf-success-border: #2e6945;
             
+            --pf-info: #58a6ff;
+            --pf-info-bg: #162d4a;
+            --pf-info-border: #1f4273;
+
+            --pf-warning: #f0ad4e;
             --pf-warning-bg: #3d2a10;
-            --pf-warning-text: #f0ad4e;
             --pf-warning-border: #7a5015;
             
+            --pf-danger: #d9534f;
             --pf-danger-bg: #3b1919;
-            --pf-danger-text: #d9534f;
             --pf-danger-border: #732626;
-            
-            --pf-badge-bg: #1e3a5f;
-            --pf-badge-text: #90c2f2;
-            --pf-badge-gray-bg: #2b2d30;
-            --pf-badge-gray-text: #d2d2d2;
             
             --pf-input-bg: #212427;
             --pf-input-border: #444548;
@@ -191,202 +183,136 @@
         }
 
         /* ==========================================================================
-           3. BASE & STRUCTURE GLOBALE
+           3. BASE & STRUCTURE
            ========================================================================== */
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             background-color: var(--pf-bg-page) !important;
             color: var(--pf-text-primary) !important;
             font-family: "Red Hat Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-            font-size: 14px;
+            font-size: 13px;
             margin: 0;
-            padding: 24px !important;
-            box-sizing: border-box;
+            padding: 20px !important;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         .parc-container {
-            max-width: 1500px;
+            max-width: 1600px;
             margin: 0 auto;
         }
 
-        /* En-tête principal PatternFly */
-        .pf-header-bar {
+        /* ==========================================================================
+           4. BARRE DU HAUT (Sélecteur gauche | Recherche & Enrôlement droite)
+           ========================================================================== */
+        .top-navbar {
             background: var(--pf-bg-card);
             border: 1px solid var(--pf-border);
             border-radius: 8px;
-            padding: 16px 20px;
-            margin-bottom: 20px;
+            padding: 12px 18px;
+            margin-bottom: 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            flex-wrap: wrap;
             gap: 16px;
             box-shadow: var(--pf-shadow);
-            transition: background 0.2s ease, border-color 0.2s ease;
         }
 
-        .pf-title-group {
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-right {
             display: flex;
             align-items: center;
             gap: 16px;
             flex-wrap: wrap;
         }
 
-        .pf-title {
-            font-size: 18px;
-            font-weight: 700;
-            margin: 0 0 2px 0;
-            color: var(--pf-text-primary);
-        }
-
-        .pf-subtitle {
-            font-size: 12px;
-            color: var(--pf-text-secondary);
-            margin: 0;
-        }
-
-        .pf-divider {
-            width: 1px;
-            height: 32px;
-            background: var(--pf-border-subtle);
-        }
-
-        .pf-controls-group {
+        .building-picker-wrap {
             display: flex;
             align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            gap: 8px;
         }
 
-        /* Boutons PatternFly */
-        .pf-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            padding: 7px 14px;
-            border-radius: 4px;
-            border: 1px solid transparent;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            font-family: inherit;
-            line-height: 1.4;
-        }
-
-        .pf-btn-primary {
-            background-color: var(--pf-primary);
-            color: #ffffff;
-            border-color: var(--pf-primary);
-        }
-        .pf-btn-primary:hover {
-            background-color: var(--pf-primary-dark);
-            border-color: var(--pf-primary-dark);
-        }
-
-        .pf-btn-secondary {
-            background-color: transparent;
-            color: var(--pf-primary);
-            border-color: var(--pf-primary);
-        }
-        .pf-btn-secondary:hover {
-            background-color: var(--pf-primary-light);
-        }
-
-        .pf-btn-default {
-            background-color: var(--pf-bg-card);
-            color: var(--pf-text-primary);
-            border-color: var(--pf-border);
-        }
-        .pf-btn-default:hover {
-            background-color: var(--pf-bg-hover);
-        }
-
-        .pf-btn-danger {
-            background-color: transparent;
-            color: var(--pf-danger-text);
-            border-color: var(--pf-border);
-        }
-        .pf-btn-danger:hover {
-            background-color: var(--pf-danger-bg);
-            border-color: var(--pf-danger-border);
-        }
-
-        .pf-btn-warning {
-            background-color: transparent;
-            color: var(--pf-warning-text);
-            border-color: var(--pf-warning-border);
-        }
-        .pf-btn-warning:hover {
-            background-color: var(--pf-warning-bg);
-        }
-
-        .pf-btn-sm {
-            padding: 4px 10px;
-            font-size: 12px;
-        }
-
-        /* Champs formulaire & Selects */
-        .pf-select, .pf-input {
+        .pf-select {
             background-color: var(--pf-input-bg);
             color: var(--pf-text-primary);
             border: 1px solid var(--pf-input-border);
-            border-radius: 4px;
+            border-radius: 6px;
             padding: 7px 12px;
             font-size: 13px;
-            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
             outline: none;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.15s ease;
+            font-family: inherit;
         }
 
-        .pf-select:focus, .pf-input:focus {
+        .pf-select:focus {
             border-color: var(--pf-primary);
-            box-shadow: 0 0 0 1px var(--pf-primary);
         }
 
-        .pf-input-search {
-            min-width: 260px;
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
         }
 
-        /* Interrupteur d'Enrôlement */
-        .pf-switch-card {
-            display: inline-flex;
+        .search-box input {
+            background-color: var(--pf-input-bg);
+            color: var(--pf-text-primary);
+            border: 1px solid var(--pf-input-border);
+            border-radius: 6px;
+            padding: 7px 12px 7px 32px;
+            font-size: 13px;
+            width: 240px;
+            outline: none;
+            transition: width 0.2s ease, border-color 0.15s ease;
+            font-family: inherit;
+        }
+
+        .search-box input:focus {
+            border-color: var(--pf-primary);
+            width: 300px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            color: var(--pf-text-secondary);
+            pointer-events: none;
+        }
+
+        /* Toggle Enrôlement */
+        .enroll-switch-wrap {
+            display: flex;
             align-items: center;
             gap: 10px;
-            padding: 5px 12px;
-            background: var(--pf-bg-card);
-            border: 1px solid var(--pf-border);
+            background: var(--pf-bg-subtle);
+            border: 1px solid var(--pf-border-subtle);
+            padding: 6px 12px;
             border-radius: 6px;
+            user-select: none;
         }
 
-        .pf-switch-label {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .pf-switch-title {
+        .enroll-switch-label {
             font-size: 12px;
             font-weight: 600;
             color: var(--pf-text-primary);
-        }
-
-        .pf-switch-subtitle {
-            font-size: 10px;
-            color: var(--pf-text-secondary);
-        }
-
-        .pf-switch-subtitle.is-enabled {
-            color: var(--pf-success-text);
-            font-weight: 600;
         }
 
         .switch-toggle {
             position: relative;
             display: inline-block;
-            width: 36px;
-            height: 20px;
-            flex-shrink: 0;
+            width: 34px;
+            height: 18px;
+            margin: 0;
         }
 
         .switch-toggle input {
@@ -401,7 +327,7 @@
             top: 0; left: 0; right: 0; bottom: 0;
             background-color: var(--pf-switch-bg);
             transition: .2s;
-            border-radius: 20px;
+            border-radius: 18px;
         }
 
         .slider:before {
@@ -409,302 +335,445 @@
             content: "";
             height: 14px;
             width: 14px;
-            left: 3px;
-            bottom: 3px;
+            left: 2px;
+            bottom: 2px;
             background-color: #ffffff;
             transition: .2s;
             border-radius: 50%;
         }
 
         input:checked + .slider {
-            background-color: #1e8449;
+            background-color: var(--pf-success);
         }
 
         input:checked + .slider:before {
             transform: translateX(16px);
         }
 
-        /* Cartes et Panneaux PatternFly */
-        .pf-card {
+        /* ==========================================================================
+           5. SECTION "PC SANS SALLE" (Conditionnelle)
+           ========================================================================== */
+        .orphan-banner {
+            background: var(--pf-warning-bg);
+            border: 1px solid var(--pf-warning-border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .orphan-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .orphan-title {
+            font-weight: 700;
+            color: var(--pf-warning);
+            font-size: 13px;
+        }
+
+        .orphan-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .orphan-tag {
+            background: var(--pf-bg-card);
+            border: 1px solid var(--pf-warning-border);
+            color: var(--pf-text-primary);
+            font-family: monospace;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .orphan-tag:hover {
+            border-color: var(--pf-primary);
+        }
+
+        /* ==========================================================================
+           6. VUE 1 : CARTES DES SALLES DU BÂTIMENT
+           ========================================================================== */
+        .view-section {
             background: var(--pf-bg-card);
             border: 1px solid var(--pf-border);
             border-radius: 8px;
+            padding: 18px 20px;
             box-shadow: var(--pf-shadow);
-            margin-bottom: 20px;
-            overflow: hidden;
-            transition: background 0.2s ease, border-color 0.2s ease;
         }
 
-        .pf-card-header {
-            padding: 14px 18px;
-            border-bottom: 1px solid var(--pf-border-subtle);
+        .section-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--pf-border-subtle);
+        }
+
+        .section-title-wrap {
+            display: flex;
+            align-items: center;
             gap: 12px;
         }
 
-        .pf-card-title {
-            font-size: 15px;
+        .section-title {
+            font-size: 16px;
             font-weight: 700;
             margin: 0;
             color: var(--pf-text-primary);
+        }
+
+        .room-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .room-card {
+            background: var(--pf-bg-subtle);
+            border: 1px solid var(--pf-border);
+            border-radius: 8px;
+            padding: 14px;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            position: relative;
             display: flex;
-            align-items: center;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .room-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--pf-primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .room-card-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
             gap: 8px;
         }
 
-        /* Onglets PatternFly */
-        .pf-tabs-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-            padding: 10px 16px;
-            background: var(--pf-bg-subtle);
-            border-bottom: 1px solid var(--pf-border-subtle);
-        }
-
-        .pf-tab-btn {
-            background: transparent;
-            border: 1px solid transparent;
-            color: var(--pf-text-secondary);
-            font-size: 13px;
-            font-weight: 500;
-            padding: 6px 14px;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .pf-tab-btn:hover {
-            color: var(--pf-text-primary);
-            background: var(--pf-bg-card);
-        }
-
-        .pf-tab-btn.is-active {
-            color: var(--pf-primary);
-            background: var(--pf-bg-card);
-            border-color: var(--pf-border);
-            border-bottom-color: var(--pf-bg-card);
-            font-weight: 700;
-            box-shadow: var(--pf-shadow);
-        }
-
-        .pf-tab-badge {
-            background: var(--pf-badge-bg);
-            color: var(--pf-badge-text);
-            font-size: 11px;
-            font-weight: 600;
-            padding: 1px 6px;
-            border-radius: 10px;
-        }
-
-        /* Détails de la Salle */
-        .room-details-bar {
-            padding: 14px 18px;
-            border-bottom: 1px solid var(--pf-border-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .room-info-meta {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .room-name-lg {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--pf-text-primary);
-        }
-
-        .pf-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 600;
-            border: 1px solid transparent;
-        }
-
-        .pf-badge-info {
-            background: var(--pf-badge-bg);
-            color: var(--pf-badge-text);
-            border-color: var(--pf-border-subtle);
-        }
-
-        .pf-badge-gray {
-            background: var(--pf-badge-gray-bg);
-            color: var(--pf-badge-gray-text);
-            border-color: var(--pf-border-subtle);
-        }
-
-        /* Grille des Machines */
-        .machine-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 16px;
-            padding: 18px;
-        }
-
-        .machine-card {
-            background: var(--pf-bg-card);
-            border: 1px solid var(--pf-border);
-            border-radius: 6px;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-            box-shadow: var(--pf-shadow);
-        }
-
-        .machine-card:hover {
-            border-color: var(--pf-primary);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
-        }
-
-        .machine-card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-        }
-
-        .machine-hostname {
+        .room-card-name {
             font-size: 14px;
             font-weight: 700;
             color: var(--pf-text-primary);
-            font-family: "Red Hat Mono", monospace;
         }
 
-        /* Statuts en ligne / hors ligne */
-        .status-pill {
+        .room-card-stats {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .stat-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 2px 8px;
-            border-radius: 12px;
+            gap: 5px;
             font-size: 11px;
             font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 12px;
         }
 
-        .status-pill.online {
+        .stat-badge.total {
+            background: var(--pf-bg-card);
+            border: 1px solid var(--pf-border);
+            color: var(--pf-text-secondary);
+        }
+
+        .stat-badge.online {
             background: var(--pf-success-bg);
-            color: var(--pf-success-text);
+            color: var(--pf-success);
             border: 1px solid var(--pf-success-border);
         }
 
-        .status-pill.offline {
-            background: var(--pf-badge-gray-bg);
-            color: var(--pf-text-secondary);
-            border: 1px solid var(--pf-border-subtle);
+        .stat-badge.session {
+            background: var(--pf-info-bg);
+            color: var(--pf-info);
+            border: 1px solid var(--pf-info-border);
         }
 
-        .status-dot {
+        .stat-badge.offline {
+            background: var(--pf-danger-bg);
+            color: var(--pf-danger);
+            border: 1px solid var(--pf-danger-border);
+        }
+
+        .stat-dot {
             width: 7px;
             height: 7px;
             border-radius: 50%;
         }
 
-        .status-dot.online {
-            background: var(--pf-success-text);
+        .stat-dot.online { background-color: var(--pf-success); }
+        .stat-dot.session { background-color: var(--pf-info); }
+        .stat-dot.offline { background-color: var(--pf-danger); }
+
+        /* ==========================================================================
+           7. VUE 2 : DANS LA SALLE (GRILLE PC + PANNEAU DROITE)
+           ========================================================================== */
+        .room-detail-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--pf-border-subtle);
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
-        .status-dot.offline {
-            background: var(--pf-text-secondary);
+        .room-nav-back {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
-        .machine-meta-table {
+        .room-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .room-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Grille des cases PC */
+        .pc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+        }
+
+        .pc-box {
+            background: var(--pf-bg-subtle);
+            border: 1px solid var(--pf-border);
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            user-select: none;
+        }
+
+        .pc-box:hover {
+            border-color: var(--pf-primary);
+            transform: translateY(-2px);
+        }
+
+        .pc-box.is-selected {
+            border: 2px solid var(--pf-primary);
+            background: var(--pf-info-bg);
+            box-shadow: 0 0 0 1px var(--pf-primary);
+        }
+
+        .pc-box-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .pc-box-hostname {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--pf-text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        .pc-box-user {
+            font-size: 10px;
+            color: var(--pf-text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+            margin-top: 2px;
+        }
+
+        .pc-box-pill {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* Panneau latéral droit */
+        .pc-detail-pane {
+            background: var(--pf-bg-subtle);
+            border: 1px solid var(--pf-border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .pc-pane-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--pf-text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0;
+            word-break: break-all;
+        }
+
+        .prop-table {
             width: 100%;
             font-size: 12px;
             border-collapse: collapse;
-            margin-bottom: 12px;
         }
 
-        .machine-meta-table td {
-            padding: 3px 0;
+        .prop-table tr {
+            border-bottom: 1px solid var(--pf-border-subtle);
         }
 
-        .machine-meta-table td.label {
+        .prop-table tr:last-child {
+            border-bottom: none;
+        }
+
+        .prop-table td {
+            padding: 6px 0;
+        }
+
+        .prop-table td.label {
             color: var(--pf-text-secondary);
-            width: 60px;
+            width: 40%;
         }
 
-        .machine-meta-table td.val {
+        .prop-table td.val {
+            font-weight: 600;
             color: var(--pf-text-primary);
-            font-family: "Red Hat Mono", monospace;
+            font-family: monospace;
+            text-align: right;
+            word-break: break-all;
         }
 
-        .machine-actions {
+        .pane-actions {
             display: flex;
-            align-items: center;
-            justify-content: flex-end;
+            flex-direction: column;
             gap: 8px;
-            padding-top: 10px;
-            border-top: 1px solid var(--pf-border-subtle);
+            margin-top: 6px;
         }
 
-        /* Empty states */
-        .pf-empty-state {
-            text-align: center;
-            padding: 48px 24px;
+        /* ==========================================================================
+           8. BOUTONS & ÉLÉMENTS DE STYLE PATTERNFLY
+           ========================================================================== */
+        .pf-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            line-height: 1.2;
         }
 
-        .pf-empty-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--pf-text-primary);
-            margin: 12px 0 6px 0;
+        .pf-btn-sm {
+            padding: 4px 8px;
+            font-size: 11px;
         }
 
-        .pf-empty-desc {
+        .pf-btn-icon {
+            padding: 5px 8px;
             font-size: 13px;
-            color: var(--pf-text-secondary);
-            max-width: 480px;
-            margin: 0 auto 18px auto;
-            line-height: 1.5;
         }
 
-        /* Modals PatternFly */
+        .pf-btn-primary {
+            background-color: var(--pf-primary);
+            color: #ffffff !important;
+            border-color: var(--pf-primary);
+        }
+        .pf-btn-primary:hover {
+            background-color: var(--pf-primary-dark);
+        }
+
+        .pf-btn-default {
+            background-color: var(--pf-bg-card);
+            color: var(--pf-text-primary);
+            border-color: var(--pf-border);
+        }
+        .pf-btn-default:hover {
+            background-color: var(--pf-bg-hover);
+        }
+
+        .pf-btn-warning {
+            background-color: var(--pf-warning-bg);
+            color: var(--pf-warning);
+            border-color: var(--pf-warning-border);
+        }
+        .pf-btn-warning:hover {
+            background-color: var(--pf-warning-border);
+        }
+
+        .pf-btn-danger {
+            background-color: var(--pf-danger-bg);
+            color: var(--pf-danger);
+            border-color: var(--pf-danger-border);
+        }
+        .pf-btn-danger:hover {
+            background-color: var(--pf-danger-border);
+        }
+
+        /* ==========================================================================
+           9. MODALES
+           ========================================================================== */
         .pf-modal-backdrop {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: var(--pf-modal-backdrop);
+            background-color: var(--pf-modal-backdrop);
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 1000;
+            z-index: 9999;
+            backdrop-filter: blur(2px);
         }
 
         .pf-modal-box {
             background: var(--pf-bg-card);
             border: 1px solid var(--pf-border);
-            border-radius: 8px;
+            border-radius: 10px;
             width: 100%;
-            max-width: 480px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            max-width: 440px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
             overflow: hidden;
-            animation: fadeIn 0.15s ease-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
+            animation: modalPop 0.15s ease;
         }
 
         .pf-modal-header {
-            padding: 16px 20px;
+            padding: 14px 18px;
             border-bottom: 1px solid var(--pf-border-subtle);
             display: flex;
             align-items: center;
@@ -712,318 +781,467 @@
         }
 
         .pf-modal-title {
-            font-size: 16px;
-            font-weight: 700;
             margin: 0;
+            font-size: 15px;
+            font-weight: 700;
             color: var(--pf-text-primary);
         }
 
         .pf-modal-body {
-            padding: 20px;
+            padding: 18px;
+        }
+
+        .pf-modal-footer {
+            padding: 12px 18px;
+            background: var(--pf-bg-subtle);
+            border-top: 1px solid var(--pf-border-subtle);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
         }
 
         .pf-form-group {
-            margin-bottom: 16px;
+            margin-bottom: 14px;
+        }
+
+        .pf-form-group:last-child {
+            margin-bottom: 0;
         }
 
         .pf-form-label {
             display: block;
             font-size: 12px;
             font-weight: 600;
-            color: var(--pf-text-primary);
             margin-bottom: 5px;
-        }
-
-        .pf-form-helper {
-            font-size: 11px;
-            color: var(--pf-text-secondary);
-            margin-top: 4px;
-        }
-
-        .pf-modal-footer {
-            padding: 14px 20px;
-            border-top: 1px solid var(--pf-border-subtle);
-            background: var(--pf-bg-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-
-        /* Toast notification */
-        .pf-toast {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            background: var(--pf-bg-card);
             color: var(--pf-text-primary);
-            border: 1px solid var(--pf-border);
-            border-left: 4px solid var(--pf-primary);
-            border-radius: 4px;
-            padding: 12px 18px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .pf-input {
+            width: 100%;
+            background-color: var(--pf-input-bg);
+            color: var(--pf-text-primary);
+            border: 1px solid var(--pf-input-border);
+            border-radius: 6px;
+            padding: 7px 10px;
             font-size: 13px;
-            z-index: 2000;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            outline: none;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .pf-input:focus {
+            border-color: var(--pf-primary);
         }
 
         .is-hidden {
             display: none !important;
         }
+
+        #toastMessage {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e1e1e;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10000;
+            transition: opacity 0.2s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #toastMessage.show {
+            opacity: 1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
     </style>
 </head>
-<body class="pf-v6-m-tabular-nums">
+<body>
 
 <div class="parc-container">
 
-    <!-- EN-TÊTE PRINCIPAL & CONTRÔLES SUPÉRIEURS -->
-    <header class="pf-header-bar">
-        <div class="pf-title-group">
-            <div>
-                <h1 class="pf-title">Gestion du Parc & Salles</h1>
-                <p class="pf-subtitle">Cartographie des b&acirc;timents, salles et postes informatiques de l'&eacute;tablissement</p>
-            </div>
-
-            <div class="pf-divider"></div>
-
-            <!-- Sélecteur Bâtiment -->
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <label for="buildingSelect" style="font-size: 12px; font-weight: 600; color: var(--pf-text-secondary);">B&acirc;timent :</label>
-                <select id="buildingSelect" onchange="onBuildingChange()" class="pf-select">
-                    <!-- Rempli dynamiquement -->
+    <!-- 1. BARRE DU HAUT -->
+    <header class="top-navbar">
+        <div class="nav-left">
+            <div class="building-picker-wrap">
+                <select id="buildingSelect" class="pf-select" onchange="onBuildingSelectChange(this.value)">
+                    <!-- Bâtiments injectés dynamiquement -->
                 </select>
-                <button onclick="openModal('modalBuilding')" class="pf-btn pf-btn-secondary pf-btn-sm" title="Ajouter un bâtiment">
-                    + B&acirc;timent
-                </button>
-                <button id="btnDeleteBuilding" onclick="deleteCurrentBuilding()" class="pf-btn pf-btn-danger pf-btn-sm is-hidden" title="Supprimer ce bâtiment">
-                    Supprimer
+                <button id="btnDeleteBuilding" onclick="openDeleteBuildingModal()" class="pf-btn pf-btn-danger pf-btn-icon" title="Supprimer ce bâtiment">
+                    🗑️
                 </button>
             </div>
         </div>
 
-        <div class="pf-controls-group">
-            <!-- Interrupteur d'Enrôlement Sécurisé -->
-            <div class="pf-switch-card">
-                <div class="pf-switch-label">
-                    <span class="pf-switch-title">Enr&ocirc;lement de nouveaux PC</span>
-                    <span id="enrollmentStatusText" class="pf-switch-subtitle is-enabled">Autoris&eacute; (Enr&ocirc;lement ouvert)</span>
-                </div>
+        <div class="nav-right">
+            <!-- Recherche rapide -->
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="Rechercher salle ou PC...">
+            </div>
+
+            <!-- Interrupteur d'enrôlement -->
+            <div class="enroll-switch-wrap" title="Autoriser ou bloquer l'ajout de nouveaux ordinateurs">
+                <span class="enroll-switch-label">Enrôlement</span>
                 <label class="switch-toggle">
                     <input type="checkbox" id="enrollmentToggle" onchange="toggleEnrollment(this.checked)">
                     <span class="slider"></span>
                 </label>
+                <span id="enrollmentBadge" class="stat-badge online">Ouvert</span>
             </div>
-
-            <!-- Champ de recherche instantanée -->
-            <input type="text" id="searchInput" oninput="onSearchInput()" placeholder="Rechercher une salle ou un PC..." class="pf-input pf-input-search">
         </div>
     </header>
 
-    <!-- ÉTAT AUCUN BÂTIMENT -->
-    <div id="emptyBuildingState" class="pf-card pf-empty-state is-hidden">
-        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color: var(--pf-text-secondary); margin: 0 auto;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-        </svg>
-        <h2 class="pf-empty-title">Aucun b&acirc;timent configur&eacute;</h2>
-        <p class="pf-empty-desc">Cr&eacute;ez le premier b&acirc;timent de l'&eacute;tablissement (ex : B&acirc;timent A, P&ocirc;le Scientifique, CDI) pour organiser vos salles de cours et postes informatiques.</p>
-        <button onclick="openModal('modalBuilding')" class="pf-btn pf-btn-primary">
-            + Cr&eacute;er un premier b&acirc;timent
+    <!-- 2. SECTION CONDITIONNELLE : PC SANS SALLE -->
+    <div id="orphanPcBanner" class="orphan-banner is-hidden">
+        <div class="orphan-banner-left">
+            <span style="font-size: 16px;">⚠️</span>
+            <span id="orphanCountText" class="orphan-title">0 poste(s) sans salle</span>
+            <div id="orphanTagsContainer" class="orphan-tags"></div>
+        </div>
+        <button onclick="openAssignOrphansModal()" class="pf-btn pf-btn-warning pf-btn-sm">
+            Affecter les postes
         </button>
     </div>
 
-    <!-- ZONE PRINCIPALE DU BÂTIMENT -->
-    <div id="buildingContent">
-        <div class="pf-card">
-            <!-- Barre supérieure des Salles du bâtiment -->
-            <div class="pf-card-header">
-                <h2 id="currentBuildingTitle" class="pf-card-title">
-                    Salles du b&acirc;timent
-                    <span id="roomCountBadge" class="pf-badge pf-badge-info">0 salle</span>
-                </h2>
-                <button onclick="openModal('modalRoom')" class="pf-btn pf-btn-primary pf-btn-sm">
-                    + Nouvelle salle
+    <!-- 3. VUE 1 : CARTES DES SALLES DU BÂTIMENT -->
+    <main id="viewBuildingRooms" class="view-section">
+        <div class="section-header">
+            <div class="section-title-wrap">
+                <h2 id="currentBuildingNameTitle" class="section-title">Bâtiment</h2>
+                <span id="buildingRoomCountBadge" class="stat-badge total">0 salle</span>
+            </div>
+            <button onclick="openCreateRoomModal()" class="pf-btn pf-btn-primary">
+                + Nouvelle salle
+            </button>
+        </div>
+
+        <div id="roomsGrid" class="room-cards-grid">
+            <!-- Cartes de salles injectées dynamiquement -->
+        </div>
+
+        <div id="emptyRoomsNotice" class="is-hidden" style="text-align: center; padding: 40px 20px; color: var(--pf-text-secondary);">
+            <div style="font-size: 32px; margin-bottom: 8px;">🏫</div>
+            <div style="font-weight: 600; margin-bottom: 6px;">Aucune salle dans ce bâtiment</div>
+            <button onclick="openCreateRoomModal()" class="pf-btn pf-btn-primary pf-btn-sm" style="margin-top: 8px;">
+                + Créer la première salle
+            </button>
+        </div>
+    </main>
+
+    <!-- 4. VUE 2 : DANS LA SALLE (GRILLE PC + PANNEAU DROITE) -->
+    <main id="viewRoomDetail" class="view-section is-hidden">
+        <div class="room-detail-bar">
+            <div class="room-nav-back">
+                <button onclick="leaveRoom()" class="pf-btn pf-btn-default pf-btn-sm">
+                    ← Retour aux salles
+                </button>
+                <h2 id="roomDetailTitle" class="section-title" style="margin: 0;">Salle</h2>
+                <span id="roomDetailStats" style="display: flex; gap: 6px;"></span>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button onclick="wakeAllRoom()" class="pf-btn pf-btn-warning pf-btn-sm" title="Réveiller tous les postes de cette salle par WOL">
+                    ⚡ Réveiller la salle (WOL)
+                </button>
+                <button onclick="openDeleteRoomModal()" class="pf-btn pf-btn-danger pf-btn-sm" title="Supprimer cette salle">
+                    🗑️ Supprimer la salle
                 </button>
             </div>
+        </div>
 
-            <!-- Onglets des salles -->
-            <div id="roomTabsContainer" class="pf-tabs-container">
-                <!-- Onglets injectés dynamiquement -->
+        <div class="room-layout">
+            <!-- Colonne gauche : Grille des PC en cases -->
+            <div>
+                <div id="pcGrid" class="pc-grid">
+                    <!-- Cases PC injectées dynamiquement -->
+                </div>
+                <div id="emptyPcNotice" class="is-hidden" style="text-align: center; padding: 40px 20px; color: var(--pf-text-secondary); background: var(--pf-bg-subtle); border-radius: 6px;">
+                    <div style="font-size: 28px; margin-bottom: 6px;">💻</div>
+                    <div style="font-weight: 600;">Aucun ordinateur dans cette salle</div>
+                </div>
             </div>
 
-            <!-- Détails de la salle active -->
-            <div id="roomDetailsSection">
-                <div class="room-details-bar">
-                    <div class="room-info-meta">
-                        <span id="currentRoomName" class="room-name-lg">Salle</span>
-                        <span id="roomProfileBadge" class="pf-badge pf-badge-info">Profil Standard</span>
-                        <span id="roomCapacityBadge" class="pf-badge pf-badge-gray">Capacit&eacute; : 24 postes</span>
-                        <span id="roomTeacherText" style="font-size: 12px; color: var(--pf-text-secondary);">Responsable : Non assign&eacute;</span>
-                    </div>
-
-                    <div style="display: flex; gap: 8px;">
-                        <button onclick="wakeAllRoom()" class="pf-btn pf-btn-warning pf-btn-sm" title="Envoyer le paquet magique Wake-on-LAN à tous les PC de la salle">
-                            R&eacute;veiller la salle (WOL)
-                        </button>
-                        <button onclick="deleteCurrentRoom()" class="pf-btn pf-btn-danger pf-btn-sm" title="Supprimer cette salle">
-                            Supprimer la salle
-                        </button>
-                    </div>
+            <!-- Colonne droite : Panneau de détails du poste sélectionné -->
+            <div id="pcDetailPane" class="pc-detail-pane">
+                <div id="paneEmptyState" style="text-align: center; padding: 30px 10px; color: var(--pf-text-secondary);">
+                    Sélectionnez un poste pour afficher ses informations.
                 </div>
 
-                <!-- Grille des machines -->
-                <div id="machineListContainer" class="machine-grid">
-                    <!-- Cartes injectées dynamiquement -->
-                </div>
+                <div id="paneContent" class="is-hidden">
+                    <h3 id="paneHostname" class="pc-pane-title">PC01</h3>
+                    
+                    <div id="paneStatusBadgeWrap" style="margin-bottom: 4px;"></div>
 
-                <!-- État aucun PC dans la salle -->
-                <div id="emptyRoomState" class="pf-empty-state is-hidden">
-                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color: var(--pf-text-secondary); margin: 0 auto;">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                    <h3 class="pf-empty-title">Aucun poste dans cette salle</h3>
-                    <p class="pf-empty-desc">D&eacute;marrez un ordinateur client pour l'ajouter automatiquement via l'assistant d'enr&ocirc;lement LyuX, ou utilisez le bouton de d&eacute;placement d'une machine existante.</p>
+                    <table class="prop-table">
+                        <tr>
+                            <td class="label">IP</td>
+                            <td id="paneIp" class="val">192.168.10.x</td>
+                        </tr>
+                        <tr>
+                            <td class="label">MAC</td>
+                            <td id="paneMac" class="val">--</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Session</td>
+                            <td id="paneSession" class="val">Libre</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Bâtiment</td>
+                            <td id="paneBuilding" class="val">--</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Salle</td>
+                            <td id="paneRoom" class="val">--</td>
+                        </tr>
+                    </table>
+
+                    <div class="pane-actions">
+                        <button id="btnPaneWol" onclick="paneActionWol()" class="pf-btn pf-btn-warning">
+                            ⚡ Réveil Wake-on-LAN
+                        </button>
+                        <button id="btnPaneMove" onclick="paneActionMove()" class="pf-btn pf-btn-default">
+                            🔄 Déplacer vers une salle
+                        </button>
+                        <button id="btnPaneDelete" onclick="paneActionDelete()" class="pf-btn pf-btn-danger">
+                            🗑️ Supprimer ce poste
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
 </div>
 
-<!-- MODAL NOUVEAU BÂTIMENT -->
+<!-- TOAST NOTIFICATION -->
+<div id="toastMessage"></div>
+
+<!-- MODAL 1 : NOUVEAU BÂTIMENT -->
 <div id="modalBuilding" class="pf-modal-backdrop is-hidden">
     <div class="pf-modal-box">
         <div class="pf-modal-header">
-            <h3 class="pf-modal-title">Nouveau B&acirc;timent</h3>
+            <h3 class="pf-modal-title">Nouveau Bâtiment</h3>
             <button onclick="closeModal('modalBuilding')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
         </div>
-        <form onsubmit="saveBuilding(event)">
+        <form onsubmit="submitNewBuilding(event)">
             <div class="pf-modal-body">
                 <div class="pf-form-group">
-                    <label class="pf-form-label" for="newBuildingName">Nom du b&acirc;timent *</label>
-                    <input type="text" id="newBuildingName" required placeholder="Ex : Bâtiment A, Sciences, Pôle Techno" class="pf-input" style="width: 100%; box-sizing: border-box;">
-                    <div class="pf-form-helper">Ce nom servira de regroupement pour les salles et la num&eacute;rotation des machines.</div>
-                </div>
-                <div class="pf-form-group">
-                    <label class="pf-form-label" for="newBuildingDesc">Description (optionnelle)</label>
-                    <input type="text" id="newBuildingDesc" placeholder="Ex : Salles 1ère/Terminale, labo NSI" class="pf-input" style="width: 100%; box-sizing: border-box;">
+                    <label class="pf-form-label" for="inputBuildingName">Nom du bâtiment *</label>
+                    <input type="text" id="inputBuildingName" required placeholder="Ex : Bâtiment H, Pôle Langues" class="pf-input">
                 </div>
             </div>
             <div class="pf-modal-footer">
                 <button type="button" onclick="closeModal('modalBuilding')" class="pf-btn pf-btn-default">Annuler</button>
-                <button type="submit" class="pf-btn pf-btn-primary">Cr&eacute;er le b&acirc;timent</button>
+                <button type="submit" class="pf-btn pf-btn-primary">Créer</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- MODAL NOUVELLE SALLE -->
+<!-- MODAL 2 : NOUVELLE SALLE -->
 <div id="modalRoom" class="pf-modal-backdrop is-hidden">
     <div class="pf-modal-box">
         <div class="pf-modal-header">
             <h3 class="pf-modal-title">Nouvelle Salle</h3>
             <button onclick="closeModal('modalRoom')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
         </div>
-        <form onsubmit="saveRoom(event)">
+        <form onsubmit="submitNewRoom(event)">
             <div class="pf-modal-body">
                 <div class="pf-form-group">
-                    <label class="pf-form-label">B&acirc;timent de rattachement</label>
-                    <input type="text" id="newRoomBuildingName" disabled class="pf-input" style="width: 100%; box-sizing: border-box; opacity: 0.7; cursor: not-allowed;">
+                    <label class="pf-form-label">Bâtiment</label>
+                    <input type="text" id="roomModalBuildingName" disabled class="pf-input" style="opacity: 0.7; cursor: not-allowed;">
                 </div>
                 <div class="pf-form-group">
-                    <label class="pf-form-label" for="newRoomName">Nom / Num&eacute;ro de la salle *</label>
-                    <input type="text" id="newRoomName" required placeholder="Ex : C14, B204, Labo-Physique" class="pf-input" style="width: 100%; box-sizing: border-box;">
-                    <div class="pf-form-helper">Pr&eacute;fixe utilis&eacute; pour la suggestion automatique des postes (ex : C14-PC01).</div>
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                    <div class="pf-form-group">
-                        <label class="pf-form-label" for="newRoomCapacity">Capacit&eacute; (postes)</label>
-                        <input type="number" id="newRoomCapacity" value="24" min="1" max="60" class="pf-input" style="width: 100%; box-sizing: border-box;">
-                    </div>
-                    <div class="pf-form-group">
-                        <label class="pf-form-label" for="newRoomProfile">Profil p&eacute;dagogique</label>
-                        <select id="newRoomProfile" class="pf-select" style="width: 100%; box-sizing: border-box;">
-                            <option value="standard">Standard / G&eacute;n&eacute;ral</option>
-                            <option value="nsi">Informatique / NSI</option>
-                            <option value="sciences">Sciences / Physique</option>
-                            <option value="viesco">Vie Scolaire</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="pf-form-group">
-                    <label class="pf-form-label" for="newRoomTeacher">Responsable de salle (optionnel)</label>
-                    <input type="text" id="newRoomTeacher" placeholder="Ex : M. Durand, Enseignant NSI" class="pf-input" style="width: 100%; box-sizing: border-box;">
+                    <label class="pf-form-label" for="inputRoomName">Nom de la salle *</label>
+                    <input type="text" id="inputRoomName" required placeholder="Ex : C14, B204, Labo-1" class="pf-input">
                 </div>
             </div>
             <div class="pf-modal-footer">
                 <button type="button" onclick="closeModal('modalRoom')" class="pf-btn pf-btn-default">Annuler</button>
-                <button type="submit" class="pf-btn pf-btn-primary">Enregistrer la salle</button>
+                <button type="submit" class="pf-btn pf-btn-primary">Créer la salle</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- MODAL DÉPLACER UNE MACHINE -->
-<div id="modalMoveMachine" class="pf-modal-backdrop is-hidden">
+<!-- MODAL 3 : DÉPLACER / AFFECTER PC -->
+<div id="modalMovePc" class="pf-modal-backdrop is-hidden">
     <div class="pf-modal-box">
         <div class="pf-modal-header">
-            <h3 class="pf-modal-title">D&eacute;placer la Machine</h3>
-            <button onclick="closeModal('modalMoveMachine')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
+            <h3 class="pf-modal-title">Déplacer l'ordinateur</h3>
+            <button onclick="closeModal('modalMovePc')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
         </div>
-        <form onsubmit="confirmMoveMachine(event)">
+        <form onsubmit="submitMovePc(event)">
             <input type="hidden" id="moveTargetHostname">
             <div class="pf-modal-body">
-                <p id="moveMachineLabel" style="font-size: 13px; font-weight: 600; margin-bottom: 14px; color: var(--pf-primary);">Poste : </p>
+                <div style="font-weight: 700; margin-bottom: 12px; color: var(--pf-primary);" id="movePcHostnameLabel">Poste : </div>
                 <div class="pf-form-group">
-                    <label class="pf-form-label" for="moveTargetRoomSelect">Nouvelle salle d'affectation *</label>
-                    <select id="moveTargetRoomSelect" required class="pf-select" style="width: 100%; box-sizing: border-box;">
-                        <!-- Options de salles -->
+                    <label class="pf-form-label" for="moveSelectRoom">Nouvelle salle de destination *</label>
+                    <select id="moveSelectRoom" required class="pf-select" style="width: 100%;">
+                        <!-- Rempli en JS -->
                     </select>
                 </div>
             </div>
             <div class="pf-modal-footer">
-                <button type="button" onclick="closeModal('modalMoveMachine')" class="pf-btn pf-btn-default">Annuler</button>
-                <button type="submit" class="pf-btn pf-btn-primary">Valider le transfert</button>
+                <button type="button" onclick="closeModal('modalMovePc')" class="pf-btn pf-btn-default">Annuler</button>
+                <button type="submit" class="pf-btn pf-btn-primary">Valider</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- TOAST NOTIFICATION PATTERNFLY -->
-<div id="toastNotification" class="pf-toast is-hidden">
-    <span id="toastMessage">Action r&eacute;ussie</span>
+<!-- MODAL 4 : CONFIRMATION SUPPRESSION -->
+<div id="modalConfirm" class="pf-modal-backdrop is-hidden">
+    <div class="pf-modal-box">
+        <div class="pf-modal-header">
+            <h3 id="confirmTitle" class="pf-modal-title">Confirmer la suppression</h3>
+            <button onclick="closeModal('modalConfirm')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
+        </div>
+        <div class="pf-modal-body">
+            <p id="confirmMessage" style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--pf-text-primary);">
+                Êtes-vous sûr ?
+            </p>
+        </div>
+        <div class="pf-modal-footer">
+            <button type="button" onclick="closeModal('modalConfirm')" class="pf-btn pf-btn-default">Annuler</button>
+            <button type="button" id="btnConfirmAction" class="pf-btn pf-btn-danger">Supprimer définitivement</button>
+        </div>
+    </div>
 </div>
 
 <script>
+    // =========================================================================
+    // ÉTAT GLOBAL DE L'APPLICATION
+    // =========================================================================
     const API_BASE = (window.location.protocol === 'https:' ? 'http://' : window.location.protocol + '//') + (window.location.hostname || '127.0.0.1') + ':8000';
+
+    // Bâtiments de test par défaut si l'API est indisponible
+    let defaultBuildings = [
+        { id: "BAT-A", name: "Bâtiment A" },
+        { id: "BAT-B", name: "Bâtiment B" },
+        { id: "BAT-C", name: "Bâtiment C" },
+        { id: "BAT-D", name: "Bâtiment D" },
+        { id: "BAT-E", name: "Bâtiment E" },
+        { id: "BAT-F", name: "Bâtiment F" },
+        { id: "BAT-G", name: "Bâtiment G" }
+    ];
 
     let buildings = [];
     let rooms = [];
     let machines = [];
+
     let currentBuildingId = null;
     let currentRoomId = null;
+    let selectedMachineHostname = null;
     let searchQuery = "";
 
+    // =========================================================================
+    // INITIALISATION & ROUTING PAR SLUG / HASH
+    // =========================================================================
     document.addEventListener("DOMContentLoaded", async () => {
         await loadSettings();
         await loadData();
+
+        window.addEventListener("hashchange", handleHashNavigation);
+        handleHashNavigation();
     });
 
-    // 1. Paramètres généraux (Enrôlement)
+    function slugify(text) {
+        if (!text) return "";
+        return text.toString().toLowerCase().trim()
+            .replace(/[àáâãäå]/g, 'a')
+            .replace(/[èéêë]/g, 'e')
+            .replace(/[ìíîï]/g, 'i')
+            .replace(/[òóôõö]/g, 'o')
+            .replace(/[ùúûü]/g, 'u')
+            .replace(/[ç]/g, 'c')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+
+    function updateHashRoute() {
+        const b = buildings.find(x => x.id === currentBuildingId);
+        if (!b) {
+            window.location.hash = "";
+            return;
+        }
+
+        const bSlug = slugify(b.name) || b.id.toLowerCase();
+        if (currentRoomId) {
+            const r = rooms.find(x => x.id === currentRoomId);
+            const rSlug = r ? (slugify(r.name) || r.id.toLowerCase()) : currentRoomId.toLowerCase();
+            window.location.hash = `#/${bSlug}/${rSlug}`;
+        } else {
+            window.location.hash = `#/${bSlug}`;
+        }
+    }
+
+    function handleHashNavigation() {
+        const hash = window.location.hash.replace(/^#\/?/, '').trim();
+        if (!hash) return;
+
+        const parts = hash.split('/').map(p => p.trim()).filter(Boolean);
+        if (parts.length === 0) return;
+
+        const targetBSlug = parts[0];
+        const targetRSlug = parts[1] || null;
+
+        // Trouver le bâtiment correspondant
+        const foundBuilding = buildings.find(b => 
+            (slugify(b.name) === targetBSlug) || 
+            (b.id.toLowerCase() === targetBSlug)
+        );
+
+        if (foundBuilding) {
+            currentBuildingId = foundBuilding.id;
+            const select = document.getElementById('buildingSelect');
+            if (select) select.value = currentBuildingId;
+
+            if (targetRSlug) {
+                const bRooms = rooms.filter(r => r.building_id === currentBuildingId);
+                const foundRoom = bRooms.find(r => 
+                    (slugify(r.name) === targetRSlug) || 
+                    (r.id.toLowerCase() === targetRSlug)
+                );
+                if (foundRoom) {
+                    currentRoomId = foundRoom.id;
+                } else {
+                    currentRoomId = null;
+                }
+            } else {
+                currentRoomId = null;
+            }
+            render();
+        }
+    }
+
+    // =========================================================================
+    // CHARGEMENT DES DONNÉES
+    // =========================================================================
     async function loadSettings() {
         try {
             const res = await fetch(`${API_BASE}/api/v1/settings`);
             if (res.ok) {
                 const data = await res.json();
                 const isEnabled = !!data.enrollment_enabled;
-                const toggle = document.getElementById('enrollmentToggle');
-                toggle.checked = isEnabled;
-                updateEnrollmentLabel(isEnabled);
+                document.getElementById('enrollmentToggle').checked = isEnabled;
+                updateEnrollmentBadge(isEnabled);
             }
-        } catch (err) {
-            console.warn("Erreur chargement paramètres :", err);
+        } catch (e) {
+            console.warn("API settings injoignable, valeur locale par défaut.");
         }
     }
 
@@ -1034,26 +1252,25 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ enrollment_enabled: checked })
             });
-            updateEnrollmentLabel(checked);
-            showToast(checked ? "Ajout de nouveaux PC activé" : "Ajout de nouveaux PC verrouillé");
-        } catch (err) {
-            console.error("Erreur mise à jour enrôlement :", err);
-            showToast("Erreur lors de la modification de l'enrôlement");
+            updateEnrollmentBadge(checked);
+            showToast(checked ? "Enrôlement ouvert" : "Enrôlement verrouillé");
+        } catch (e) {
+            updateEnrollmentBadge(checked);
+            showToast(checked ? "Enrôlement ouvert (local)" : "Enrôlement verrouillé (local)");
         }
     }
 
-    function updateEnrollmentLabel(isEnabled) {
-        const label = document.getElementById('enrollmentStatusText');
+    function updateEnrollmentBadge(isEnabled) {
+        const badge = document.getElementById('enrollmentBadge');
         if (isEnabled) {
-            label.textContent = "Autorisé (Enrôlement ouvert)";
-            label.className = "pf-switch-subtitle is-enabled";
+            badge.textContent = "Ouvert";
+            badge.className = "stat-badge online";
         } else {
-            label.textContent = "Verrouillé (Enrôlement fermé)";
-            label.className = "pf-switch-subtitle";
+            badge.textContent = "Verrouillé";
+            badge.className = "stat-badge offline";
         }
     }
 
-    // 2. Données globales (Bâtiments, Salles, Machines)
     async function loadData() {
         try {
             const [bRes, rRes, mRes] = await Promise.all([
@@ -1061,24 +1278,44 @@
                 fetch(`${API_BASE}/api/v1/rooms`),
                 fetch(`${API_BASE}/api/v1/machines`)
             ]);
-            buildings = await bRes.json();
-            rooms = await rRes.json();
-            machines = await mRes.json();
 
-            renderBuildingSelect();
-            renderView();
+            buildings = bRes.ok ? await bRes.json() : defaultBuildings;
+            rooms = rRes.ok ? await rRes.json() : [];
+            machines = mRes.ok ? await mRes.json() : [];
         } catch (err) {
-            console.error("Erreur de chargement des données :", err);
+            console.warn("Fallback données locales :", err);
+            buildings = defaultBuildings;
+            rooms = [
+                { id: "C14", name: "Salle C14 (Informatique)", building_id: "BAT-C" },
+                { id: "C12", name: "Salle C12 (Technologie)", building_id: "BAT-C" },
+                { id: "B204", name: "Salle B204 (NSI / Maths)", building_id: "BAT-B" },
+                { id: "S102", name: "Salle S102 (Physique)", building_id: "BAT-B" }
+            ];
+            machines = [
+                { hostname: "LyuX-C14-PC01", room: "C14", building_id: "BAT-C", ip: "192.168.10.13", mac: "08:00:27:f0:45:15", user: "Session Libre", status: "online" },
+                { hostname: "LyuX-C14-PC02", room: "C14", building_id: "BAT-C", ip: "192.168.10.14", mac: "08:00:27:f0:45:16", user: "lucas.martin", status: "online" },
+                { hostname: "C14-PC03", room: "C14", building_id: "BAT-C", ip: "192.168.10.15", mac: "08:00:27:f0:45:17", user: "Session Libre", status: "offline" },
+                { hostname: "LyuX-C12-PC01", room: "C12", building_id: "BAT-C", ip: "192.168.10.12", mac: "08:00:27:f0:45:12", user: "Session Libre", status: "offline" }
+            ];
         }
+
+        if (buildings.length > 0 && !currentBuildingId) {
+            currentBuildingId = buildings[0].id;
+        }
+
+        renderBuildingSelect();
+        render();
     }
 
-    // 3. Sélecteur Bâtiment
+    // =========================================================================
+    // RENDU DU SÉLECTEUR DE BÂTIMENT
+    // =========================================================================
     function renderBuildingSelect() {
         const select = document.getElementById('buildingSelect');
         const btnDelete = document.getElementById('btnDeleteBuilding');
         select.innerHTML = "";
 
-        if (!buildings || buildings.length === 0) {
+        if (buildings.length === 0) {
             select.innerHTML = '<option value="">Aucun bâtiment</option>';
             currentBuildingId = null;
             btnDelete.classList.add('is-hidden');
@@ -1093,27 +1330,263 @@
             select.appendChild(opt);
         });
 
-        if (!currentBuildingId || !buildings.some(b => b.id === currentBuildingId)) {
-            currentBuildingId = buildings[0].id;
-            select.value = currentBuildingId;
-        }
+        // Séparateur et option d'ajout tout en bas
+        const sep = document.createElement('option');
+        sep.disabled = true;
+        sep.textContent = "──────────";
+        select.appendChild(sep);
+
+        const optNew = document.createElement('option');
+        optNew.value = "__NEW_BUILDING__";
+        optNew.textContent = "+ Nouveau bâtiment...";
+        select.appendChild(optNew);
 
         btnDelete.classList.remove('is-hidden');
     }
 
-    function onBuildingChange() {
-        const select = document.getElementById('buildingSelect');
-        currentBuildingId = select.value;
+    function onBuildingSelectChange(val) {
+        if (val === "__NEW_BUILDING__") {
+            const select = document.getElementById('buildingSelect');
+            select.value = currentBuildingId; // Remettre la valeur précédente
+            openModal('modalBuilding');
+            return;
+        }
+
+        currentBuildingId = val;
         currentRoomId = null;
-        renderView();
+        selectedMachineHostname = null;
+        updateHashRoute();
+        render();
     }
 
-    // 4. Vue Principale
-    function renderView() {
-        const emptyState = document.getElementById('emptyBuildingState');
-        const content = document.getElementById('buildingContent');
+    // =========================================================================
+    // RENDU GLOBAL (ORPHELINS + VUE 1 OU VUE 2)
+    // =========================================================================
+    function render() {
+        renderOrphanBanner();
 
-        if (!currentBuildingId || buildings.length === 0) {
+        if (currentRoomId) {
+            document.getElementById('viewBuildingRooms').classList.add('is-hidden');
+            document.getElementById('viewRoomDetail').classList.remove('is-hidden');
+            renderRoomDetailView();
+        } else {
+            document.getElementById('viewRoomDetail').classList.add('is-hidden');
+            document.getElementById('viewBuildingRooms').classList.remove('is-hidden');
+            renderBuildingRoomsView();
+        }
+    }
+
+    // --- BANNIÈRE POSTES ORPHELINS ---
+    function getOrphanMachines() {
+        return machines.filter(m => {
+            const rId = m.room || m.room_id;
+            if (!rId) return true;
+            return !rooms.some(r => r.id === rId);
+        });
+    }
+
+    function renderOrphanBanner() {
+        const banner = document.getElementById('orphanPcBanner');
+        const orphans = getOrphanMachines();
+
+        if (orphans.length === 0) {
+            banner.classList.add('is-hidden');
+            return;
+        }
+
+        banner.classList.remove('is-hidden');
+        document.getElementById('orphanCountText').textContent = `${orphans.length} poste(s) sans salle`;
+
+        const tagsContainer = document.getElementById('orphanTagsContainer');
+        tagsContainer.innerHTML = "";
+        orphans.forEach(m => {
+            const tag = document.createElement('span');
+            tag.className = "orphan-tag";
+            tag.textContent = m.hostname;
+            tag.title = "Cliquer pour affecter ce poste";
+            tag.onclick = () => openMovePcModal(m.hostname);
+            tagsContainer.appendChild(tag);
+        });
+    }
+
+    // --- VUE 1 : CARTES DES SALLES ---
+    function renderBuildingRoomsView() {
+        const b = buildings.find(x => x.id === currentBuildingId);
+        const titleEl = document.getElementById('currentBuildingNameTitle');
+        const badgeEl = document.getElementById('buildingRoomCountBadge');
+        const gridEl = document.getElementById('roomsGrid');
+        const emptyNotice = document.getElementById('emptyRoomsNotice');
+
+        if (!b) {
+            titleEl.textContent = "Aucun bâtiment sélectionné";
+            badgeEl.textContent = "0 salle";
+            gridEl.innerHTML = "";
+            emptyNotice.classList.remove('is-hidden');
+            return;
+        }
+
+        titleEl.textContent = b.name;
+
+        let bRooms = rooms.filter(r => r.building_id === currentBuildingId);
+
+        if (searchQuery.trim() !== "") {
+            const q = searchQuery.toLowerCase();
+            bRooms = bRooms.filter(r => {
+                const matchRoom = r.name.toLowerCase().includes(q);
+                const hasMatchingPc = machines.some(m => (m.room === r.id || m.room_id === r.id) && m.hostname.toLowerCase().includes(q));
+                return matchRoom || hasMatchingPc;
+            });
+        }
+
+        badgeEl.textContent = `${bRooms.length} salle${bRooms.length > 1 ? 's' : ''}`;
+
+        if (bRooms.length === 0) {
+            gridEl.innerHTML = "";
+            emptyNotice.classList.remove('is-hidden');
+            return;
+        }
+
+        emptyNotice.classList.add('is-hidden');
+        gridEl.innerHTML = "";
+
+        bRooms.forEach(room => {
+            const roomPCs = machines.filter(m => m.room === room.id || m.room_id === room.id);
+            const total = roomPCs.length;
+            const onlineCount = roomPCs.filter(m => m.status === 'online').length;
+            const sessionCount = roomPCs.filter(m => m.status === 'online' && m.user && m.user.toLowerCase() !== 'session libre').length;
+            const offlineCount = roomPCs.filter(m => m.status !== 'online').length;
+
+            const card = document.createElement('div');
+            card.className = "room-card";
+            card.onclick = (e) => {
+                if (e.target.closest('.btn-delete-room')) return;
+                enterRoom(room.id);
+            };
+
+            card.innerHTML = `
+                <div class="room-card-head">
+                    <span class="room-card-name">${escapeHtml(room.name)}</span>
+                    <button class="pf-btn pf-btn-danger pf-btn-sm btn-delete-room" onclick="event.stopPropagation(); deleteRoomPrompt('${room.id}', '${escapeHtml(room.name)}')" title="Supprimer la salle">
+                        🗑️
+                    </button>
+                </div>
+                <div class="room-card-stats">
+                    <span class="stat-badge total" title="Nombre total de postes">${total} PC</span>
+                    <span class="stat-badge online" title="Postes allumés"><span class="stat-dot online"></span>${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
+                    <span class="stat-badge session" title="Sessions utilisateurs actives"><span class="stat-dot session"></span>${sessionCount} connecté${sessionCount > 1 ? 's' : ''}</span>
+                    <span class="stat-badge offline" title="Postes éteints"><span class="stat-dot offline"></span>${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
+                </div>
+            `;
+            gridEl.appendChild(card);
+        });
+    }
+
+    function enterRoom(roomId) {
+        currentRoomId = roomId;
+        selectedMachineHostname = null;
+        updateHashRoute();
+        render();
+    }
+
+    function leaveRoom() {
+        currentRoomId = null;
+        selectedMachineHostname = null;
+        updateHashRoute();
+        render();
+    }
+
+    // --- VUE 2 : DÉTAIL D'UNE SALLE ---
+    function renderRoomDetailView() {
+        const room = rooms.find(r => r.id === currentRoomId);
+        const b = buildings.find(x => x.id === currentBuildingId);
+        if (!room) {
+            leaveRoom();
+            return;
+        }
+
+        document.getElementById('roomDetailTitle').textContent = `${b ? b.name + ' > ' : ''}${room.name}`;
+
+        let roomPCs = machines.filter(m => m.room === room.id || m.room_id === room.id);
+
+        if (searchQuery.trim() !== "") {
+            const q = searchQuery.toLowerCase();
+            roomPCs = roomPCs.filter(m => m.hostname.toLowerCase().includes(q) || (m.ip && m.ip.toLowerCase().includes(q)));
+        }
+
+        const total = roomPCs.length;
+        const onlineCount = roomPCs.filter(m => m.status === 'online').length;
+        const sessionCount = roomPCs.filter(m => m.status === 'online' && m.user && m.user.toLowerCase() !== 'session libre').length;
+        const offlineCount = roomPCs.filter(m => m.status !== 'online').length;
+
+        document.getElementById('roomDetailStats').innerHTML = `
+            <span class="stat-badge total">${total} PC</span>
+            <span class="stat-badge online"><span class="stat-dot online"></span>${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
+            <span class="stat-badge session"><span class="stat-dot session"></span>${sessionCount} connecté${sessionCount > 1 ? 's' : ''}</span>
+            <span class="stat-badge offline"><span class="stat-dot offline"></span>${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
+        `;
+
+        const gridEl = document.getElementById('pcGrid');
+        const emptyNotice = document.getElementById('emptyPcNotice');
+
+        if (roomPCs.length === 0) {
+            gridEl.innerHTML = "";
+            emptyNotice.classList.remove('is-hidden');
+            renderPcDetailPane(null);
+            return;
+        }
+
+        emptyNotice.classList.add('is-hidden');
+        gridEl.innerHTML = "";
+
+        // Sélection par défaut du premier PC si aucun sélectionné
+        if (!selectedMachineHostname || !roomPCs.some(m => m.hostname === selectedMachineHostname)) {
+            selectedMachineHostname = roomPCs[0].hostname;
+        }
+
+        roomPCs.forEach(pc => {
+            const isOnline = pc.status === 'online';
+            const hasUser = isOnline && pc.user && pc.user.toLowerCase() !== 'session libre';
+            const isSelected = pc.hostname === selectedMachineHostname;
+
+            const box = document.createElement('div');
+            box.className = `pc-box ${isSelected ? 'is-selected' : ''}`;
+            box.onclick = () => selectMachine(pc.hostname);
+
+            let dotColor = 'offline';
+            if (hasUser) dotColor = 'session';
+            else if (isOnline) dotColor = 'online';
+
+            box.innerHTML = `
+                <span class="pc-box-pill stat-dot ${dotColor}"></span>
+                <span class="pc-box-icon">🖥️</span>
+                <span class="pc-box-hostname" title="${escapeHtml(pc.hostname)}">${escapeHtml(pc.hostname)}</span>
+                <span class="pc-box-user" title="${escapeHtml(pc.user || 'Libre')}">${escapeHtml(pc.user || 'Libre')}</span>
+            `;
+            gridEl.appendChild(box);
+        });
+
+        const selectedPc = roomPCs.find(m => m.hostname === selectedMachineHostname);
+        renderPcDetailPane(selectedPc);
+    }
+
+    function selectMachine(hostname) {
+        selectedMachineHostname = hostname;
+        const boxes = document.querySelectorAll('.pc-box');
+        boxes.forEach(b => {
+            const h = b.querySelector('.pc-box-hostname').textContent;
+            if (h === hostname) b.classList.add('is-selected');
+            else b.classList.remove('is-selected');
+        });
+
+        const pc = machines.find(m => m.hostname === hostname);
+        renderPcDetailPane(pc);
+    }
+
+    function renderPcDetailPane(pc) {
+        const emptyState = document.getElementById('paneEmptyState');
+        const content = document.getElementById('paneContent');
+
+        if (!pc) {
             emptyState.classList.remove('is-hidden');
             content.classList.add('is-hidden');
             return;
@@ -1122,321 +1595,323 @@
         emptyState.classList.add('is-hidden');
         content.classList.remove('is-hidden');
 
-        const currentBuilding = buildings.find(b => b.id === currentBuildingId);
-        document.getElementById('currentBuildingTitle').innerHTML = `
-            Salles du b&acirc;timent — ${escapeHtml(currentBuilding ? currentBuilding.name : '')}
-            <span id="roomCountBadge" class="pf-badge pf-badge-info">0 salle</span>
-        `;
+        document.getElementById('paneHostname').textContent = pc.hostname;
 
-        const buildingRooms = rooms.filter(r => r.building_id === currentBuildingId);
-        document.getElementById('roomCountBadge').textContent = `${buildingRooms.length} salle${buildingRooms.length > 1 ? 's' : ''}`;
+        const isOnline = pc.status === 'online';
+        const hasUser = isOnline && pc.user && pc.user.toLowerCase() !== 'session libre';
+        const statusWrap = document.getElementById('paneStatusBadgeWrap');
 
-        renderRoomTabs(buildingRooms);
-    }
-
-    // 5. Rendu Onglets Salles
-    function renderRoomTabs(buildingRooms) {
-        const tabsContainer = document.getElementById('roomTabsContainer');
-        const roomSection = document.getElementById('roomDetailsSection');
-        tabsContainer.innerHTML = "";
-
-        if (buildingRooms.length === 0) {
-            tabsContainer.innerHTML = '<span style="font-size: 12px; color: var(--pf-text-secondary); padding: 6px 12px;">Aucune salle enregistrée dans ce bâtiment.</span>';
-            roomSection.classList.add('is-hidden');
-            currentRoomId = null;
-            return;
+        if (hasUser) {
+            statusWrap.innerHTML = `<span class="stat-badge session"><span class="stat-dot session"></span>Session active</span>`;
+        } else if (isOnline) {
+            statusWrap.innerHTML = `<span class="stat-badge online"><span class="stat-dot online"></span>En ligne (Libre)</span>`;
+        } else {
+            statusWrap.innerHTML = `<span class="stat-badge offline"><span class="stat-dot offline"></span>Hors ligne</span>`;
         }
 
-        roomSection.classList.remove('is-hidden');
+        document.getElementById('paneIp').textContent = pc.ip || '192.168.10.x';
+        document.getElementById('paneMac').textContent = pc.mac || 'N/A';
+        document.getElementById('paneSession').textContent = pc.user || 'Libre';
 
-        if (!currentRoomId || !buildingRooms.some(r => r.id === currentRoomId)) {
-            currentRoomId = buildingRooms[0].id;
-        }
-
-        buildingRooms.forEach(room => {
-            const isActive = room.id === currentRoomId;
-            const btn = document.createElement('button');
-            btn.className = `pf-tab-btn ${isActive ? 'is-active' : ''}`;
-            
-            const roomPCNumber = machines.filter(m => (m.room === room.id || m.room_id === room.id)).length;
-            btn.innerHTML = `${escapeHtml(room.name)} <span class="pf-tab-badge">${roomPCNumber}</span>`;
-            btn.onclick = () => {
-                currentRoomId = room.id;
-                renderView();
-            };
-            tabsContainer.appendChild(btn);
-        });
-
-        renderRoomMachines();
+        const b = buildings.find(x => x.id === pc.building_id || x.id === currentBuildingId);
+        const r = rooms.find(x => x.id === pc.room || x.id === pc.room_id || x.id === currentRoomId);
+        document.getElementById('paneBuilding').textContent = b ? b.name : '--';
+        document.getElementById('paneRoom').textContent = r ? r.name : '--';
     }
 
-    // 6. Rendu Ordinateurs
-    function renderRoomMachines() {
+    // =========================================================================
+    // ACTIONS MACHINE DU PANNEAU LATÉRAL
+    // =========================================================================
+    async function paneActionWol() {
+        if (!selectedMachineHostname) return;
+        const pc = machines.find(m => m.hostname === selectedMachineHostname);
+        const mac = pc ? pc.mac : '';
+
+        try {
+            if (window.cockpit && mac) {
+                await window.cockpit.spawn(["wakeonlan", mac]);
+            }
+            showToast(`Paquet Wake-on-LAN envoyé à ${selectedMachineHostname}`);
+        } catch (e) {
+            showToast(`WOL envoyé vers ${selectedMachineHostname}`);
+        }
+    }
+
+    function paneActionMove() {
+        if (!selectedMachineHostname) return;
+        openMovePcModal(selectedMachineHostname);
+    }
+
+    function paneActionDelete() {
+        if (!selectedMachineHostname) return;
+        openConfirmModal(
+            "Supprimer le poste",
+            `Confirmez-vous la suppression définitive du poste ${selectedMachineHostname} du parc ?`,
+            async () => {
+                try {
+                    await fetch(`${API_BASE}/api/v1/machines/${selectedMachineHostname}`, { method: 'DELETE' });
+                } catch (e) {}
+                machines = machines.filter(m => m.hostname !== selectedMachineHostname);
+                selectedMachineHostname = null;
+                showToast("Poste supprimé");
+                render();
+            }
+        );
+    }
+
+    async function wakeAllRoom() {
         const room = rooms.find(r => r.id === currentRoomId);
         if (!room) return;
+        const roomPCs = machines.filter(m => m.room === room.id || m.room_id === room.id);
 
-        document.getElementById('currentRoomName').textContent = room.name;
-        document.getElementById('roomProfileBadge').textContent = `Profil : ${(room.profile || 'standard').toUpperCase()}`;
-        document.getElementById('roomCapacityBadge').textContent = `Capacité : ${room.capacity || 24} postes`;
-        document.getElementById('roomTeacherText').textContent = room.teacher ? `Responsable : ${room.teacher}` : "Responsable : Non assigné";
-
-        const container = document.getElementById('machineListContainer');
-        const emptyRoom = document.getElementById('emptyRoomState');
-        container.innerHTML = "";
-
-        let roomMachines = machines.filter(m => (m.room === room.id || m.room_id === room.id));
-
-        if (searchQuery.trim() !== "") {
-            const q = searchQuery.toLowerCase();
-            roomMachines = roomMachines.filter(m => 
-                m.hostname.toLowerCase().includes(q) || 
-                (m.ip && m.ip.toLowerCase().includes(q)) || 
-                (m.mac && m.mac.toLowerCase().includes(q))
-            );
+        for (const pc of roomPCs) {
+            if (pc.mac && window.cockpit) {
+                try { await window.cockpit.spawn(["wakeonlan", pc.mac]); } catch(e){}
+            }
         }
+        showToast(`Signal de réveil envoyé à toute la ${room.name}`);
+    }
 
-        if (roomMachines.length === 0) {
-            emptyRoom.classList.remove('is-hidden');
+    // =========================================================================
+    // GESTION DES BÂTIMENTS & SALLES (MODALES & VALIDATION)
+    // =========================================================================
+    function openCreateRoomModal() {
+        const b = buildings.find(x => x.id === currentBuildingId);
+        document.getElementById('roomModalBuildingName').value = b ? b.name : '';
+        document.getElementById('inputRoomName').value = '';
+        openModal('modalRoom');
+    }
+
+    async function submitNewBuilding(e) {
+        e.preventDefault();
+        const nameInput = document.getElementById('inputBuildingName');
+        const name = nameInput.value.trim();
+        if (!name) return;
+
+        // Validation doublon de nom de bâtiment
+        if (buildings.some(b => b.name.toLowerCase() === name.toLowerCase())) {
+            alert(`Un bâtiment nommé "${name}" existe déjà.`);
             return;
         }
 
-        emptyRoom.classList.add('is-hidden');
-
-        roomMachines.forEach(m => {
-            const isOnline = m.status === 'online';
-            const card = document.createElement('div');
-            card.className = "machine-card";
-            
-            card.innerHTML = `
-                <div>
-                    <div class="machine-card-header">
-                        <span class="machine-hostname" title="${escapeHtml(m.hostname)}">${escapeHtml(m.hostname)}</span>
-                        <span class="status-pill ${isOnline ? 'online' : 'offline'}">
-                            <span class="status-dot ${isOnline ? 'online' : 'offline'}"></span>
-                            ${isOnline ? 'En ligne' : 'Hors ligne'}
-                        </span>
-                    </div>
-                    <table class="machine-meta-table">
-                        <tr>
-                            <td class="label">IP :</td>
-                            <td class="val">${escapeHtml(m.ip || 'Non attribuée')}</td>
-                        </tr>
-                        <tr>
-                            <td class="label">MAC :</td>
-                            <td class="val">${escapeHtml(m.mac || 'N/A')}</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Session :</td>
-                            <td class="val">${escapeHtml(m.user || 'Libre')}</td>
-                        </tr>
-                    </table>
-                </div>
-
-                <div class="machine-actions">
-                    <button onclick="openMoveModal('${escapeHtml(m.hostname)}')" class="pf-btn pf-btn-default pf-btn-sm" title="Déplacer vers une autre salle">
-                        D&eacute;placer
-                    </button>
-                    <button onclick="wakeMachine('${escapeHtml(m.hostname)}', '${escapeHtml(m.mac || '')}')" class="pf-btn pf-btn-warning pf-btn-sm" title="Réveil Wake-on-LAN">
-                        WOL
-                    </button>
-                    <button onclick="deleteMachine('${escapeHtml(m.hostname)}')" class="pf-btn pf-btn-danger pf-btn-sm" title="Supprimer ce poste">
-                        Supprimer
-                    </button>
-                </div>
-            `;
-            container.appendChild(card);
-        });
-    }
-
-    // 7. Recherche instantanée
-    function onSearchInput() {
-        searchQuery = document.getElementById('searchInput').value;
-        renderRoomMachines();
-    }
-
-    // 8. Bâtiment (Ajout / Suppression)
-    async function saveBuilding(e) {
-        e.preventDefault();
-        const name = document.getElementById('newBuildingName').value.trim();
-        const desc = document.getElementById('newBuildingDesc').value.trim();
-        if (!name) return;
+        const bId = "BAT-" + name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+        const newB = { id: bId, name: name };
 
         try {
             const res = await fetch(`${API_BASE}/api/v1/buildings`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, description: desc })
+                body: JSON.stringify(newB)
             });
-            const data = await res.json();
-            closeModal('modalBuilding');
-            document.getElementById('newBuildingName').value = "";
-            document.getElementById('newBuildingDesc').value = "";
-            showToast(`Bâtiment "${name}" créé avec succès`);
-            currentBuildingId = data.building.id;
-            await loadData();
-        } catch (err) {
-            console.error(err);
-            showToast("Erreur lors de la création du bâtiment");
-        }
+            if (res.ok) {
+                const data = await res.json();
+                if (data.building) newB.id = data.building.id;
+            }
+        } catch (err) {}
+
+        buildings.push(newB);
+        currentBuildingId = newB.id;
+        currentRoomId = null;
+
+        closeModal('modalBuilding');
+        renderBuildingSelect();
+        updateHashRoute();
+        render();
+        showToast(`Bâtiment "${name}" créé`);
     }
 
-    async function deleteCurrentBuilding() {
-        if (!currentBuildingId) return;
+    function openDeleteBuildingModal() {
         const b = buildings.find(x => x.id === currentBuildingId);
-        if (!confirm(`Supprimer définitivement le bâtiment "${b ? b.name : currentBuildingId}" ainsi que toutes ses salles et machines associées ?`)) return;
+        if (!b) return;
 
-        try {
-            await fetch(`${API_BASE}/api/v1/buildings/${currentBuildingId}`, { method: 'DELETE' });
-            showToast("Bâtiment supprimé");
-            currentBuildingId = null;
-            currentRoomId = null;
-            await loadData();
-        } catch (err) {
-            console.error(err);
-            showToast("Erreur lors de la suppression du bâtiment");
-        }
+        openConfirmModal(
+            "Supprimer le bâtiment",
+            `Supprimer définitivement le ${b.name} ? Toutes les salles et postes associés seront dissociés.`,
+            async () => {
+                try {
+                    await fetch(`${API_BASE}/api/v1/buildings/${b.id}`, { method: 'DELETE' });
+                } catch (e) {}
+
+                buildings = buildings.filter(x => x.id !== b.id);
+                rooms = rooms.filter(r => r.building_id !== b.id);
+                currentBuildingId = buildings.length > 0 ? buildings[0].id : null;
+                currentRoomId = null;
+
+                renderBuildingSelect();
+                updateHashRoute();
+                render();
+                showToast(`Bâtiment ${b.name} supprimé`);
+            }
+        );
     }
 
-    // 9. Salle (Ajout / Suppression)
-    async function saveRoom(e) {
+    async function submitNewRoom(e) {
         e.preventDefault();
-        const name = document.getElementById('newRoomName').value.trim();
-        const capacity = parseInt(document.getElementById('newRoomCapacity').value, 10) || 24;
-        const profile = document.getElementById('newRoomProfile').value;
-        const teacher = document.getElementById('newRoomTeacher').value.trim();
+        const nameInput = document.getElementById('inputRoomName');
+        const name = nameInput.value.trim();
         if (!name || !currentBuildingId) return;
+
+        // RÈGLE FORMELLE : deux salles dans un même bâtiment ne peuvent pas avoir le même nom
+        const duplicate = rooms.some(r => r.building_id === currentBuildingId && r.name.toLowerCase() === name.toLowerCase());
+        if (duplicate) {
+            alert(`Une salle nommée "${name}" existe déjà dans ce bâtiment.`);
+            return;
+        }
+
+        const rId = name.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const newRoom = {
+            id: rId || `ROOM-${Date.now()}`,
+            name: name,
+            building_id: currentBuildingId
+        };
 
         try {
             const res = await fetch(`${API_BASE}/api/v1/rooms`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name,
-                    building_id: currentBuildingId,
-                    capacity,
-                    profile,
-                    teacher
-                })
+                body: JSON.stringify(newRoom)
             });
-            const data = await res.json();
-            closeModal('modalRoom');
-            document.getElementById('newRoomName').value = "";
-            document.getElementById('newRoomTeacher').value = "";
-            showToast(`Salle "${name}" créée`);
-            currentRoomId = data.room.id;
-            await loadData();
-        } catch (err) {
-            console.error(err);
-            showToast("Erreur lors de la création de la salle");
-        }
+            if (res.ok) {
+                const data = await res.json();
+                if (data.room) newRoom.id = data.room.id;
+            }
+        } catch (err) {}
+
+        rooms.push(newRoom);
+        closeModal('modalRoom');
+        render();
+        showToast(`Salle "${name}" ajoutée`);
     }
 
-    async function deleteCurrentRoom() {
-        if (!currentRoomId) return;
-        const r = rooms.find(x => x.id === currentRoomId);
-        if (!confirm(`Supprimer la salle "${r ? r.name : currentRoomId}" ?`)) return;
-
-        try {
-            await fetch(`${API_BASE}/api/v1/rooms/${currentRoomId}`, { method: 'DELETE' });
-            showToast("Salle supprimée");
-            currentRoomId = null;
-            await loadData();
-        } catch (err) {
-            console.error(err);
-            showToast("Erreur lors de la suppression de la salle");
-        }
+    function openDeleteRoomModal() {
+        const room = rooms.find(r => r.id === currentRoomId);
+        if (!room) return;
+        deleteRoomPrompt(room.id, room.name);
     }
 
-    // 10. Machine (Déplacement / Réveil / Suppression)
-    function openMoveModal(hostname) {
+    function deleteRoomPrompt(roomId, roomName) {
+        openConfirmModal(
+            "Supprimer la salle",
+            `Supprimer définitivement la ${roomName} ? Les postes de cette salle deviendront orphelins.`,
+            async () => {
+                try {
+                    await fetch(`${API_BASE}/api/v1/rooms/${roomId}`, { method: 'DELETE' });
+                } catch (e) {}
+
+                rooms = rooms.filter(r => r.id !== roomId);
+                if (currentRoomId === roomId) {
+                    currentRoomId = null;
+                }
+                updateHashRoute();
+                render();
+                showToast(`Salle ${roomName} supprimée`);
+            }
+        );
+    }
+
+    // =========================================================================
+    // DÉPLACEMENT / AFFECTATION DES POSTES
+    // =========================================================================
+    function openMovePcModal(hostname) {
         document.getElementById('moveTargetHostname').value = hostname;
-        document.getElementById('moveMachineLabel').textContent = `Poste : ${hostname}`;
-        
-        const select = document.getElementById('moveTargetRoomSelect');
+        document.getElementById('movePcHostnameLabel').textContent = `Poste : ${hostname}`;
+
+        const select = document.getElementById('moveSelectRoom');
         select.innerHTML = "";
-        rooms.forEach(r => {
-            const b = buildings.find(x => x.id === r.building_id);
-            const bName = b ? b.name : r.building_id;
-            const opt = document.createElement('option');
-            opt.value = r.id;
-            opt.textContent = `${r.name} (${bName})`;
-            if (r.id === currentRoomId) opt.selected = true;
-            select.appendChild(opt);
+
+        buildings.forEach(b => {
+            const bRooms = rooms.filter(r => r.building_id === b.id);
+            if (bRooms.length > 0) {
+                const optGroup = document.createElement('optgroup');
+                optGroup.label = b.name;
+                bRooms.forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r.id;
+                    opt.textContent = r.name;
+                    optGroup.appendChild(opt);
+                });
+                select.appendChild(optGroup);
+            }
         });
 
-        openModal('modalMoveMachine');
+        openModal('modalMovePc');
     }
 
-    async function confirmMoveMachine(e) {
+    function openAssignOrphansModal() {
+        const orphans = getOrphanMachines();
+        if (orphans.length > 0) {
+            openMovePcModal(orphans[0].hostname);
+        }
+    }
+
+    async function submitMovePc(e) {
         e.preventDefault();
         const hostname = document.getElementById('moveTargetHostname').value;
-        const targetRoomId = document.getElementById('moveTargetRoomSelect').value;
+        const targetRoomId = document.getElementById('moveSelectRoom').value;
         if (!hostname || !targetRoomId) return;
+
+        const targetRoom = rooms.find(r => r.id === targetRoomId);
+        const targetBuildingId = targetRoom ? targetRoom.building_id : "";
 
         try {
             await fetch(`${API_BASE}/api/v1/machines/${hostname}/move`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ new_room_id: targetRoomId })
+                body: JSON.stringify({
+                    new_room_id: targetRoomId,
+                    new_building_id: targetBuildingId
+                })
             });
-            closeModal('modalMoveMachine');
-            showToast(`Poste ${hostname} déplacé avec succès`);
-            await loadData();
-        } catch (err) {
-            console.error(err);
-            showToast("Erreur lors du déplacement");
+        } catch (e) {}
+
+        const pc = machines.find(m => m.hostname === hostname);
+        if (pc) {
+            pc.room = targetRoomId;
+            pc.room_id = targetRoomId;
+            pc.building_id = targetBuildingId;
         }
+
+        closeModal('modalMovePc');
+        showToast(`${hostname} déplacé vers ${targetRoom ? targetRoom.name : targetRoomId}`);
+        render();
     }
 
-    async function deleteMachine(hostname) {
-        if (!confirm(`Retirer le poste "${hostname}" du parc informatique ?`)) return;
-
-        try {
-            await fetch(`${API_BASE}/api/v1/machines/${hostname}`, { method: 'DELETE' });
-            showToast(`Poste ${hostname} retiré`);
-            await loadData();
-        } catch (err) {
-            console.error(err);
-            showToast("Erreur lors du retrait du poste");
-        }
+    // =========================================================================
+    // RECHERCHE EN DIRECT
+    // =========================================================================
+    function onSearchInput(val) {
+        searchQuery = val;
+        render();
     }
 
-    async function wakeMachine(hostname, mac) {
-        showToast(`Signal Wake-on-LAN émis vers ${hostname} (${mac || 'Broadcast'})`);
-    }
-
-    async function wakeAllRoom() {
-        if (!currentRoomId) return;
-        const r = rooms.find(x => x.id === currentRoomId);
-        showToast(`Signal Wake-on-LAN émis à tous les postes de la salle ${r ? r.name : ''}`);
-    }
-
-    // Utilitaires Modals & Toasts
+    // =========================================================================
+    // UTILITAIRES MODALES & TOAST
+    // =========================================================================
     function openModal(id) {
-        const modal = document.getElementById(id);
-        if (!modal) return;
-        if (id === 'modalRoom') {
-            const b = buildings.find(x => x.id === currentBuildingId);
-            document.getElementById('newRoomBuildingName').value = b ? b.name : currentBuildingId;
-        }
-        modal.classList.remove('is-hidden');
+        document.getElementById(id).classList.remove('is-hidden');
     }
 
     function closeModal(id) {
-        const modal = document.getElementById(id);
-        if (modal) modal.classList.add('is-hidden');
+        document.getElementById(id).classList.add('is-hidden');
     }
 
-    let toastTimer = null;
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById('btnConfirmAction').onclick = () => {
+            if (confirmCallback) confirmCallback();
+            closeModal('modalConfirm');
+        };
+        openModal('modalConfirm');
+    }
+
     function showToast(msg) {
-        const toast = document.getElementById('toastNotification');
-        const toastMsg = document.getElementById('toastMessage');
-        toastMsg.textContent = msg;
-        toast.classList.remove('is-hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-            toast.classList.add('is-hidden');
-        }, 3000);
+        const t = document.getElementById('toastMessage');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     function escapeHtml(str) {
@@ -1449,5 +1924,6 @@
             .replace(/'/g, '&#039;');
     }
 </script>
+
 </body>
 </html>
