@@ -79,6 +79,7 @@ update-grub 2>/dev/null || true
 
 # 9. Écran de Connexion SDDM Moderne LyuX
 echo "🖥️ Déploiement du thème SDDM LyuX..."
+chmod 644 /usr/share/applications/*.desktop 2>/dev/null || true
 if [ -d "${SCRIPT_DIR}/sddm/lyux-sddm" ]; then
     mkdir -p /usr/share/sddm/themes/lyux-sddm
     cp -r "${SCRIPT_DIR}/sddm/lyux-sddm/"* /usr/share/sddm/themes/lyux-sddm/
@@ -90,7 +91,7 @@ if [ -f "${SCRIPT_DIR}/sddm/99-lyux-theme.conf" ]; then
     chmod 644 /etc/sddm.conf.d/99-lyux-theme.conf
 fi
 
-# 9. Modèle par défaut /etc/skel
+# 10. Modèle par défaut /etc/skel
 echo "📁 Déploiement du modèle utilisateur dans /etc/skel..."
 mkdir -p /etc/skel/.config /etc/skel/Bureau
 cp -r "${SCRIPT_DIR}/skel/.config/"* /etc/skel/.config/
@@ -106,8 +107,9 @@ URL[$e]=trash:/
 EOF
 rm -f /etc/skel/Bureau/trash.desktop 2>/dev/null || true
 chmod -R 755 /etc/skel/.config /etc/skel/Bureau
+chmod 755 /etc/skel/Bureau/*.desktop 2>/dev/null || true
 
-# 9. Propagation aux comptes existants (/srv/samba/homes/ et /home/)
+# 11. Propagation aux comptes existants (/srv/samba/homes/ et /home/)
 echo "👥 Synchronisation des profils existants..."
 for USER_DIR in /srv/samba/homes/* /home/*; do
     if [ -d "$USER_DIR" ] && [ "$(basename "$USER_DIR")" != "lost+found" ] && [ ! -L "$USER_DIR" ]; then
