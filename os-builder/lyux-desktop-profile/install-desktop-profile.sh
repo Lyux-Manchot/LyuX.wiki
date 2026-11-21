@@ -91,7 +91,21 @@ if [ -f "${SCRIPT_DIR}/sddm/99-lyux-theme.conf" ]; then
     chmod 644 /etc/sddm.conf.d/99-lyux-theme.conf
 fi
 
-# 10. Modèle par défaut /etc/skel
+# 10. Écran de Verrouillage Moderne (KScreenLocker)
+echo "🔒 Déploiement du thème d'écran de verrouillage LyuX..."
+if [ -d "${SCRIPT_DIR}/lockscreen" ]; then
+    mkdir -p /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+    cp "${SCRIPT_DIR}/lockscreen/Clock.qml" /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/Clock.qml 2>/dev/null || true
+    cp "${SCRIPT_DIR}/lockscreen/MainBlock.qml" /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MainBlock.qml 2>/dev/null || true
+    chmod 644 /usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/*.qml 2>/dev/null || true
+    if [ -f "${SCRIPT_DIR}/lockscreen/kscreenlockerrc" ]; then
+        mkdir -p /etc/xdg
+        cp "${SCRIPT_DIR}/lockscreen/kscreenlockerrc" /etc/xdg/kscreenlockerrc
+        chmod 644 /etc/xdg/kscreenlockerrc
+    fi
+fi
+
+# 11. Modèle par défaut /etc/skel
 echo "📁 Déploiement du modèle utilisateur dans /etc/skel..."
 mkdir -p /etc/skel/.config /etc/skel/Bureau
 cp -r "${SCRIPT_DIR}/skel/.config/"* /etc/skel/.config/
@@ -109,7 +123,7 @@ rm -f /etc/skel/Bureau/trash.desktop 2>/dev/null || true
 chmod -R 755 /etc/skel/.config /etc/skel/Bureau
 chmod 755 /etc/skel/Bureau/*.desktop 2>/dev/null || true
 
-# 11. Propagation aux comptes existants (/srv/samba/homes/ et /home/)
+# 12. Propagation aux comptes existants (/srv/samba/homes/ et /home/)
 echo "👥 Synchronisation des profils existants..."
 for USER_DIR in /srv/samba/homes/* /home/*; do
     if [ -d "$USER_DIR" ] && [ "$(basename "$USER_DIR")" != "lost+found" ] && [ ! -L "$USER_DIR" ]; then
