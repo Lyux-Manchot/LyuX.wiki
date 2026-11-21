@@ -112,27 +112,101 @@ class CsvImportRequest(BaseModel):
     csv_content: str
     dry_run: bool = False
 
+class UpdateSettingsRequest(BaseModel):
+    enrollment_enabled: Optional[bool] = None
+
+class CreateBuildingRequest(BaseModel):
+    id: Optional[str] = None
+    name: str
+    description: Optional[str] = ""
+
+class CreateRoomRequest(BaseModel):
+    id: Optional[str] = None
+    name: str
+    building_id: str
+    profile: Optional[str] = "standard"
+    capacity: Optional[int] = 24
+    teacher: Optional[str] = ""
+
+class MoveMachineRequest(BaseModel):
+    new_room_id: str
+    new_building_id: Optional[str] = None
+
+class ClientEnrollRequest(BaseModel):
+    hostname: str
+    building_id: str
+    room_id: str
+    mac_address: Optional[str] = ""
+    ip_address: Optional[str] = ""
+    role: Optional[str] = "eleve"
+
+SYSTEM_SETTINGS = {
+    "enrollment_enabled": True
+}
+
+BUILDINGS_CATALOG = {
+    "BAT-C": {
+        "id": "BAT-C",
+        "name": "Bâtiment C (Sciences & Info)",
+        "description": "Pôle informatique, laboratoire et technologique"
+    },
+    "BAT-B": {
+        "id": "BAT-B",
+        "name": "Bâtiment B",
+        "description": "Classes générales, spécialité NSI et Maths"
+    },
+    "BAT-A": {
+        "id": "BAT-A",
+        "name": "Bâtiment A (Principal)",
+        "description": "Administration, CDI et accueil"
+    }
+}
+
 ROOM_CATALOG = {
+    "C14": {
+        "id": "C14",
+        "name": "Salle C14 (Informatique)",
+        "building_id": "BAT-C",
+        "profile": "nsi",
+        "capacity": 24,
+        "teacher": "M. Durand (Maths / NSI)"
+    },
+    "C12": {
+        "id": "C12",
+        "name": "Salle C12 (Technologie)",
+        "building_id": "BAT-C",
+        "profile": "sciences",
+        "capacity": 20,
+        "teacher": "Mme. Leroy (Sciences)"
+    },
     "B204": {
-        "name": "Classe 1 — Salle Informatique NSI / Maths (1G1)",
+        "id": "B204",
+        "name": "Salle B204 (NSI / Maths)",
+        "building_id": "BAT-B",
         "profile": "nsi",
         "capacity": 24,
         "teacher": "M. Durand (Maths / NSI)"
     },
     "S102": {
-        "name": "Classe 2 — Salle Sciences / Physique (1G2)",
+        "id": "S102",
+        "name": "Salle S102 (Physique-Chimie)",
+        "building_id": "BAT-B",
         "profile": "sciences",
         "capacity": 24,
         "teacher": "Mme. Leroy (Sciences)"
     },
     "CDI": {
+        "id": "CDI",
         "name": "Espace CDI / Travail Libre",
+        "building_id": "BAT-A",
         "profile": "standard",
         "capacity": 15,
         "teacher": "Documentaliste"
     },
     "VIESCO": {
+        "id": "VIESCO",
         "name": "Bureau Vie Scolaire & Accueil",
+        "building_id": "BAT-A",
         "profile": "viesco",
         "capacity": 5,
         "teacher": "Claire CPE"
@@ -155,12 +229,12 @@ TEST_USERS = [
 ]
 
 ENROLLED_MACHINES = {
-    "b204-prof": {"hostname": "b204-prof", "room": "B204", "ip": "192.168.100.20", "user": "thomas.durand", "role": "prof", "locked": False, "status": "online"},
-    "b204-pc01": {"hostname": "b204-pc01", "room": "B204", "ip": "192.168.100.21", "user": "lucas.martin", "role": "eleve", "locked": False, "status": "online"},
-    "b204-pc02": {"hostname": "b204-pc02", "room": "B204", "ip": "192.168.100.22", "user": "emma.bernard", "role": "eleve", "locked": False, "status": "online"},
-    "s102-prof": {"hostname": "s102-prof", "room": "S102", "ip": "192.168.100.30", "user": "sophie.leroy", "role": "prof", "locked": False, "status": "online"},
-    "s102-pc01": {"hostname": "s102-pc01", "room": "S102", "ip": "192.168.100.31", "user": "hugo.dubois", "role": "eleve", "locked": False, "status": "online"},
-    "s102-pc02": {"hostname": "s102-pc02", "room": "S102", "ip": "192.168.100.32", "user": "lea.thomas", "role": "eleve", "locked": False, "status": "online"},
+    "LyuX-C14-PC01": {"hostname": "LyuX-C14-PC01", "room": "C14", "building_id": "BAT-C", "ip": "192.168.10.13", "mac": "08:00:27:f0:45:15", "user": "Session Libre", "role": "eleve", "locked": False, "status": "online"},
+    "LyuX-C14-PC02": {"hostname": "LyuX-C14-PC02", "room": "C14", "building_id": "BAT-C", "ip": "192.168.10.14", "mac": "08:00:27:f0:45:16", "user": "lucas.martin", "role": "eleve", "locked": False, "status": "online"},
+    "LyuX-C12-PC01": {"hostname": "LyuX-C12-PC01", "room": "C12", "building_id": "BAT-C", "ip": "192.168.10.12", "mac": "08:00:27:f0:45:12", "user": "Session Libre", "role": "eleve", "locked": False, "status": "offline"},
+    "b204-prof": {"hostname": "b204-prof", "room": "B204", "building_id": "BAT-B", "ip": "192.168.100.20", "user": "thomas.durand", "role": "prof", "locked": False, "status": "offline"},
+    "b204-pc01": {"hostname": "b204-pc01", "room": "B204", "building_id": "BAT-B", "ip": "192.168.100.21", "user": "lucas.martin", "role": "eleve", "locked": False, "status": "offline"},
+    "s102-pc01": {"hostname": "s102-pc01", "room": "S102", "building_id": "BAT-B", "ip": "192.168.100.31", "user": "hugo.dubois", "role": "eleve", "locked": False, "status": "offline"},
 }
 
 ROOM_COUNTERS = {"B204": 3, "S102": 3, "CDI": 1, "VIESCO": 1}
@@ -367,17 +441,161 @@ def apply_rollover(req: RolloverRequest):
                 count_promoted += 1
     return {"success": True, "message": f"Bascule {req.school_year} appliquée avec succès ({count_promoted} promus, {count_archived} archivés)."}
 
+# --- PARAMÈTRES GÉNÉRAUX & ENRÔLEMENT ---
+@app.get("/api/v1/settings")
+def get_settings():
+    return SYSTEM_SETTINGS
+
+@app.post("/api/v1/settings")
+def update_settings(req: UpdateSettingsRequest):
+    if req.enrollment_enabled is not None:
+        SYSTEM_SETTINGS["enrollment_enabled"] = req.enrollment_enabled
+    return {"success": True, "settings": SYSTEM_SETTINGS}
+
+# --- GESTION DES BÂTIMENTS ---
+@app.get("/api/v1/buildings")
+def list_buildings():
+    return list(BUILDINGS_CATALOG.values())
+
+@app.post("/api/v1/buildings")
+def create_or_update_building(req: CreateBuildingRequest):
+    b_id = req.id or f"BAT-{req.name.strip().upper().replace(' ', '-')[:8]}"
+    BUILDINGS_CATALOG[b_id] = {
+        "id": b_id,
+        "name": req.name.strip(),
+        "description": req.description or ""
+    }
+    return {"success": True, "building": BUILDINGS_CATALOG[b_id]}
+
+@app.delete("/api/v1/buildings/{building_id}")
+def delete_building(building_id: str):
+    if building_id in BUILDINGS_CATALOG:
+        del BUILDINGS_CATALOG[building_id]
+        for r_id, r in list(ROOM_CATALOG.items()):
+            if r.get("building_id") == building_id:
+                del ROOM_CATALOG[r_id]
+        return {"success": True, "message": f"Bâtiment {building_id} supprimé"}
+    raise HTTPException(status_code=404, detail="Bâtiment introuvable")
+
+# --- GESTION DES SALLES ---
 @app.get("/api/v1/rooms")
-def list_rooms():
-    return ROOM_CATALOG
+def list_rooms(building_id: Optional[str] = None):
+    rooms = list(ROOM_CATALOG.values())
+    if building_id:
+        rooms = [r for r in rooms if r.get("building_id") == building_id]
+    return rooms
+
+@app.post("/api/v1/rooms")
+def create_or_update_room(req: CreateRoomRequest):
+    r_id = req.id or req.name.strip().replace(" ", "").upper()
+    BUILDINGS_CATALOG.setdefault(req.building_id, {
+        "id": req.building_id,
+        "name": req.building_id,
+        "description": ""
+    })
+    ROOM_CATALOG[r_id] = {
+        "id": r_id,
+        "name": req.name.strip(),
+        "building_id": req.building_id,
+        "profile": req.profile or "standard",
+        "capacity": req.capacity or 24,
+        "teacher": req.teacher or ""
+    }
+    return {"success": True, "room": ROOM_CATALOG[r_id]}
+
+@app.delete("/api/v1/rooms/{room_id}")
+def delete_room(room_id: str):
+    if room_id in ROOM_CATALOG:
+        del ROOM_CATALOG[room_id]
+        return {"success": True, "message": f"Salle {room_id} supprimée"}
+    raise HTTPException(status_code=404, detail="Salle introuvable")
+
+# --- GESTION DES MACHINES & PARC ---
+@app.get("/api/v1/machines")
+def list_machines(room_id: Optional[str] = None, building_id: Optional[str] = None):
+    machines = list(ENROLLED_MACHINES.values())
+    if room_id:
+        machines = [m for m in machines if m.get("room") == room_id or m.get("room_id") == room_id]
+    if building_id:
+        machines = [m for m in machines if m.get("building_id") == building_id]
+    return machines
+
+@app.put("/api/v1/machines/{hostname}/move")
+def move_machine(hostname: str, req: MoveMachineRequest):
+    m = ENROLLED_MACHINES.get(hostname)
+    if not m:
+        raise HTTPException(status_code=404, detail="Machine introuvable")
+    m["room"] = req.new_room_id
+    m["room_id"] = req.new_room_id
+    if req.new_building_id:
+        m["building_id"] = req.new_building_id
+    elif req.new_room_id in ROOM_CATALOG:
+        m["building_id"] = ROOM_CATALOG[req.new_room_id].get("building_id", "")
+    return {"success": True, "machine": m}
+
+@app.delete("/api/v1/machines/{hostname}")
+def delete_machine(hostname: str):
+    if hostname in ENROLLED_MACHINES:
+        del ENROLLED_MACHINES[hostname]
+        return {"success": True, "message": f"Machine {hostname} supprimée"}
+    raise HTTPException(status_code=404, detail="Machine introuvable")
+
+# --- SUGGESTION DE NOM ET ENRÔLEMENT CLIENT ---
+@app.get("/api/v1/enroll/suggest-hostname")
+def suggest_hostname(room_id: str, building_id: Optional[str] = None):
+    room_clean = room_id.replace(" ", "").upper()
+    existing_hostnames = [m["hostname"].upper() for m in ENROLLED_MACHINES.values()]
+    num = 1
+    while True:
+        candidate = f"{room_clean}-PC{num:02d}"
+        if candidate not in existing_hostnames and f"LYUX-{candidate}" not in existing_hostnames:
+            return {"suggested_hostname": candidate, "available": True, "room_id": room_id}
+        num += 1
+
+@app.post("/api/v1/enroll/check-hostname")
+def check_hostname(req: Dict[str, Any]):
+    raw_h = req.get("hostname", "")
+    h_clean = str(raw_h).strip()
+    exists = any(m["hostname"].upper() == h_clean.upper() for m in ENROLLED_MACHINES.values())
+    return {"hostname": h_clean, "available": not exists}
+
+@app.post("/api/v1/enroll/client-enroll")
+def client_enroll(req: ClientEnrollRequest):
+    if not SYSTEM_SETTINGS.get("enrollment_enabled", False):
+        raise HTTPException(
+            status_code=403,
+            detail="L'enregistrement de nouveaux PC est actuellement désactivé par l'administrateur dans les paramètres généraux."
+        )
+    h_clean = req.hostname.strip()
+    if any(m["hostname"].upper() == h_clean.upper() for m in ENROLLED_MACHINES.values()):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Le nom d'ordinateur '{h_clean}' est déjà attribué à une autre machine."
+        )
+    
+    b_id = req.building_id
+    if req.room_id in ROOM_CATALOG:
+        b_id = ROOM_CATALOG[req.room_id].get("building_id", b_id)
+        
+    new_machine = {
+        "hostname": h_clean,
+        "room": req.room_id,
+        "room_id": req.room_id,
+        "building_id": b_id,
+        "ip": req.ip_address or "192.168.10.x",
+        "mac": req.mac_address or "Non renseignée",
+        "user": "Session Libre",
+        "role": req.role or "eleve",
+        "locked": False,
+        "status": "online",
+        "enrolled_at": datetime.datetime.now().isoformat()
+    }
+    ENROLLED_MACHINES[h_clean] = new_machine
+    return {"success": True, "machine": new_machine, "message": f"Poste {h_clean} enrôlé avec succès !"}
 
 @app.get("/api/v1/users")
 def list_test_users():
     return TEST_USERS
-
-@app.get("/api/v1/machines")
-def list_machines():
-    return list(ENROLLED_MACHINES.values())
 
 @app.post("/api/v1/control/lock-room")
 def lock_room_control(req: LockRoomRequest):

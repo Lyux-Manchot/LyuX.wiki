@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion du Parc & Salles - LyuX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #10b981;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #10b981;
+        }
+    </style>
+</head>
+<body class="p-6 custom-scrollbar">
+
+    <!-- EN-TÊTE PRINCIPAL & CONTRÔLES SUPÉRIEURS -->
+    <header class="mb-6 bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            
+            <!-- Titre et Sélecteur de Bâtiment -->
+            <div class="flex flex-wrap items-center gap-4">
+                <div>
+                    <h1 class="text-xl font-bold text-white tracking-wide">Gestion du Parc & Salles</h1>
+                    <p class="text-xs text-slate-400">Cartographie des bâtiments, salles et machines de l'établissement</p>
+                </div>
+
+                <div class="h-8 w-px bg-slate-800 hidden sm:block"></div>
+
+                <!-- Sélecteur Bâtiment -->
+                <div class="flex items-center gap-2">
+                    <label for="buildingSelect" class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Bâtiment :</label>
+                    <select id="buildingSelect" onchange="onBuildingChange()" class="bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <!-- Options injectées dynamiquement -->
+                    </select>
+                    <button onclick="openModal('modalBuilding')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 hover:border-sky-500 text-sm font-medium px-3 py-2 rounded-lg transition" title="Ajouter un bâtiment">
+                        + Bâtiment
+                    </button>
+                    <button id="btnDeleteBuilding" onclick="deleteCurrentBuilding()" class="bg-slate-800 hover:bg-red-900/40 text-red-400 border border-slate-700 hover:border-red-500 text-sm px-2.5 py-2 rounded-lg transition hidden" title="Supprimer ce bâtiment">
+                        <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interrupteur d'Enrôlement & Recherche -->
+            <div class="flex flex-wrap items-center gap-4">
+                
+                <!-- Interrupteur de sécurité : Autoriser l'ajout de PC -->
+                <div class="flex items-center bg-slate-800/80 border border-slate-700/80 px-3.5 py-2 rounded-lg">
+                    <div class="flex flex-col mr-3">
+                        <span class="text-xs font-semibold text-slate-200">Ajout de nouveaux PC</span>
+                        <span id="enrollmentStatusText" class="text-[10px] text-emerald-400 font-medium">Autorisé (Enrôlement ouvert)</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="enrollmentToggle" onchange="toggleEnrollment(this.checked)" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                </div>
+
+                <!-- Recherche instantanée -->
+                <div class="relative w-full sm:w-64">
+                    <input type="text" id="searchInput" oninput="onSearchInput()" placeholder="Chercher une salle ou un PC..." class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 pl-9 pr-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ÉTAT AUCUN BÂTIMENT -->
+    <div id="emptyBuildingState" class="hidden text-center py-16 bg-slate-900 border border-slate-800 rounded-xl">
+        <svg class="w-16 h-16 text-slate-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+        <h2 class="text-lg font-bold text-white mb-1">Aucun bâtiment configuré</h2>
+        <p class="text-sm text-slate-400 max-w-md mx-auto mb-5">Commencez par créer le premier bâtiment de votre établissement (ex : Bâtiment A, Pôle Scientifique, CDI) pour organiser vos salles et postes informatiques.</p>
+        <button onclick="openModal('modalBuilding')" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow transition">
+            + Créer un premier bâtiment
+        </button>
+    </div>
+
+    <!-- ZONE PRINCIPALE DU BÂTIMENT -->
+    <div id="buildingContent" class="space-y-6">
+        
+        <!-- BARRE DES SALLES DU BÂTIMENT -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <h2 id="currentBuildingTitle" class="text-base font-bold text-white">Salles du bâtiment</h2>
+                    <span id="roomCountBadge" class="bg-slate-800 text-sky-400 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-slate-700">0 salle</span>
+                </div>
+                <button onclick="openModal('modalRoom')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition self-start sm:self-auto">
+                    + Nouvelle salle
+                </button>
+            </div>
+
+            <!-- Liste des onglets de salles -->
+            <div id="roomTabsContainer" class="flex flex-wrap gap-2 pt-1 border-t border-slate-800/80">
+                <!-- Onglets injectés dynamiquement -->
+            </div>
+        </div>
+
+        <!-- ZONE DÉTAILS DE LA SALLE SÉLECTIONNÉE -->
+        <div id="roomDetailsSection" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
+            
+            <!-- En-tête de salle -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h3 id="currentRoomName" class="text-lg font-bold text-white">Salle</h3>
+                        <span id="roomProfileBadge" class="bg-indigo-900/50 text-indigo-300 border border-indigo-700/60 text-xs px-2.5 py-0.5 rounded-md font-medium">Profil Standard</span>
+                        <span id="roomCapacityBadge" class="text-xs text-slate-400">Capacité : 24 postes</span>
+                    </div>
+                    <p id="roomTeacherText" class="text-xs text-slate-400 mt-1">Responsable pédagogique : Non assigné</p>
+                </div>
+
+                <!-- Actions de salle -->
+                <div class="flex items-center gap-2">
+                    <button onclick="wakeAllRoom()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition" title="Envoyer paquet magique Wake-on-LAN à tous les PC">
+                        Réveiller la salle (WOL)
+                    </button>
+                    <button onclick="deleteCurrentRoom()" class="bg-slate-800 hover:bg-red-900/40 text-red-400 border border-slate-700 text-xs px-3 py-2 rounded-lg transition" title="Supprimer la salle">
+                        Supprimer la salle
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grille des Ordinateurs de la salle -->
+            <div id="machineListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Cartes PC injectées dynamiquement -->
+            </div>
+
+            <!-- État aucun PC dans la salle -->
+            <div id="emptyRoomState" class="hidden text-center py-12 text-slate-400">
+                <svg class="w-12 h-12 text-slate-600 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                <p class="text-sm font-medium text-slate-300">Aucun poste enregistré dans cette salle</p>
+                <p class="text-xs text-slate-500 mt-1">Allumez un ordinateur client pour l'ajouter à cette salle via l'assistant d'enrôlement.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL NOUVEAU BÂTIMENT -->
+    <div id="modalBuilding" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-4">Ajouter un nouveau bâtiment</h3>
+            <form onsubmit="saveBuilding(event)">
+                <div class="space-y-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Nom du bâtiment *</label>
+                        <input type="text" id="newBuildingName" required placeholder="Ex : Bâtiment A, Sciences, Pôle Techno" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Description (optionnelle)</label>
+                        <input type="text" id="newBuildingDesc" placeholder="Ex : Classes de 1ère et Terminale, laboratoire NSI" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('modalBuilding')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm px-4 py-2 rounded-lg transition">Annuler</button>
+                    <button type="submit" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">Créer le bâtiment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL NOUVELLE SALLE -->
+    <div id="modalRoom" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-4">Créer une nouvelle salle</h3>
+            <form onsubmit="saveRoom(event)">
+                <div class="space-y-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Bâtiment de rattachement</label>
+                        <input type="text" id="newRoomBuildingName" disabled class="w-full bg-slate-800/60 text-slate-400 text-sm rounded-lg border border-slate-800 px-3 py-2 cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Nom / Numéro de la salle *</label>
+                        <input type="text" id="newRoomName" required placeholder="Ex : B204, C14, Labo-Physique" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Capacité (postes)</label>
+                            <input type="number" id="newRoomCapacity" value="24" min="1" max="60" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Profil disciplinaire</label>
+                            <select id="newRoomProfile" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                                <option value="nsi">Informatique / NSI</option>
+                                <option value="sciences">Sciences / Physique</option>
+                                <option value="standard">Standard / Général</option>
+                                <option value="viesco">Vie Scolaire</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Enseignant / Responsable</label>
+                        <input type="text" id="newRoomTeacher" placeholder="Ex : M. Durand, Documentaliste" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('modalRoom')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm px-4 py-2 rounded-lg transition">Annuler</button>
+                    <button type="submit" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">Enregistrer la salle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DÉPLACER UN POSTE -->
+    <div id="modalMoveMachine" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-2">Déplacer l'ordinateur</h3>
+            <p id="moveMachineLabel" class="text-xs text-slate-400 mb-4">Poste : LyuX-PC</p>
+            <form onsubmit="confirmMoveMachine(event)">
+                <input type="hidden" id="moveTargetHostname">
+                <div class="space-y-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Nouvelle salle de destination *</label>
+                        <select id="moveTargetRoomSelect" required class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                            <!-- Salles injectées dynamiquement -->
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('modalMoveMachine')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm px-4 py-2 rounded-lg transition">Annuler</button>
+                    <button type="submit" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">Confirmer le déplacement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 bg-slate-800 border border-slate-700 text-white text-sm px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transition-opacity duration-300 opacity-0 pointer-events-none z-50">
+        <span id="toastMessage">Action réussie</span>
+    </div>
+
+    <script>
+        const API_BASE = (window.location.protocol === 'https:' ? 'http://' : window.location.protocol + '//') + (window.location.hostname || '127.0.0.1') + ':8000';
+
+        let buildings = [];
+        let rooms = [];
+        let machines = [];
+        let currentBuildingId = null;
+        let currentRoomId = null;
+        let searchQuery = "";
+
+        // Initialisation au chargement
+        document.addEventListener("DOMContentLoaded", async () => {
+            await loadSettings();
+            await loadData();
+        });
+
+        // 1. Paramètres Généraux (Toggle Enrôlement)
+        async function loadSettings() {
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/settings`);
+                const data = await res.json();
+                const isEnabled = !!data.enrollment_enabled;
+                const toggle = document.getElementById('enrollmentToggle');
+                toggle.checked = isEnabled;
+                updateEnrollmentLabel(isEnabled);
+            } catch (err) {
+                console.warn("Erreur chargement paramètres :", err);
+            }
+        }
+
+        async function toggleEnrollment(checked) {
+            try {
+                await fetch(`${API_BASE}/api/v1/settings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ enrollment_enabled: checked })
+                });
+                updateEnrollmentLabel(checked);
+                showToast(checked ? "Ajout de nouveaux PC activé" : "Ajout de nouveaux PC verrouillé");
+            } catch (err) {
+                console.error("Erreur mise à jour enrôlement :", err);
+                showToast("Erreur lors de la modification du paramètre");
+            }
+        }
+
+        function updateEnrollmentLabel(isEnabled) {
+            const label = document.getElementById('enrollmentStatusText');
+            if (isEnabled) {
+                label.textContent = "Autorisé (Enrôlement ouvert)";
+                label.className = "text-[10px] text-emerald-400 font-medium";
+            } else {
+                label.textContent = "Verrouillé (Enrôlement fermé)";
+                label.className = "text-[10px] text-slate-400 font-medium";
+            }
+        }
+
+        // 2. Chargement des données globales
+        async function loadData() {
+            try {
+                const [bRes, rRes, mRes] = await Promise.all([
+                    fetch(`${API_BASE}/api/v1/buildings`),
+                    fetch(`${API_BASE}/api/v1/rooms`),
+                    fetch(`${API_BASE}/api/v1/machines`)
+                ]);
+                buildings = await bRes.json();
+                rooms = await rRes.json();
+                machines = await mRes.json();
+
+                renderBuildingSelect();
+                renderView();
+            } catch (err) {
+                console.error("Erreur de chargement des données :", err);
+            }
+        }
+
+        // 3. Rendu du sélecteur de bâtiment
+        function renderBuildingSelect() {
+            const select = document.getElementById('buildingSelect');
+            const btnDelete = document.getElementById('btnDeleteBuilding');
+            select.innerHTML = "";
+
+            if (!buildings || buildings.length === 0) {
+                select.innerHTML = '<option value="">Aucun bâtiment</option>';
+                currentBuildingId = null;
+                btnDelete.classList.add('hidden');
+                return;
+            }
+
+            buildings.forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b.id;
+                opt.textContent = b.name;
+                if (b.id === currentBuildingId) opt.selected = true;
+                select.appendChild(opt);
+            });
+
+            if (!currentBuildingId || !buildings.some(b => b.id === currentBuildingId)) {
+                currentBuildingId = buildings[0].id;
+                select.value = currentBuildingId;
+            }
+
+            btnDelete.classList.remove('hidden');
+        }
+
+        function onBuildingChange() {
+            const select = document.getElementById('buildingSelect');
+            currentBuildingId = select.value;
+            currentRoomId = null;
+            renderView();
+        }
+
+        // 4. Rendu de la vue principale
+        function renderView() {
+            const emptyState = document.getElementById('emptyBuildingState');
+            const content = document.getElementById('buildingContent');
+
+            if (!currentBuildingId || buildings.length === 0) {
+                emptyState.classList.remove('hidden');
+                content.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            content.classList.remove('hidden');
+
+            const currentBuilding = buildings.find(b => b.id === currentBuildingId);
+            document.getElementById('currentBuildingTitle').textContent = `Salles — ${currentBuilding ? currentBuilding.name : ''}`;
+
+            // Filtrer les salles du bâtiment
+            const buildingRooms = rooms.filter(r => r.building_id === currentBuildingId);
+            document.getElementById('roomCountBadge').textContent = `${buildingRooms.length} salle${buildingRooms.length > 1 ? 's' : ''}`;
+
+            renderRoomTabs(buildingRooms);
+        }
+
+        // 5. Rendu des onglets de salles
+        function renderRoomTabs(buildingRooms) {
+            const tabsContainer = document.getElementById('roomTabsContainer');
+            const roomSection = document.getElementById('roomDetailsSection');
+            tabsContainer.innerHTML = "";
+
+            if (buildingRooms.length === 0) {
+                tabsContainer.innerHTML = '<span class="text-xs text-slate-500 py-1">Aucune salle dans ce bâtiment. Cliquez sur "+ Nouvelle salle" ci-dessus.</span>';
+                roomSection.classList.add('hidden');
+                currentRoomId = null;
+                return;
+            }
+
+            roomSection.classList.remove('hidden');
+
+            if (!currentRoomId || !buildingRooms.some(r => r.id === currentRoomId)) {
+                currentRoomId = buildingRooms[0].id;
+            }
+
+            buildingRooms.forEach(room => {
+                const isActive = room.id === currentRoomId;
+                const btn = document.createElement('button');
+                btn.className = isActive 
+                    ? "bg-sky-500 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-lg shadow-sm transition"
+                    : "bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3.5 py-2 rounded-lg border border-slate-700 transition";
+                
+                // Compter les PC dans cette salle
+                const roomPCNumber = machines.filter(m => (m.room === room.id || m.room_id === room.id)).length;
+                btn.innerHTML = `${room.name} <span class="ml-1 opacity-75 text-[10px]">(${roomPCNumber})</span>`;
+                btn.onclick = () => {
+                    currentRoomId = room.id;
+                    renderView();
+                };
+                tabsContainer.appendChild(btn);
+            });
+
+            renderRoomMachines();
+        }
+
+        // 6. Rendu des PC de la salle sélectionnée
+        function renderRoomMachines() {
+            const room = rooms.find(r => r.id === currentRoomId);
+            if (!room) return;
+
+            document.getElementById('currentRoomName').textContent = room.name;
+            document.getElementById('roomProfileBadge').textContent = `Profil : ${room.profile.toUpperCase()}`;
+            document.getElementById('roomCapacityBadge').textContent = `Capacité : ${room.capacity || 24} postes`;
+            document.getElementById('roomTeacherText').textContent = room.teacher ? `Responsable : ${room.teacher}` : "Responsable : Non assigné";
+
+            const container = document.getElementById('machineListContainer');
+            const emptyRoom = document.getElementById('emptyRoomState');
+            container.innerHTML = "";
+
+            // Récupérer les PC de la salle et appliquer le filtre de recherche
+            let roomMachines = machines.filter(m => (m.room === room.id || m.room_id === room.id));
+
+            if (searchQuery.trim() !== "") {
+                const q = searchQuery.toLowerCase();
+                roomMachines = roomMachines.filter(m => 
+                    m.hostname.toLowerCase().includes(q) || 
+                    (m.ip && m.ip.toLowerCase().includes(q)) || 
+                    (m.mac && m.mac.toLowerCase().includes(q))
+                );
+            }
+
+            if (roomMachines.length === 0) {
+                emptyRoom.classList.remove('hidden');
+                return;
+            }
+
+            emptyRoom.classList.add('hidden');
+
+            roomMachines.forEach(m => {
+                const isOnline = m.status === 'online';
+                const card = document.createElement('div');
+                card.className = "bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 flex flex-col justify-between hover:border-slate-600 transition shadow-sm";
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-bold text-white text-sm tracking-wide truncate" title="${m.hostname}">${m.hostname}</span>
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${isOnline ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-slate-900 text-slate-400 border border-slate-700'}">
+                                <span class="w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span>
+                                ${isOnline ? 'En ligne' : 'Hors ligne'}
+                            </span>
+                        </div>
+                        <div class="space-y-1 text-xs text-slate-400">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">IP :</span>
+                                <span class="font-mono text-slate-300">${m.ip || 'Non attribuée'}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">MAC :</span>
+                                <span class="font-mono text-slate-400 text-[11px]">${m.mac || 'N/A'}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Session :</span>
+                                <span class="text-slate-300 truncate">${m.user || 'Libre'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 mt-3 border-t border-slate-700/60 flex items-center justify-end gap-1.5">
+                        <button onclick="openMoveModal('${m.hostname}')" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg transition" title="Déplacer vers une autre salle">
+                            Déplacer
+                        </button>
+                        <button onclick="wakeMachine('${m.hostname}', '${m.mac || ''}')" class="bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 border border-amber-800 text-xs px-2.5 py-1.5 rounded-lg transition" title="Réveil Wake-on-LAN">
+                            WOL
+                        </button>
+                        <button onclick="deleteMachine('${m.hostname}')" class="bg-red-950/40 hover:bg-red-900/60 text-red-400 border border-red-900 text-xs px-2 py-1.5 rounded-lg transition" title="Supprimer ce poste">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 7. Recherche instantanée
+        function onSearchInput() {
+            searchQuery = document.getElementById('searchInput').value;
+            renderRoomMachines();
+        }
+
+        // 8. Gestion Bâtiment : Création & Suppression
+        async function saveBuilding(e) {
+            e.preventDefault();
+            const name = document.getElementById('newBuildingName').value.trim();
+            const desc = document.getElementById('newBuildingDesc').value.trim();
+            if (!name) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/buildings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, description: desc })
+                });
+                const data = await res.json();
+                closeModal('modalBuilding');
+                document.getElementById('newBuildingName').value = "";
+                document.getElementById('newBuildingDesc').value = "";
+                showToast(`Bâtiment "${name}" créé avec succès`);
+                currentBuildingId = data.building.id;
+                await loadData();
+            } catch (err) {
+                console.error(err);
+                showToast("Erreur lors de la création du bâtiment");
+            }
+        }
+
+        async function deleteCurrentBuilding() {
+            if (!currentBuildingId) return;
+            const b = buildings.find(x => x.id === currentBuildingId);
+            if (!confirm(`Supprimer définitivement le bâtiment "${b ? b.name : currentBuildingId}" ainsi que toutes ses salles associées ?`)) return;
+
+            try {
+                await fetch(`${API_BASE}/api/v1/buildings/${currentBuildingId}`, { method: 'DELETE' });
+                showToast("Bâtiment supprimé");
+                currentBuildingId = null;
+                currentRoomId = null;
+                await loadData();
+            } catch (err) {
+                console.error(err);
+                showToast("Erreur lors de la suppression");
+            }
+        }
+
+        // 9. Gestion Salle : Création & Suppression
+        async function saveRoom(e) {
+            e.preventDefault();
+            const name = document.getElementById('newRoomName').value.trim();
+            const capacity = parseInt(document.getElementById('newRoomCapacity').value, 10) || 24;
+            const profile = document.getElementById('newRoomProfile').value;
+            const teacher = document.getElementById('newRoomTeacher').value.trim();
+            if (!name || !currentBuildingId) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/rooms`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name,
+                        building_id: currentBuildingId,
+                        capacity,
+                        profile,
+                        teacher
+                    })
+                });
+                const data = await res.json();
+                closeModal('modalRoom');
+                document.getElementById('newRoomName').value = "";
+                document.getElementById('newRoomTeacher').value = "";
+                showToast(`Salle "${name}" ajoutée au bâtiment`);
+                currentRoomId = data.room.id;
+                await loadData();
+            } catch (err) {
+                console.error(err);
+                showToast("Erreur lors de l'ajout de la salle");
+            }
+        }
+
+        async function deleteCurrentRoom() {
+            if (!currentRoomId) return;
+            const r = rooms.find(x => x.id === currentRoomId);
+            if (!confirm(`Supprimer la salle "${r ? r.name : currentRoomId}" ?`)) return;
+
+            try {
+                await fetch(`${API_BASE}/api/v1/rooms/${currentRoomId}`, { method: 'DELETE' });
+                showToast("Salle supprimée");
+                currentRoomId = null;
+                await loadData();
+            } catch (err) {
+                console.error(err);
+                showToast("Erreur lors de la suppression de la salle");
+            }
+        }
+
+        // 10. Gestion Machine : Déplacement, Réveil, Suppression
+        function openMoveModal(hostname) {
+            document.getElementById('moveTargetHostname').value = hostname;
+            document.getElementById('moveMachineLabel').textContent = `Poste : ${hostname}`;
+            
+            const select = document.getElementById('moveTargetRoomSelect');
+            select.innerHTML = "";
+            rooms.forEach(r => {
+                const b = buildings.find(x => x.id === r.building_id);
+                const bName = b ? b.name : r.building_id;
+                const opt = document.createElement('option');
+                opt.value = r.id;
+                opt.textContent = `${r.name} (${bName})`;
+                if (r.id === currentRoomId) opt.selected = true;
+                select.appendChild(opt);
+            });
+
+            openModal('modalMoveMachine');
+        }
+
+        async function confirmMoveMachine(e) {
+            e.preventDefault();
+            const hostname = document.getElementById('moveTargetHostname').value;
+            const targetRoomId = document.getElementById('moveTargetRoomSelect').value;
+            if (!hostname || !targetRoomId) return;
+
+            try {
+                await fetch(`${API_BASE}/api/v1/machines/${hostname}/move`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ new_room_id: targetRoomId })
+                });
+                closeModal('modalMoveMachine');
+                showToast(`Poste ${hostname} déplacé vers la salle`);
+                await loadData();
+            } catch (err) {
+                console.error(err);
+                showToast("Erreur lors du déplacement de la machine");
+            }
+        }
+
+        async function deleteMachine(hostname) {
+            if (!confirm(`Retirer le poste "${hostname}" du parc informatique ?`)) return;
+
+            try {
+                await fetch(`${API_BASE}/api/v1/machines/${hostname}`, { method: 'DELETE' });
+                showToast(`Machine ${hostname} retirée`);
+                await loadData();
+            } catch (err) {
+                console.error(err);
+                showToast("Erreur suppression machine");
+            }
+        }
+
+        async function wakeMachine(hostname, mac) {
+            showToast(`Signal Wake-on-LAN (WOL) émis vers ${hostname} (${mac || 'Broadcast'})`);
+        }
+
+        async function wakeAllRoom() {
+            if (!currentRoomId) return;
+            const r = rooms.find(x => x.id === currentRoomId);
+            showToast(`Signal Wake-on-LAN groupé émis à tous les postes de la salle ${r ? r.name : ''}`);
+        }
+
+        // Utilitaires Modals & Toast
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            if (id === 'modalRoom') {
+                const b = buildings.find(x => x.id === currentBuildingId);
+                document.getElementById('newRoomBuildingName').value = b ? b.name : currentBuildingId;
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

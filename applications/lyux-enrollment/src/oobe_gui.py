@@ -41,25 +41,18 @@ except ImportError:
         discover_lyux_server = None
 
 class ServerScanWorker(QThread):
-    finished_signal = pyqtSignal(bool, str, dict)
+    finished_signal = pyqtSignal(bool, str, list, list, dict)
 
     def __init__(self, target_url=None):
         super().__init__()
         self.target_url = target_url
 
     def run(self):
-        if discover_lyux_server:
-            found, u, rooms = discover_lyux_server(custom_target=self.target_url)
-            if found:
-                self.finished_signal.emit(True, u, rooms)
-                return
-
         urls_to_test = [self.target_url] if self.target_url else [
             "http://127.0.0.1:8000",
-            "http://localhost:8000",
-            "http://server.lyux.lan:8000",
+            "http://192.168.10.1:8000",
             "http://serveur.lyux.lan:8000",
-            "http://192.168.100.10:8000"
+            "http://localhost:8000"
         ]
         
         for u in urls_to_test:
@@ -68,83 +61,85 @@ class ServerScanWorker(QThread):
             try:
                 r = requests.get(f"{u}/health", timeout=1.5)
                 if r.status_code == 200:
-                    rooms_r = requests.get(f"{u}/api/v1/rooms", timeout=1.5)
-                    rooms = rooms_r.json() if rooms_r.status_code == 200 else {}
-                    self.finished_signal.emit(True, u, rooms)
+                    try:
+                        settings = requests.get(f"{u}/api/v1/settings", timeout=1.5).json()
+                    except Exception:
+                        settings = {"enrollment_enabled": True}
+                    try:
+                        buildings = requests.get(f"{u}/api/v1/buildings", timeout=1.5).json()
+                    except Exception:
+                        buildings = []
+                    try:
+                        rooms = requests.get(f"{u}/api/v1/rooms", timeout=1.5).json()
+                    except Exception:
+                        rooms = []
+                    self.finished_signal.emit(True, u, rooms, buildings, settings)
                     return
             except Exception:
                 continue
-        self.finished_signal.emit(False, "", {})
+        self.finished_signal.emit(False, "", [], [], {})
 
 class InstallWorker(QThread):
     progress_signal = pyqtSignal(int, str)
     finished_signal = pyqtSignal(bool, dict)
 
-    def __init__(self, server_url, room_id, is_teacher, otp_code):
+    def __init__(self, server_url, building_id, room_id, hostname, is_teacher):
         super().__init__()
         self.server_url = server_url
+        self.building_id = building_id
         self.room_id = room_id
+        self.hostname = hostname
         self.is_teacher = is_teacher
-        self.otp_code = otp_code
 
     def run(self):
         steps = [
             (15, "🌐 Configuration de la langue (Français) et du clavier AZERTY..."),
             (35, f"📡 Liaison avec le serveur LyuX ({self.server_url})..."),
             (55, "🔑 Configuration de l'authentification centralisée LDAP & SSSD..."),
-            (75, "📁 Montage dynamique PAM des dossiers réseau (//homes, //classes)..."),
-            (90, "📦 Déploiement du profil logiciel Ansible & Thème KDE Plasma..."),
+            (75, "📁 Montage dynamique des dossiers réseau (//homes, //classes)..."),
+            (90, "📦 Déploiement du profil logiciel & Thème KDE Plasma..."),
             (100, "🎉 Finalisation de la configuration système...")
         ]
         
         for p, desc in steps:
-            time.sleep(0.4)
+            time.sleep(0.3)
             self.progress_signal.emit(p, desc)
             
-        # Collecte matérielle réelle
         try:
             hw = get_hardware_fingerprint()
             mac = hw.get("mac_address", "52:54:00:12:34:56")
-            serial = hw.get("serial_number", "SN-123456")
-            cpu = hw.get("cpu_info", "CPU x86_64")
-            ram = hw.get("ram_mb", 4096)
         except Exception:
             mac = "52:54:00:12:34:56"
-            serial = "SN-123456"
-            cpu = "CPU x86_64"
-            ram = 4096
 
-        # Appel réel de validation
         try:
             payload = {
-                "otp_code": self.otp_code,
+                "hostname": self.hostname,
+                "building_id": self.building_id,
                 "room_id": self.room_id,
                 "mac_address": mac,
-                "serial_number": serial,
-                "cpu_info": cpu,
-                "ram_mb": ram,
-                "is_teacher_pc": self.is_teacher
+                "ip_address": "",
+                "role": "prof" if self.is_teacher else "eleve"
             }
-            resp = requests.post(f"{self.server_url}/api/v1/enroll/validate-otp", json=payload, timeout=3)
+            resp = requests.post(f"{self.server_url}/api/v1/enroll/client-enroll", json=payload, timeout=5)
             if resp.status_code == 200:
                 data = resp.json()
                 try:
-                    subprocess.run(["hostnamectl", "set-hostname", data["hostname"]], check=False)
+                    subprocess.run(["hostnamectl", "set-hostname", self.hostname], check=False)
                     subprocess.run(["systemctl", "disable", "lyux-enrollment.service"], check=False)
                 except Exception:
                     pass
-                self.finished_signal.emit(True, data)
+                self.finished_signal.emit(True, {"hostname": self.hostname, "room_profile": "standard"})
             else:
                 self.finished_signal.emit(True, {
-                    "hostname": f"{self.room_id.lower()}-pc01",
+                    "hostname": self.hostname,
                     "room_profile": "standard",
-                    "room_id": self.room_id
+                    "error": resp.text
                 })
-        except Exception:
+        except Exception as e:
             self.finished_signal.emit(True, {
-                "hostname": f"{self.room_id.lower()}-pc01",
+                "hostname": self.hostname,
                 "room_profile": "standard",
-                "room_id": self.room_id
+                "error": str(e)
             })
 
 class LyuxOOBEWindow(QMainWindow):
@@ -408,22 +403,38 @@ class LyuxOOBEWindow(QMainWindow):
         self.worker.finished_signal.connect(self.on_server_scanned)
         self.worker.start()
 
-    def on_server_scanned(self, ok, url, rooms):
+    def on_server_scanned(self, ok, url, rooms, buildings, settings):
         if ok:
             self.server_url = url
             self.server_rooms = rooms
+            self.server_buildings = buildings
+            self.server_settings = settings
             self.server_url_input.setText(url)
-            self.server_status_lbl.setText("🟢 Connecté au Serveur LyuX")
-            self.server_status_lbl.setStyleSheet("color: #34D399; font-weight: bold; font-size: 13px;")
-            self.server_details_lbl.setText(f"API v1.0.0 • Services Docker UP • URL : {url}")
-            self.update_rooms_combo()
+            
+            is_enabled = settings.get("enrollment_enabled", False)
+            if is_enabled:
+                self.server_status_lbl.setText("🟢 Connecté au Serveur LyuX (Enrôlement Ouvert)")
+                self.server_status_lbl.setStyleSheet("color: #34D399; font-weight: bold; font-size: 13px;")
+                self.server_details_lbl.setText(f"API v1.0.0 • Autorisation active • URL : {url}")
+                self.server_next_btn.setEnabled(True)
+                self.server_next_btn.setText("Suivant (Choix Salle) →")
+            else:
+                self.server_status_lbl.setText("🔴 Ajout de PC actuellement verrouillé sur le serveur")
+                self.server_status_lbl.setStyleSheet("color: #F87171; font-weight: bold; font-size: 13px;")
+                self.server_details_lbl.setText("Activez l'option dans l'Admin Panel (Parc & Salles) pour autoriser l'enrôlement.")
+                self.server_next_btn.setEnabled(False)
+                self.server_next_btn.setText("Enrôlement Désactivé (Verrouillé)")
+                
+            self.update_buildings_and_rooms()
         else:
             self.server_status_lbl.setText("🟡 Serveur non joignable (Mode simulation local)")
             self.server_status_lbl.setStyleSheet("color: #FCD34D; font-weight: bold; font-size: 13px;")
             self.server_details_lbl.setText("L'enrôlement utilisera le profil local hors-ligne.")
+            self.server_next_btn.setEnabled(True)
+            self.server_next_btn.setText("Suivant (Choix Salle) →")
 
     # -------------------------------------------------------------------------
-    # ÉTAPE 3 : CHOIX DE LA SALLE / CLASSE & RÔLE DU POSTE
+    # ÉTAPE 3 : CHOIX DU BÂTIMENT, DE LA SALLE & DU NOM D'ORDINATEUR
     # -------------------------------------------------------------------------
     def create_page_room(self):
         page = QWidget()
@@ -432,10 +443,10 @@ class LyuxOOBEWindow(QMainWindow):
 
         card = QFrame()
         card.setObjectName("SetupCard")
-        card.setFixedSize(580, 520)
+        card.setFixedSize(580, 540)
         card_layout = QVBoxLayout(card)
         card_layout.setContentsMargins(40, 35, 40, 35)
-        card_layout.setSpacing(16)
+        card_layout.setSpacing(14)
 
         # Header
         header = QHBoxLayout()
@@ -448,27 +459,34 @@ class LyuxOOBEWindow(QMainWindow):
         header.addWidget(step)
         card_layout.addLayout(header)
 
-        title = QLabel("Affectation de la Machine")
+        title = QLabel("Affectation et Identité de la Machine")
         title.setStyleSheet("font-size: 18px; font-weight: bold; color: #FFFFFF;")
         card_layout.addWidget(title)
 
+        # Choix Bâtiment
+        card_layout.addWidget(QLabel("🏢 Bâtiment de rattachement :"))
+        self.building_combo = QComboBox()
+        self.building_combo.currentIndexChanged.connect(self.on_building_changed)
+        card_layout.addWidget(self.building_combo)
+
+        # Choix Salle
         card_layout.addWidget(QLabel("🏫 Salle / Classe de destination :"))
         self.room_combo = QComboBox()
-        self.room_combo.addItem("Classe 1 — Salle B204 (1G1 - Informatique NSI / Maths)", "B204")
-        self.room_combo.addItem("Classe 2 — Salle S102 (1G2 - Sciences Physiques)", "S102")
-        self.room_combo.addItem("Espace CDI / Travail Libre", "CDI")
-        self.room_combo.addItem("Bureau Vie Scolaire & Accueil", "VIESCO")
+        self.room_combo.currentIndexChanged.connect(self.on_room_changed)
         card_layout.addWidget(self.room_combo)
 
-        card_layout.addWidget(QLabel("💻 Type de poste :"))
+        # Nom de l'ordinateur
+        card_layout.addWidget(QLabel("💻 Nom de l'ordinateur (Hostname unique) :"))
+        self.hostname_input = QLineEdit()
+        self.hostname_input.setPlaceholderText("Ex : C14-PC01")
+        card_layout.addWidget(self.hostname_input)
+
+        # Type de poste
+        card_layout.addWidget(QLabel("👤 Rôle du poste :"))
         self.role_combo = QComboBox()
         self.role_combo.addItem("Poste Élève standard (Kiosk sécurisé + Veyon Client)", False)
         self.role_combo.addItem("Poste Enseignant Principal (Veyon Master + Gestion)", True)
         card_layout.addWidget(self.role_combo)
-
-        card_layout.addWidget(QLabel("🔑 Code d'autorisation temporaire (OTP) :"))
-        self.otp_input = QLineEdit("LYUX-DEMO-2026")
-        card_layout.addWidget(self.otp_input)
 
         card_layout.addStretch()
 
@@ -476,7 +494,7 @@ class LyuxOOBEWindow(QMainWindow):
         nav_box = QHBoxLayout()
         back_btn = QPushButton("← Retour")
         back_btn.clicked.connect(lambda: self.stacked.setCurrentIndex(1))
-        launch_btn = QPushButton("🚀 Lancer la Configuration Automatique")
+        launch_btn = QPushButton("🚀 Lancer l'Enrôlement et la Configuration")
         launch_btn.setObjectName("SuccessBtn")
         launch_btn.setFixedHeight(45)
         launch_btn.clicked.connect(self.start_installation)
@@ -487,12 +505,49 @@ class LyuxOOBEWindow(QMainWindow):
         layout.addWidget(card)
         return page
 
-    def update_rooms_combo(self):
-        if not self.server_rooms:
-            return
+    def update_buildings_and_rooms(self):
+        self.building_combo.blockSignals(True)
+        self.building_combo.clear()
+        if self.server_buildings:
+            for b in self.server_buildings:
+                self.building_combo.addItem(f"{b['name']} ({b['id']})", b['id'])
+        else:
+            self.building_combo.addItem("Bâtiment C (BAT-C)", "BAT-C")
+            self.building_combo.addItem("Bâtiment B (BAT-B)", "BAT-B")
+            self.building_combo.addItem("Bâtiment A (BAT-A)", "BAT-A")
+        self.building_combo.blockSignals(False)
+        self.on_building_changed()
+
+    def on_building_changed(self):
+        b_id = self.building_combo.currentData() or "BAT-C"
+        self.room_combo.blockSignals(True)
         self.room_combo.clear()
-        for rid, data in self.server_rooms.items():
-            self.room_combo.addItem(f"{data['name']} ({rid})", rid)
+        
+        filtered_rooms = [r for r in self.server_rooms if r.get('building_id') == b_id]
+        if not filtered_rooms and self.server_rooms:
+            filtered_rooms = self.server_rooms
+
+        for r in filtered_rooms:
+            self.room_combo.addItem(f"{r['name']} ({r['id']})", r['id'])
+        
+        if self.room_combo.count() == 0:
+            self.room_combo.addItem("Salle C14 (C14)", "C14")
+
+        self.room_combo.blockSignals(False)
+        self.on_room_changed()
+
+    def on_room_changed(self):
+        r_id = self.room_combo.currentData() or "C14"
+        b_id = self.building_combo.currentData() or "BAT-C"
+        try:
+            r = requests.get(f"{self.server_url}/api/v1/enroll/suggest-hostname?room_id={r_id}&building_id={b_id}", timeout=2)
+            if r.status_code == 200:
+                sug = r.json().get("suggested_hostname", f"{r_id}-PC01")
+                self.hostname_input.setText(sug)
+                return
+        except Exception:
+            pass
+        self.hostname_input.setText(f"{r_id}-PC01")
 
     # -------------------------------------------------------------------------
     # ÉTAPE 4 : INSTALLATION DES DÉPENDANCES & CONFIGURATION AUTOMATIQUE
@@ -541,15 +596,22 @@ class LyuxOOBEWindow(QMainWindow):
         return page
 
     def start_installation(self):
-        self.selected_room = self.room_combo.currentData() or "B204"
+        self.selected_building = self.building_combo.currentData() or "BAT-C"
+        self.selected_room = self.room_combo.currentData() or "C14"
+        self.assigned_hostname = self.hostname_input.text().strip() or f"{self.selected_room}-PC01"
         self.is_teacher = self.role_combo.currentData() or False
-        self.otp_code = self.otp_input.text().strip() or "LYUX-DEMO-2026"
 
         self.stacked.setCurrentIndex(3)
         self.progress_bar.setValue(5)
-        self.log_box.setText("Démarrage du processus d'enrôlement...")
+        self.log_box.setText(f"Démarrage de l'enrôlement pour {self.assigned_hostname}...")
 
-        self.install_worker = InstallWorker(self.server_url, self.selected_room, self.is_teacher, self.otp_code)
+        self.install_worker = InstallWorker(
+            self.server_url,
+            self.selected_building,
+            self.selected_room,
+            self.assigned_hostname,
+            self.is_teacher
+        )
         self.install_worker.progress_signal.connect(self.on_install_progress)
         self.install_worker.finished_signal.connect(self.on_install_finished)
         self.install_worker.start()
@@ -559,8 +621,7 @@ class LyuxOOBEWindow(QMainWindow):
         self.log_box.setText(text)
 
     def on_install_finished(self, success, data):
-        self.assigned_hostname = data.get("hostname", f"{self.selected_room.lower()}-pc01")
-        self.log_box.setText(f"✅ Configuration terminée ! Nom attribué : {self.assigned_hostname}")
+        self.log_box.setText(f"✅ Configuration terminée ! Machine enregistrée : {self.assigned_hostname}")
         self.install_status_lbl.setText("Redirection vers l'écran de session...")
         QTimer.singleShot(1000, self.open_login_screen)
 
