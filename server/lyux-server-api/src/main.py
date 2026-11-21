@@ -185,51 +185,35 @@ BUILDINGS_CATALOG = {
 ROOM_CATALOG = {
     "C14": {
         "id": "C14",
-        "name": "Salle C14 (Informatique)",
+        "name": "C14",
         "building_id": "BAT-C",
         "profile": "nsi",
         "capacity": 24,
-        "teacher": "M. Durand (Maths / NSI)"
+        "teacher": ""
     },
     "C12": {
         "id": "C12",
-        "name": "Salle C12 (Technologie)",
+        "name": "C12",
         "building_id": "BAT-C",
-        "profile": "sciences",
-        "capacity": 20,
-        "teacher": "Mme. Leroy (Sciences)"
+        "profile": "standard",
+        "capacity": 24,
+        "teacher": ""
     },
     "B204": {
         "id": "B204",
-        "name": "Salle B204 (NSI / Maths)",
+        "name": "B204",
         "building_id": "BAT-B",
-        "profile": "nsi",
+        "profile": "standard",
         "capacity": 24,
-        "teacher": "M. Durand (Maths / NSI)"
+        "teacher": ""
     },
     "S102": {
         "id": "S102",
-        "name": "Salle S102 (Physique-Chimie)",
+        "name": "S102",
         "building_id": "BAT-B",
-        "profile": "sciences",
-        "capacity": 24,
-        "teacher": "Mme. Leroy (Sciences)"
-    },
-    "CDI": {
-        "id": "CDI",
-        "name": "Espace CDI / Travail Libre",
-        "building_id": "BAT-A",
         "profile": "standard",
-        "capacity": 15,
-        "teacher": "Documentaliste"
-    },
-    "VIESCO": {
-        "id": "VIESCO",
-        "name": "Bureau Vie Scolaire & Accueil",
-        "building_id": "BAT-A",
-        "profile": "viesco",
-        "capacity": 5,
-        "teacher": "Claire CPE"
+        "capacity": 24,
+        "teacher": ""
     }
 }
 

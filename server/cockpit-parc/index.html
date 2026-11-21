@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="../base1/cockpit.js"></script>
     <script src="../base1/po.js"></script>
+    <!-- Pack d'icônes vectorielles professionnelles Lucide (100% hors-ligne) -->
+    <script src="lucide.min.js"></script>
     
     <!-- Synchronisation officielle avec le gestionnaire de thèmes Cockpit (Shell) -->
     <script>
@@ -104,10 +106,10 @@
             --pf-bg-page: #f0f2f5;
             --pf-bg-card: #ffffff;
             --pf-bg-subtle: #f8f9fa;
-            --pf-bg-hover: #f0f2f5;
+            --pf-bg-hover: #eef1f4;
             
             --pf-border: #d2d2d2;
-            --pf-border-subtle: #e0e0e0;
+            --pf-border-subtle: #e5e5e5;
             
             --pf-text-primary: #151515;
             --pf-text-secondary: #6a6e73;
@@ -150,7 +152,7 @@
             --pf-bg-page: #0f1214;
             --pf-bg-card: #1b1d21;
             --pf-bg-subtle: #212427;
-            --pf-bg-hover: #292d32;
+            --pf-bg-hover: #2a2e33;
             
             --pf-border: #36373a;
             --pf-border-subtle: #2b2d30;
@@ -205,13 +207,36 @@
         }
 
         /* ==========================================================================
-           4. BARRE DU HAUT (Sélecteur gauche | Recherche & Enrôlement droite)
+           4. ICÔNES VECTORIELLES LUCIDE (Zéro Emoji)
+           ========================================================================== */
+        .lucide {
+            width: 15px;
+            height: 15px;
+            stroke-width: 2;
+            vertical-align: -2px;
+            display: inline-block;
+            flex-shrink: 0;
+            stroke: currentColor;
+        }
+
+        .lucide-sm {
+            width: 13px;
+            height: 13px;
+        }
+
+        .lucide-lg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* ==========================================================================
+           5. BARRE DU HAUT
            ========================================================================== */
         .top-navbar {
             background: var(--pf-bg-card);
             border: 1px solid var(--pf-border);
             border-radius: 8px;
-            padding: 12px 18px;
+            padding: 10px 16px;
             margin-bottom: 16px;
             display: flex;
             align-items: center;
@@ -223,21 +248,21 @@
         .nav-left {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
         .nav-right {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
             flex-wrap: wrap;
         }
 
         .building-picker-wrap {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .pf-select {
@@ -245,7 +270,7 @@
             color: var(--pf-text-primary);
             border: 1px solid var(--pf-input-border);
             border-radius: 6px;
-            padding: 7px 12px;
+            padding: 6px 12px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
@@ -269,9 +294,9 @@
             color: var(--pf-text-primary);
             border: 1px solid var(--pf-input-border);
             border-radius: 6px;
-            padding: 7px 12px 7px 32px;
+            padding: 6px 10px 6px 30px;
             font-size: 13px;
-            width: 240px;
+            width: 220px;
             outline: none;
             transition: width 0.2s ease, border-color 0.15s ease;
             font-family: inherit;
@@ -279,12 +304,12 @@
 
         .search-box input:focus {
             border-color: var(--pf-primary);
-            width: 300px;
+            width: 280px;
         }
 
-        .search-icon {
+        .search-box .search-icon {
             position: absolute;
-            left: 10px;
+            left: 9px;
             color: var(--pf-text-secondary);
             pointer-events: none;
         }
@@ -293,10 +318,10 @@
         .enroll-switch-wrap {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             background: var(--pf-bg-subtle);
             border: 1px solid var(--pf-border-subtle);
-            padding: 6px 12px;
+            padding: 5px 10px;
             border-radius: 6px;
             user-select: none;
         }
@@ -310,7 +335,7 @@
         .switch-toggle {
             position: relative;
             display: inline-block;
-            width: 34px;
+            width: 32px;
             height: 18px;
             margin: 0;
         }
@@ -347,35 +372,34 @@
         }
 
         input:checked + .slider:before {
-            transform: translateX(16px);
+            transform: translateX(14px);
         }
 
         /* ==========================================================================
-           5. SECTION "PC SANS SALLE" (Conditionnelle)
+           6. SECTION "PC SANS SALLE" (Conditionnelle)
            ========================================================================== */
         .orphan-banner {
             background: var(--pf-warning-bg);
             border: 1px solid var(--pf-warning-border);
             border-radius: 8px;
-            padding: 12px 16px;
+            padding: 10px 14px;
             margin-bottom: 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            animation: fadeIn 0.2s ease;
         }
 
         .orphan-banner-left {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .orphan-title {
             font-weight: 700;
             color: var(--pf-warning);
-            font-size: 13px;
+            font-size: 12px;
         }
 
         .orphan-tags {
@@ -390,7 +414,7 @@
             color: var(--pf-text-primary);
             font-family: monospace;
             font-size: 11px;
-            padding: 3px 8px;
+            padding: 2px 7px;
             border-radius: 4px;
             cursor: pointer;
         }
@@ -400,13 +424,13 @@
         }
 
         /* ==========================================================================
-           6. VUE 1 : CARTES DES SALLES DU BÂTIMENT
+           7. VUE 1 : CARTES DES SALLES DU BÂTIMENT
            ========================================================================== */
         .view-section {
             background: var(--pf-bg-card);
             border: 1px solid var(--pf-border);
             border-radius: 8px;
-            padding: 18px 20px;
+            padding: 16px 18px;
             box-shadow: var(--pf-shadow);
         }
 
@@ -414,19 +438,19 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
             border-bottom: 1px solid var(--pf-border-subtle);
         }
 
         .section-title-wrap {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .section-title {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
             margin: 0;
             color: var(--pf-text-primary);
@@ -434,8 +458,8 @@
 
         .room-cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
         }
 
         .room-card {
@@ -448,41 +472,42 @@
             position: relative;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .room-card:hover {
             transform: translateY(-2px);
             border-color: var(--pf-primary);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
         }
 
         .room-card-head {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: space-between;
             gap: 8px;
         }
 
         .room-card-name {
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 700;
             color: var(--pf-text-primary);
+            letter-spacing: -0.2px;
         }
 
         .room-card-stats {
             display: flex;
-            gap: 6px;
+            gap: 5px;
             flex-wrap: wrap;
         }
 
         .stat-badge {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             font-size: 11px;
             font-weight: 600;
-            padding: 3px 8px;
+            padding: 2px 7px;
             border-radius: 12px;
         }
 
@@ -511,9 +536,10 @@
         }
 
         .stat-dot {
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
+            display: inline-block;
         }
 
         .stat-dot.online { background-color: var(--pf-success); }
@@ -521,14 +547,14 @@
         .stat-dot.offline { background-color: var(--pf-danger); }
 
         /* ==========================================================================
-           7. VUE 2 : DANS LA SALLE (GRILLE PC + PANNEAU DROITE)
+           8. VUE 2 : DANS LA SALLE (GRILLE PC + PANNEAU DROITE)
            ========================================================================== */
         .room-detail-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
             border-bottom: 1px solid var(--pf-border-subtle);
             flex-wrap: wrap;
             gap: 12px;
@@ -537,12 +563,12 @@
         .room-nav-back {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         .room-layout {
             display: grid;
-            grid-template-columns: 1fr 340px;
+            grid-template-columns: 1fr 320px;
             gap: 16px;
             align-items: start;
         }
@@ -564,7 +590,7 @@
             background: var(--pf-bg-subtle);
             border: 1px solid var(--pf-border);
             border-radius: 6px;
-            padding: 10px;
+            padding: 12px 10px;
             cursor: pointer;
             transition: all 0.15s ease;
             display: flex;
@@ -587,8 +613,12 @@
         }
 
         .pc-box-icon {
-            font-size: 20px;
-            margin-bottom: 4px;
+            color: var(--pf-text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .pc-box.is-selected .pc-box-icon {
+            color: var(--pf-primary);
         }
 
         .pc-box-hostname {
@@ -599,6 +629,7 @@
             overflow: hidden;
             text-overflow: ellipsis;
             width: 100%;
+            font-family: monospace;
         }
 
         .pc-box-user {
@@ -608,16 +639,13 @@
             overflow: hidden;
             text-overflow: ellipsis;
             width: 100%;
-            margin-top: 2px;
+            margin-top: 3px;
         }
 
         .pc-box-pill {
             position: absolute;
-            top: 6px;
-            right: 6px;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
+            top: 7px;
+            right: 7px;
         }
 
         /* Panneau latéral droit */
@@ -634,7 +662,7 @@
         }
 
         .pc-pane-title {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
             color: var(--pf-text-primary);
             display: flex;
@@ -642,6 +670,7 @@
             justify-content: space-between;
             margin: 0;
             word-break: break-all;
+            font-family: monospace;
         }
 
         .prop-table {
@@ -664,7 +693,7 @@
 
         .prop-table td.label {
             color: var(--pf-text-secondary);
-            width: 40%;
+            width: 38%;
         }
 
         .prop-table td.val {
@@ -679,11 +708,11 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin-top: 6px;
+            margin-top: 4px;
         }
 
         /* ==========================================================================
-           8. BOUTONS & ÉLÉMENTS DE STYLE PATTERNFLY
+           9. BOUTONS PATTERNFLY
            ========================================================================== */
         .pf-btn {
             display: inline-flex;
@@ -708,7 +737,6 @@
 
         .pf-btn-icon {
             padding: 5px 8px;
-            font-size: 13px;
         }
 
         .pf-btn-primary {
@@ -748,7 +776,7 @@
         }
 
         /* ==========================================================================
-           9. MODALES
+           10. MODALES
            ========================================================================== */
         .pf-modal-backdrop {
             position: fixed;
@@ -764,16 +792,15 @@
         .pf-modal-box {
             background: var(--pf-bg-card);
             border: 1px solid var(--pf-border);
-            border-radius: 10px;
+            border-radius: 8px;
             width: 100%;
-            max-width: 440px;
+            max-width: 420px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.25);
             overflow: hidden;
-            animation: modalPop 0.15s ease;
         }
 
         .pf-modal-header {
-            padding: 14px 18px;
+            padding: 12px 16px;
             border-bottom: 1px solid var(--pf-border-subtle);
             display: flex;
             align-items: center;
@@ -782,17 +809,17 @@
 
         .pf-modal-title {
             margin: 0;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
             color: var(--pf-text-primary);
         }
 
         .pf-modal-body {
-            padding: 18px;
+            padding: 16px;
         }
 
         .pf-modal-footer {
-            padding: 12px 18px;
+            padding: 10px 16px;
             background: var(--pf-bg-subtle);
             border-top: 1px solid var(--pf-border-subtle);
             display: flex;
@@ -801,7 +828,7 @@
         }
 
         .pf-form-group {
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .pf-form-group:last-child {
@@ -810,9 +837,9 @@
 
         .pf-form-label {
             display: block;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             color: var(--pf-text-primary);
         }
 
@@ -822,7 +849,7 @@
             color: var(--pf-text-primary);
             border: 1px solid var(--pf-input-border);
             border-radius: 6px;
-            padding: 7px 10px;
+            padding: 6px 10px;
             font-size: 13px;
             outline: none;
             box-sizing: border-box;
@@ -843,7 +870,7 @@
             right: 20px;
             background: #1e1e1e;
             color: #ffffff;
-            padding: 10px 16px;
+            padding: 8px 14px;
             border-radius: 6px;
             font-size: 12px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
@@ -855,16 +882,6 @@
 
         #toastMessage.show {
             opacity: 1;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes modalPop {
-            from { opacity: 0; transform: scale(0.96); }
-            to { opacity: 1; transform: scale(1); }
         }
     </style>
 </head>
@@ -880,7 +897,7 @@
                     <!-- Bâtiments injectés dynamiquement -->
                 </select>
                 <button id="btnDeleteBuilding" onclick="openDeleteBuildingModal()" class="pf-btn pf-btn-danger pf-btn-icon" title="Supprimer ce bâtiment">
-                    🗑️
+                    <i data-lucide="trash-2" class="lucide-sm"></i>
                 </button>
             </div>
         </div>
@@ -888,12 +905,12 @@
         <div class="nav-right">
             <!-- Recherche rapide -->
             <div class="search-box">
-                <span class="search-icon">🔍</span>
+                <i data-lucide="search" class="search-icon lucide-sm"></i>
                 <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="Rechercher salle ou PC...">
             </div>
 
             <!-- Interrupteur d'enrôlement -->
-            <div class="enroll-switch-wrap" title="Autoriser ou bloquer l'ajout de nouveaux ordinateurs">
+            <div class="enroll-switch-wrap" title="Autoriser ou verrouiller l'ajout de nouveaux ordinateurs">
                 <span class="enroll-switch-label">Enrôlement</span>
                 <label class="switch-toggle">
                     <input type="checkbox" id="enrollmentToggle" onchange="toggleEnrollment(this.checked)">
@@ -907,12 +924,12 @@
     <!-- 2. SECTION CONDITIONNELLE : PC SANS SALLE -->
     <div id="orphanPcBanner" class="orphan-banner is-hidden">
         <div class="orphan-banner-left">
-            <span style="font-size: 16px;">⚠️</span>
+            <i data-lucide="alert-triangle" style="color: var(--pf-warning);" class="lucide-sm"></i>
             <span id="orphanCountText" class="orphan-title">0 poste(s) sans salle</span>
             <div id="orphanTagsContainer" class="orphan-tags"></div>
         </div>
         <button onclick="openAssignOrphansModal()" class="pf-btn pf-btn-warning pf-btn-sm">
-            Affecter les postes
+            <i data-lucide="folder-input" class="lucide-sm"></i> Affecter les postes
         </button>
     </div>
 
@@ -924,7 +941,7 @@
                 <span id="buildingRoomCountBadge" class="stat-badge total">0 salle</span>
             </div>
             <button onclick="openCreateRoomModal()" class="pf-btn pf-btn-primary">
-                + Nouvelle salle
+                <i data-lucide="plus" class="lucide-sm"></i> Nouvelle salle
             </button>
         </div>
 
@@ -933,10 +950,10 @@
         </div>
 
         <div id="emptyRoomsNotice" class="is-hidden" style="text-align: center; padding: 40px 20px; color: var(--pf-text-secondary);">
-            <div style="font-size: 32px; margin-bottom: 8px;">🏫</div>
+            <i data-lucide="building" style="width: 32px; height: 32px; margin-bottom: 8px; color: var(--pf-text-muted);"></i>
             <div style="font-weight: 600; margin-bottom: 6px;">Aucune salle dans ce bâtiment</div>
             <button onclick="openCreateRoomModal()" class="pf-btn pf-btn-primary pf-btn-sm" style="margin-top: 8px;">
-                + Créer la première salle
+                <i data-lucide="plus" class="lucide-sm"></i> Créer la première salle
             </button>
         </div>
     </main>
@@ -946,7 +963,7 @@
         <div class="room-detail-bar">
             <div class="room-nav-back">
                 <button onclick="leaveRoom()" class="pf-btn pf-btn-default pf-btn-sm">
-                    ← Retour aux salles
+                    <i data-lucide="arrow-left" class="lucide-sm"></i> Salles
                 </button>
                 <h2 id="roomDetailTitle" class="section-title" style="margin: 0;">Salle</h2>
                 <span id="roomDetailStats" style="display: flex; gap: 6px;"></span>
@@ -954,10 +971,10 @@
 
             <div style="display: flex; gap: 8px;">
                 <button onclick="wakeAllRoom()" class="pf-btn pf-btn-warning pf-btn-sm" title="Réveiller tous les postes de cette salle par WOL">
-                    ⚡ Réveiller la salle (WOL)
+                    <i data-lucide="zap" class="lucide-sm"></i> Réveiller la salle
                 </button>
                 <button onclick="openDeleteRoomModal()" class="pf-btn pf-btn-danger pf-btn-sm" title="Supprimer cette salle">
-                    🗑️ Supprimer la salle
+                    <i data-lucide="trash-2" class="lucide-sm"></i> Supprimer
                 </button>
             </div>
         </div>
@@ -969,7 +986,7 @@
                     <!-- Cases PC injectées dynamiquement -->
                 </div>
                 <div id="emptyPcNotice" class="is-hidden" style="text-align: center; padding: 40px 20px; color: var(--pf-text-secondary); background: var(--pf-bg-subtle); border-radius: 6px;">
-                    <div style="font-size: 28px; margin-bottom: 6px;">💻</div>
+                    <i data-lucide="monitor-x" style="width: 30px; height: 30px; margin-bottom: 6px; color: var(--pf-text-muted);"></i>
                     <div style="font-weight: 600;">Aucun ordinateur dans cette salle</div>
                 </div>
             </div>
@@ -977,7 +994,8 @@
             <!-- Colonne droite : Panneau de détails du poste sélectionné -->
             <div id="pcDetailPane" class="pc-detail-pane">
                 <div id="paneEmptyState" style="text-align: center; padding: 30px 10px; color: var(--pf-text-secondary);">
-                    Sélectionnez un poste pour afficher ses informations.
+                    <i data-lucide="mouse-pointer-click" style="width: 24px; height: 24px; margin-bottom: 6px; color: var(--pf-text-muted);"></i>
+                    <div>Sélectionnez un poste pour afficher ses informations.</div>
                 </div>
 
                 <div id="paneContent" class="is-hidden">
@@ -1010,13 +1028,13 @@
 
                     <div class="pane-actions">
                         <button id="btnPaneWol" onclick="paneActionWol()" class="pf-btn pf-btn-warning">
-                            ⚡ Réveil Wake-on-LAN
+                            <i data-lucide="zap" class="lucide-sm"></i> Réveil Wake-on-LAN
                         </button>
                         <button id="btnPaneMove" onclick="paneActionMove()" class="pf-btn pf-btn-default">
-                            🔄 Déplacer vers une salle
+                            <i data-lucide="folder-input" class="lucide-sm"></i> Déplacer de salle
                         </button>
                         <button id="btnPaneDelete" onclick="paneActionDelete()" class="pf-btn pf-btn-danger">
-                            🗑️ Supprimer ce poste
+                            <i data-lucide="trash-2" class="lucide-sm"></i> Supprimer ce poste
                         </button>
                     </div>
                 </div>
@@ -1040,7 +1058,7 @@
             <div class="pf-modal-body">
                 <div class="pf-form-group">
                     <label class="pf-form-label" for="inputBuildingName">Nom du bâtiment *</label>
-                    <input type="text" id="inputBuildingName" required placeholder="Ex : Bâtiment H, Pôle Langues" class="pf-input">
+                    <input type="text" id="inputBuildingName" required placeholder="Ex : Bâtiment H" class="pf-input">
                 </div>
             </div>
             <div class="pf-modal-footer">
@@ -1066,7 +1084,7 @@
                 </div>
                 <div class="pf-form-group">
                     <label class="pf-form-label" for="inputRoomName">Nom de la salle *</label>
-                    <input type="text" id="inputRoomName" required placeholder="Ex : C14, B204, Labo-1" class="pf-input">
+                    <input type="text" id="inputRoomName" required placeholder="Ex : C14, B204, S102" class="pf-input">
                 </div>
             </div>
             <div class="pf-modal-footer">
@@ -1087,7 +1105,7 @@
         <form onsubmit="submitMovePc(event)">
             <input type="hidden" id="moveTargetHostname">
             <div class="pf-modal-body">
-                <div style="font-weight: 700; margin-bottom: 12px; color: var(--pf-primary);" id="movePcHostnameLabel">Poste : </div>
+                <div style="font-weight: 700; margin-bottom: 12px; color: var(--pf-primary); font-family: monospace;" id="movePcHostnameLabel">Poste : </div>
                 <div class="pf-form-group">
                     <label class="pf-form-label" for="moveSelectRoom">Nouvelle salle de destination *</label>
                     <select id="moveSelectRoom" required class="pf-select" style="width: 100%;">
@@ -1128,7 +1146,7 @@
     // =========================================================================
     const API_BASE = (window.location.protocol === 'https:' ? 'http://' : window.location.protocol + '//') + (window.location.hostname || '127.0.0.1') + ':8000';
 
-    // Bâtiments de test par défaut si l'API est indisponible
+    // Bâtiments de test A, B, C, D, E, F, G
     let defaultBuildings = [
         { id: "BAT-A", name: "Bâtiment A" },
         { id: "BAT-B", name: "Bâtiment B" },
@@ -1148,6 +1166,13 @@
     let selectedMachineHostname = null;
     let searchQuery = "";
 
+    // Rafraîchir les icônes Lucide SVG
+    function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
+    }
+
     // =========================================================================
     // INITIALISATION & ROUTING PAR SLUG / HASH
     // =========================================================================
@@ -1157,6 +1182,7 @@
 
         window.addEventListener("hashchange", handleHashNavigation);
         handleHashNavigation();
+        refreshIcons();
     });
 
     function slugify(text) {
@@ -1199,7 +1225,6 @@
         const targetBSlug = parts[0];
         const targetRSlug = parts[1] || null;
 
-        // Trouver le bâtiment correspondant
         const foundBuilding = buildings.find(b => 
             (slugify(b.name) === targetBSlug) || 
             (b.id.toLowerCase() === targetBSlug)
@@ -1241,7 +1266,7 @@
                 updateEnrollmentBadge(isEnabled);
             }
         } catch (e) {
-            console.warn("API settings injoignable, valeur locale par défaut.");
+            console.warn("API settings injoignable, valeur locale.");
         }
     }
 
@@ -1285,16 +1310,16 @@
         } catch (err) {
             console.warn("Fallback données locales :", err);
             buildings = defaultBuildings;
+            // Salles réelles, sans parenthèses ni fausses descriptions
             rooms = [
-                { id: "C14", name: "Salle C14 (Informatique)", building_id: "BAT-C" },
-                { id: "C12", name: "Salle C12 (Technologie)", building_id: "BAT-C" },
-                { id: "B204", name: "Salle B204 (NSI / Maths)", building_id: "BAT-B" },
-                { id: "S102", name: "Salle S102 (Physique)", building_id: "BAT-B" }
+                { id: "C14", name: "C14", building_id: "BAT-C" },
+                { id: "C12", name: "C12", building_id: "BAT-C" },
+                { id: "B204", name: "B204", building_id: "BAT-B" },
+                { id: "S102", name: "S102", building_id: "BAT-B" }
             ];
             machines = [
                 { hostname: "LyuX-C14-PC01", room: "C14", building_id: "BAT-C", ip: "192.168.10.13", mac: "08:00:27:f0:45:15", user: "Session Libre", status: "online" },
                 { hostname: "LyuX-C14-PC02", room: "C14", building_id: "BAT-C", ip: "192.168.10.14", mac: "08:00:27:f0:45:16", user: "lucas.martin", status: "online" },
-                { hostname: "C14-PC03", room: "C14", building_id: "BAT-C", ip: "192.168.10.15", mac: "08:00:27:f0:45:17", user: "Session Libre", status: "offline" },
                 { hostname: "LyuX-C12-PC01", room: "C12", building_id: "BAT-C", ip: "192.168.10.12", mac: "08:00:27:f0:45:12", user: "Session Libre", status: "offline" }
             ];
         }
@@ -1330,7 +1355,7 @@
             select.appendChild(opt);
         });
 
-        // Séparateur et option d'ajout tout en bas
+        // Séparateur et option d'ajout
         const sep = document.createElement('option');
         sep.disabled = true;
         sep.textContent = "──────────";
@@ -1347,7 +1372,7 @@
     function onBuildingSelectChange(val) {
         if (val === "__NEW_BUILDING__") {
             const select = document.getElementById('buildingSelect');
-            select.value = currentBuildingId; // Remettre la valeur précédente
+            select.value = currentBuildingId;
             openModal('modalBuilding');
             return;
         }
@@ -1360,7 +1385,7 @@
     }
 
     // =========================================================================
-    // RENDU GLOBAL (ORPHELINS + VUE 1 OU VUE 2)
+    // RENDU GLOBAL
     // =========================================================================
     function render() {
         renderOrphanBanner();
@@ -1374,9 +1399,11 @@
             document.getElementById('viewBuildingRooms').classList.remove('is-hidden');
             renderBuildingRoomsView();
         }
+
+        refreshIcons();
     }
 
-    // --- BANNIÈRE POSTES ORPHELINS ---
+    // --- BANNIÈRE POSTES SANS SALLE ---
     function getOrphanMachines() {
         return machines.filter(m => {
             const rId = m.room || m.room_id;
@@ -1403,7 +1430,7 @@
             const tag = document.createElement('span');
             tag.className = "orphan-tag";
             tag.textContent = m.hostname;
-            tag.title = "Cliquer pour affecter ce poste";
+            tag.title = "Affecter ce poste à une salle";
             tag.onclick = () => openMovePcModal(m.hostname);
             tagsContainer.appendChild(tag);
         });
@@ -1467,14 +1494,14 @@
                 <div class="room-card-head">
                     <span class="room-card-name">${escapeHtml(room.name)}</span>
                     <button class="pf-btn pf-btn-danger pf-btn-sm btn-delete-room" onclick="event.stopPropagation(); deleteRoomPrompt('${room.id}', '${escapeHtml(room.name)}')" title="Supprimer la salle">
-                        🗑️
+                        <i data-lucide="trash-2" class="lucide-sm"></i>
                     </button>
                 </div>
                 <div class="room-card-stats">
-                    <span class="stat-badge total" title="Nombre total de postes">${total} PC</span>
-                    <span class="stat-badge online" title="Postes allumés"><span class="stat-dot online"></span>${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
-                    <span class="stat-badge session" title="Sessions utilisateurs actives"><span class="stat-dot session"></span>${sessionCount} connecté${sessionCount > 1 ? 's' : ''}</span>
-                    <span class="stat-badge offline" title="Postes éteints"><span class="stat-dot offline"></span>${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
+                    <span class="stat-badge total">${total} PC</span>
+                    <span class="stat-badge online"><span class="stat-dot online"></span>${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
+                    <span class="stat-badge session"><span class="stat-dot session"></span>${sessionCount} connecté${sessionCount > 1 ? 's' : ''}</span>
+                    <span class="stat-badge offline"><span class="stat-dot offline"></span>${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
                 </div>
             `;
             gridEl.appendChild(card);
@@ -1538,7 +1565,6 @@
         emptyNotice.classList.add('is-hidden');
         gridEl.innerHTML = "";
 
-        // Sélection par défaut du premier PC si aucun sélectionné
         if (!selectedMachineHostname || !roomPCs.some(m => m.hostname === selectedMachineHostname)) {
             selectedMachineHostname = roomPCs[0].hostname;
         }
@@ -1558,7 +1584,7 @@
 
             box.innerHTML = `
                 <span class="pc-box-pill stat-dot ${dotColor}"></span>
-                <span class="pc-box-icon">🖥️</span>
+                <i data-lucide="monitor" class="pc-box-icon lucide-lg"></i>
                 <span class="pc-box-hostname" title="${escapeHtml(pc.hostname)}">${escapeHtml(pc.hostname)}</span>
                 <span class="pc-box-user" title="${escapeHtml(pc.user || 'Libre')}">${escapeHtml(pc.user || 'Libre')}</span>
             `;
@@ -1580,6 +1606,7 @@
 
         const pc = machines.find(m => m.hostname === hostname);
         renderPcDetailPane(pc);
+        refreshIcons();
     }
 
     function renderPcDetailPane(pc) {
@@ -1620,7 +1647,7 @@
     }
 
     // =========================================================================
-    // ACTIONS MACHINE DU PANNEAU LATÉRAL
+    // ACTIONS MACHINE
     // =========================================================================
     async function paneActionWol() {
         if (!selectedMachineHostname) return;
@@ -1646,7 +1673,7 @@
         if (!selectedMachineHostname) return;
         openConfirmModal(
             "Supprimer le poste",
-            `Confirmez-vous la suppression définitive du poste ${selectedMachineHostname} du parc ?`,
+            `Confirmez-vous la suppression du poste ${selectedMachineHostname} ?`,
             async () => {
                 try {
                     await fetch(`${API_BASE}/api/v1/machines/${selectedMachineHostname}`, { method: 'DELETE' });
@@ -1669,11 +1696,11 @@
                 try { await window.cockpit.spawn(["wakeonlan", pc.mac]); } catch(e){}
             }
         }
-        showToast(`Signal de réveil envoyé à toute la ${room.name}`);
+        showToast(`Signal de réveil envoyé à la salle ${room.name}`);
     }
 
     // =========================================================================
-    // GESTION DES BÂTIMENTS & SALLES (MODALES & VALIDATION)
+    // GESTION DES BÂTIMENTS & SALLES
     // =========================================================================
     function openCreateRoomModal() {
         const b = buildings.find(x => x.id === currentBuildingId);
@@ -1688,7 +1715,6 @@
         const name = nameInput.value.trim();
         if (!name) return;
 
-        // Validation doublon de nom de bâtiment
         if (buildings.some(b => b.name.toLowerCase() === name.toLowerCase())) {
             alert(`Un bâtiment nommé "${name}" existe déjà.`);
             return;
@@ -1726,7 +1752,7 @@
 
         openConfirmModal(
             "Supprimer le bâtiment",
-            `Supprimer définitivement le ${b.name} ? Toutes les salles et postes associés seront dissociés.`,
+            `Supprimer définitivement le ${b.name} et dissocier ses salles et postes ?`,
             async () => {
                 try {
                     await fetch(`${API_BASE}/api/v1/buildings/${b.id}`, { method: 'DELETE' });
@@ -1751,7 +1777,7 @@
         const name = nameInput.value.trim();
         if (!name || !currentBuildingId) return;
 
-        // RÈGLE FORMELLE : deux salles dans un même bâtiment ne peuvent pas avoir le même nom
+        // RÈGLE : deux salles dans un même bâtiment ne peuvent pas avoir le même nom
         const duplicate = rooms.some(r => r.building_id === currentBuildingId && r.name.toLowerCase() === name.toLowerCase());
         if (duplicate) {
             alert(`Une salle nommée "${name}" existe déjà dans ce bâtiment.`);
@@ -1792,7 +1818,7 @@
     function deleteRoomPrompt(roomId, roomName) {
         openConfirmModal(
             "Supprimer la salle",
-            `Supprimer définitivement la ${roomName} ? Les postes de cette salle deviendront orphelins.`,
+            `Supprimer définitivement la salle ${roomName} ? Les postes de cette salle deviendront orphelins.`,
             async () => {
                 try {
                     await fetch(`${API_BASE}/api/v1/rooms/${roomId}`, { method: 'DELETE' });
