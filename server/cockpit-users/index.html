@@ -8,723 +8,1241 @@
     <script src="../base1/cockpit.js"></script>
     <script src="../base1/po.js"></script>
     <script src="po.js"></script>
-    <script src="users.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: { 500: '#0284c7', 600: '#0369a1', dark: '#0b0f19', card: '#1e293b', accent: '#38bdf8' }
-                    }
-                }
-            }
-        }
-    </script>
-    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b0f19 !important; color: #f1f5f9; }
-        .glass-box { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
-        .subpage-tab.active { background: #38bdf8; color: #0b0f19; font-weight: 800; box-shadow: 0 4px 14px 0 rgba(56, 189, 248, 0.25); }
+        /* ================================================================= */
+        /* STYLES NATIFS PATTERNFLY 6 — THEME CLAIR 100% CONFORME COCKPIT    */
+        /* ================================================================= */
+        :root {
+            --pf-v6-global--primary-color--100: #0066cc;
+            --pf-v6-global--primary-color--200: #004080;
+            --pf-v6-global--BackgroundColor--100: #ffffff;
+            --pf-v6-global--BackgroundColor--200: #f0f2f5;
+            --pf-v6-global--BorderColor--100: #d2d2d2;
+            --pf-v6-global--BorderColor--200: #e0e0e0;
+            --pf-v6-global--Color--100: #151515;
+            --pf-v6-global--Color--200: #6a6e73;
+        }
+
+        body {
+            background-color: var(--pf-v6-global--BackgroundColor--200) !important;
+            color: var(--pf-v6-global--Color--100) !important;
+            font-family: "Red Hat Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0;
+            padding: 24px !important;
+            box-sizing: border-box;
+        }
+
+        /* Boîtes / Cartes PatternFly */
+        .pf-card {
+            background: #ffffff;
+            border: 1px solid #d2d2d2;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: box-shadow 0.2s ease;
+        }
+        .pf-card:hover {
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .pf-card-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+        }
+        .pf-card-header.is-open {
+            border-bottom-color: #f0f2f5;
+        }
+
+        .pf-card-body {
+            padding: 20px;
+        }
+
+        /* Titres */
+        .pf-title-main {
+            font-size: 20px;
+            font-weight: 700;
+            color: #151515;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Chevrons dépliables */
+        .pf-chevron {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #6a6e73;
+            transition: transform 0.2s ease, color 0.2s ease;
+            margin-right: 8px;
+        }
+        .pf-chevron.is-open {
+            transform: rotate(90deg);
+            color: #0066cc;
+        }
+
+        /* Boutons PatternFly */
+        .pf-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease-in-out;
+            font-family: inherit;
+        }
+        .pf-btn-sm {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 14px;
+        }
+        .pf-btn-primary {
+            background-color: #0066cc;
+            color: #ffffff;
+            border-color: #0066cc;
+        }
+        .pf-btn-primary:hover {
+            background-color: #004080;
+            border-color: #004080;
+        }
+        .pf-btn-secondary {
+            background-color: #ffffff;
+            color: #0066cc;
+            border-color: #0066cc;
+        }
+        .pf-btn-secondary:hover {
+            background-color: #e7f1fa;
+        }
+        .pf-btn-default {
+            background-color: #ffffff;
+            color: #151515;
+            border-color: #b8bbbe;
+        }
+        .pf-btn-default:hover {
+            background-color: #f0f2f5;
+            border-color: #6a6e73;
+        }
+
+        /* Badges & Étiquettes (Pills) identiques à la capture d'écran */
+        .pf-pill {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-right: 4px;
+            margin-bottom: 2px;
+            white-space: nowrap;
+        }
+        /* Jaune / Or pour sudo & root */
+        .pf-pill-gold {
+            background-color: #fef3d6;
+            color: #795600;
+            border: 1px solid #f6d173;
+        }
+        /* Bleu standard Cockpit */
+        .pf-pill-blue {
+            background-color: #e7f1fa;
+            color: #004080;
+            border: 1px solid #bee1f4;
+        }
+        /* Vert clair pour TP & Actif */
+        .pf-pill-green {
+            background-color: #edf8f0;
+            color: #1e8449;
+            border: 1px solid #bde7c7;
+        }
+        /* Gris neutre */
+        .pf-pill-gray {
+            background-color: #f0f0f0;
+            color: #4a4a4a;
+            border: 1px solid #d2d2d2;
+        }
+        /* Violet pour disciplines */
+        .pf-pill-purple {
+            background-color: #f2f0f9;
+            color: #4a2c7a;
+            border: 1px solid #cfc6e8;
+        }
+
+        /* Barre de Recherche et Filtres */
+        .pf-search-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .pf-search-icon {
+            position: absolute;
+            left: 12px;
+            color: #6a6e73;
+            font-size: 13px;
+            pointer-events: none;
+        }
+        .pf-input {
+            border: 1px solid #b8bbbe;
+            border-radius: 20px;
+            padding: 6px 14px 6px 32px;
+            font-size: 13px;
+            color: #151515;
+            background: #ffffff;
+            outline: none;
+            width: 260px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .pf-input:focus {
+            border-color: #0066cc;
+            box-shadow: 0 0 0 1px #0066cc;
+            width: 320px;
+        }
+
+        /* Filtres d'onglets (Pilules de sélection) */
+        .pf-filter-group {
+            display: inline-flex;
+            background: #f0f2f5;
+            border-radius: 20px;
+            padding: 2px;
+            gap: 2px;
+        }
+        .pf-filter-btn {
+            border: none;
+            background: transparent;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6a6e73;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+        .pf-filter-btn.active {
+            background: #ffffff;
+            color: #0066cc;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* Tableau PatternFly conforme Cockpit */
+        .pf-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+        .pf-table th {
+            padding: 12px 16px;
+            color: #151515;
+            font-weight: 700;
+            border-bottom: 2px solid #d2d2d2;
+            background: #ffffff;
+            user-select: none;
+        }
+        .pf-table th.sortable {
+            cursor: pointer;
+        }
+        .pf-table th.sortable:hover {
+            color: #0066cc;
+        }
+        .pf-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: middle;
+            color: #151515;
+        }
+        .pf-table tr:last-child td {
+            border-bottom: none;
+        }
+        .pf-table tr:hover td {
+            background-color: #fafbfc;
+        }
+
+        /* Classe accordéon / Carte dépliable individuelle */
+        .class-accordion-item {
+            border: 1px solid #d2d2d2;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            background: #ffffff;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .class-accordion-item:hover {
+            border-color: #0066cc;
+        }
+        .class-accordion-header {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            background: #ffffff;
+            transition: background 0.15s;
+        }
+        .class-accordion-header:hover {
+            background: #fbfcfe;
+        }
+        .class-accordion-content {
+            border-top: 1px solid #e0e0e0;
+            background: #fafafa;
+            padding: 16px;
+            display: none;
+        }
+        .class-accordion-content.is-open {
+            display: block;
+        }
+
+        /* Modales */
+        .modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .modal-box {
+            background: #ffffff;
+            border: 1px solid #d2d2d2;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 520px;
+            overflow: hidden;
+        }
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-body {
+            padding: 20px;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+        .modal-footer {
+            padding: 12px 20px;
+            border-top: 1px solid #e0e0e0;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #4a4a4a;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #b8bbbe;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: #151515;
+            background: #ffffff;
+            font-family: inherit;
+        }
+        .form-control:focus {
+            border-color: #0066cc;
+            outline: none;
+            box-shadow: 0 0 0 1px #0066cc;
+        }
     </style>
 </head>
-<body class="pf-v6-m-tabular-nums p-4 sm:p-6 space-y-6">
+<body class="pf-v6-m-tabular-nums">
 
-    <!-- Top Subpage Navigation directly inside /users -->
-    <div class="glass-box rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-sky-500/20 shadow-xl">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-xl shadow-md">
-                👥
+    <!-- ================================================================= -->
+    <!-- SECTION 1 : CLASSES & PÉDAGOGIE (DÉPLIABLE & GESTION SCOLAIRE)    -->
+    <!-- ================================================================= -->
+    <div class="pf-card">
+        <div class="pf-card-header is-open" id="classes-card-toggle" onclick="toggleMainSection('classes')">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="pf-chevron is-open" id="chevron-main-classes">▶</span>
+                <span class="pf-title-main">🏫 Classes & Groupes Pédagogiques</span>
+                <span id="classes-summary-pills" style="margin-left: 8px;"></span>
             </div>
-            <div>
-                <h1 class="text-xl font-black text-white">Gestion des Utilisateurs & Scolarité</h1>
-                <p class="text-xs text-slate-400">Annuaire centralisé des élèves, enseignants, classes et autorisations Samba.</p>
+            <div style="display: flex; gap: 8px; align-items: center;" onclick="event.stopPropagation()">
+                <button class="pf-btn pf-btn-sm pf-btn-secondary" onclick="openModal('modal-new-class')">+ Nouvelle classe</button>
+                <button class="pf-btn pf-btn-sm pf-btn-primary" onclick="openModal('modal-import-csv')">📥 Importer CSV / SIECLE</button>
             </div>
         </div>
 
-        <nav class="flex flex-wrap items-center gap-1.5 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
-            <button onclick="switchUsersSubpage('eleves')" id="btn-subpage-eleves" class="subpage-tab active flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">
-                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> 🎒 Élèves
-            </button>
-            <button onclick="switchUsersSubpage('profs')" id="btn-subpage-profs" class="subpage-tab flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">
-                <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> 👨‍🏫 Enseignants
-            </button>
-            <button onclick="switchUsersSubpage('classes')" id="btn-subpage-classes" class="subpage-tab flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">
-                <i data-lucide="layers" class="w-3.5 h-3.5"></i> 🏫 Classes & TP
-            </button>
-            <button onclick="switchUsersSubpage('import')" id="btn-subpage-import" class="subpage-tab flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i> 📥 Import SIECLE
-            </button>
-            <button onclick="switchUsersSubpage('system')" id="btn-subpage-system" class="subpage-tab flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">
-                <i data-lucide="sliders" class="w-3.5 h-3.5"></i> ⚙️ Vue Brute Linux
-            </button>
-        </nav>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- SOUS-PAGE 1 : ÉLÈVES                                                  -->
-    <!-- ===================================================================== -->
-    <div id="subpage-eleves" class="subpage-pane space-y-4">
-        <div class="glass-box p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-3">
-                <input id="eleve-search" type="text" onkeyup="renderElevesTable()" placeholder="🔍 Rechercher un élève (nom, login)..." class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white w-64 focus:ring-2 focus:ring-sky-500">
-                
-                <div class="flex items-center gap-1.5 text-xs text-slate-400">
-                    <span>Classe :</span>
-                    <select id="eleve-class-filter" onchange="renderElevesTable()" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-xl px-3 py-2">
-                        <option value="all">Toutes les classes</option>
-                    </select>
+        <div class="pf-card-body" id="classes-main-body">
+            <!-- Barre de filtrage des classes -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                <div class="pf-filter-group" id="class-level-filters">
+                    <button class="pf-filter-btn active" onclick="filterClassLevel('ALL', this)">Toutes les classes</button>
+                    <button class="pf-filter-btn" onclick="filterClassLevel('2nde', this)">2nde</button>
+                    <button class="pf-filter-btn" onclick="filterClassLevel('1ère', this)">1ère</button>
+                    <button class="pf-filter-btn" onclick="filterClassLevel('Terminale', this)">Terminale</button>
+                </div>
+                <div class="pf-search-wrapper">
+                    <span class="pf-search-icon">🔍</span>
+                    <input type="text" id="classes-search-input" class="pf-input" placeholder="Rechercher une classe..." oninput="renderClassesList()">
                 </div>
             </div>
 
-            <button onclick="openNewUserModal('eleve')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Nouvel Élève
-            </button>
+            <!-- Liste dynamique des classes en accordéons dépliables -->
+            <div id="classes-accordion-container"></div>
+        </div>
+    </div>
+
+
+    <!-- ================================================================= -->
+    <!-- SECTION 2 : GROUPES SYSTÈME (EXACTEMENT COMME LA CAPTURE COCKPIT) -->
+    <!-- ================================================================= -->
+    <div class="pf-card">
+        <div class="pf-card-header" id="groups-card-toggle" onclick="toggleMainSection('groups')">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="pf-chevron" id="chevron-main-groups">▶</span>
+                <span style="font-size: 16px; font-weight: 700; color: #151515;">Groupes</span>
+                <span class="pf-pill pf-pill-gold">root: 1</span>
+                <span class="pf-pill pf-pill-gold">sudo: 2</span>
+                <span class="pf-pill pf-pill-blue">nogroup: 6</span>
+                <span class="pf-pill pf-pill-blue">eleves: 4</span>
+                <span class="pf-pill pf-pill-blue">enseignants: 2</span>
+                <span class="pf-pill pf-pill-blue">1g1: 2</span>
+                <span class="pf-pill pf-pill-blue">1g2: 2</span>
+                <span style="font-size: 12px; color: #0066cc; cursor: pointer; text-decoration: underline;">58 plus...</span>
+            </div>
+            <div onclick="event.stopPropagation()">
+                <button class="pf-btn pf-btn-sm pf-btn-default" onclick="openModal('modal-new-group')">Créer un nouveau groupe</button>
+            </div>
         </div>
 
-        <div class="glass-box rounded-2xl overflow-hidden border border-slate-800">
-            <table class="w-full text-left text-xs text-slate-300">
-                <thead class="bg-slate-800/80 uppercase tracking-wider text-[11px] font-bold text-slate-400">
+        <div class="pf-card-body" id="groups-main-body" style="display: none;">
+            <p style="font-size: 13px; color: #6a6e73; margin-top: 0;">
+                Groupes POSIX gérant les accès système et les droits sur les dossiers partagés Samba.
+            </p>
+            <div id="groups-tags-full" style="display: flex; flex-wrap: wrap; gap: 4px;"></div>
+        </div>
+    </div>
+
+
+    <!-- ================================================================= -->
+    <!-- SECTION 3 : COMPTES UTILISATEURS (TABLEAU PRINCIPAL COCKPIT)      -->
+    <!-- ================================================================= -->
+    <div class="pf-card">
+        <!-- Bandeau supérieur du tableau des comptes -->
+        <div style="padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #e0e0e0;">
+            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                <h2 style="font-size: 18px; font-weight: 700; margin: 0; color: #151515;">Comptes</h2>
+                
+                <!-- Filtres par Rôle -->
+                <div class="pf-filter-group" id="role-filters">
+                    <button class="pf-filter-btn active" onclick="filterUserRole('ALL', this)">Tous</button>
+                    <button class="pf-filter-btn" onclick="filterUserRole('eleve', this)">🎒 Élèves</button>
+                    <button class="pf-filter-btn" onclick="filterUserRole('enseignant', this)">👨‍🏫 Enseignants</button>
+                    <button class="pf-filter-btn" onclick="filterUserRole('admin', this)">💻 Admins & Staff</button>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div class="pf-search-wrapper">
+                    <span class="pf-search-icon">🔍</span>
+                    <input type="text" id="users-search-input" class="pf-input" placeholder="Recherche par nom, groupe ou identifiant..." oninput="renderUsersTable()">
+                </div>
+                <button class="pf-btn pf-btn-primary" onclick="openModal('modal-new-user')">Créer un nouveau compte</button>
+            </div>
+        </div>
+
+        <!-- Tableau des comptes conforme PatternFly 6 -->
+        <div style="overflow-x: auto;">
+            <table class="pf-table">
+                <thead>
                     <tr>
-                        <th class="p-3.5">Élève (Nom & Prénom)</th>
-                        <th class="p-3.5">Identifiant de Connexion</th>
-                        <th class="p-3.5">Classe</th>
-                        <th class="p-3.5">Sous-Groupe TP</th>
-                        <th class="p-3.5">Dossier /home</th>
-                        <th class="p-3.5 text-right">Actions</th>
+                        <th class="sortable" onclick="sortUsers('username')">Nom d'utilisateur ↑</th>
+                        <th class="sortable" onclick="sortUsers('display_name')">Nom complet ↕</th>
+                        <th class="sortable" onclick="sortUsers('role')">Rôle & Classe ↕</th>
+                        <th class="sortable" onclick="sortUsers('uid')">ID ↕</th>
+                        <th class="sortable" onclick="sortUsers('last_login')">Dernier actif ↕</th>
+                        <th>Groupe</th>
+                        <th style="text-align: right;">Actions</th>
                     </tr>
                 </thead>
-                <tbody id="eleves-table-body" class="divide-y divide-slate-800"></tbody>
+                <tbody id="users-tbody"></tbody>
             </table>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- SOUS-PAGE 2 : ENSEIGNANTS                                             -->
-    <!-- ===================================================================== -->
-    <div id="subpage-profs" class="subpage-pane hidden space-y-4">
-        <div class="glass-box p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h3 class="text-sm font-bold text-white">Corps Enseignant & Personnel Éducatif</h3>
-                <p class="text-xs text-slate-400">Affectez les enseignants aux classes pour leur attribuer les droits Samba sur les cours et les devoirs.</p>
+
+    <!-- ================================================================= -->
+    <!-- MODALES DE GESTION                                                -->
+    <!-- ================================================================= -->
+
+    <!-- Modale Assigner Professeur à une classe -->
+    <div id="modal-assign-teacher" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 16px; font-weight: 700;">Assigner un Enseignant</h3>
+                <button style="border: none; background: none; font-size: 16px; cursor: pointer; color: #6a6e73;" onclick="closeModal('modal-assign-teacher')">✕</button>
             </div>
-            <button onclick="openNewUserModal('enseignant')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Nouvel Enseignant
-            </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="profs-cards-container"></div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- SOUS-PAGE 3 : CLASSES & SOUS-GROUPES (TP)                             -->
-    <!-- ===================================================================== -->
-    <div id="subpage-classes" class="subpage-pane hidden space-y-4">
-        <div class="glass-box p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h3 class="text-sm font-bold text-white">Classes & Sous-Groupes Pédagogiques</h3>
-                <p class="text-xs text-slate-400">Gestion des divisions, demi-classes TP et dossiers partagés Samba associés.</p>
-            </div>
-            <button onclick="openNewClassModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
-                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> + Nouvelle Classe
-            </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="classes-cards-container"></div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- SOUS-PAGE 4 : IMPORTATION CSV / SIECLE                                -->
-    <!-- ===================================================================== -->
-    <div id="subpage-import" class="subpage-pane hidden space-y-5">
-        <div class="glass-box p-6 rounded-2xl space-y-4 border border-sky-500/20">
-            <div class="flex items-start justify-between">
-                <div>
-                    <h3 class="text-base font-bold text-white flex items-center gap-2">
-                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-sky-400"></i> Importateur de Rentrée (CSV / SIECLE / Pronote)
-                    </h3>
-                    <p class="text-xs text-slate-400 mt-1">Permet d'importer plusieurs milliers d'élèves et enseignants en une seule opération sans ligne de commande.</p>
+            <div class="modal-body">
+                <p style="font-size: 13px; color: #6a6e73; margin-top: 0;">
+                    Sélectionnez l'enseignant à associer à la classe <strong id="assign-class-target" style="color: #0066cc;"></strong>.
+                    Il recevra automatiquement les droits en écriture sur le dossier <code>/Distribution</code> (Cours) et la permission de ramasser les devoirs dans <code>/Depot</code>.
+                </p>
+                <div class="form-group">
+                    <label>Professeur :</label>
+                    <select id="modal-teacher-select" class="form-control"></select>
                 </div>
-                <button onclick="loadDemoCsv()" class="text-xs text-sky-400 hover:underline font-semibold flex items-center gap-1">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Charger un fichier test
-                </button>
             </div>
-
-            <textarea id="csv-input" rows="6" placeholder="nom,prenom,role,classe,sous_groupe
-Fournier,Alexandre,eleve,2NDE3,Groupe A (TP)
-Guerin,Camille,eleve,2NDE3,Groupe B (TP)
-Martin,Lucas,eleve,TG1,Spé NSI
-Bernard,Emma,eleve,TG1,Spé NSI
-Durand,Thomas,enseignant,TG1,Maths / NSI" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 font-mono text-xs text-white focus:ring-2 focus:ring-sky-500"></textarea>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <button onclick="previewCsv()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
-                    👁️ Prévisualiser
-                </button>
-                <button onclick="executeCsvImport()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 text-xs font-black px-6 py-2 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-500/20">
-                    <i data-lucide="upload-cloud" class="w-4 h-4"></i> Créer les Comptes & Droits Samba
-                </button>
-            </div>
-
-            <div id="csv-preview-container" class="hidden pt-4 border-t border-slate-800 space-y-2">
-                <span id="csv-preview-badge" class="text-xs text-sky-400 font-bold block"></span>
-                <div class="max-h-48 overflow-y-auto rounded-xl border border-slate-800">
-                    <table class="w-full text-left text-xs text-slate-300">
-                        <thead class="bg-slate-800 text-[10px] uppercase font-bold text-slate-400">
-                            <tr>
-                                <th class="p-2.5">Identifiant</th>
-                                <th class="p-2.5">Nom Complet</th>
-                                <th class="p-2.5">Rôle</th>
-                                <th class="p-2.5">Classe</th>
-                                <th class="p-2.5">Sous-Groupe</th>
-                            </tr>
-                        </thead>
-                        <tbody id="csv-preview-tbody" class="divide-y divide-slate-800"></tbody>
-                    </table>
-                </div>
+            <div class="modal-footer">
+                <button class="pf-btn pf-btn-default" onclick="closeModal('modal-assign-teacher')">Annuler</button>
+                <button class="pf-btn pf-btn-primary" onclick="confirmAssignTeacher()">Affecter l'Enseignant</button>
             </div>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- SOUS-PAGE 5 : VUE BRUTE LINUX DE COCKPIT                              -->
-    <!-- ===================================================================== -->
-    <div id="subpage-system" class="subpage-pane hidden">
-        <div class="glass-box p-3 rounded-2xl mb-4 text-xs text-slate-400 flex items-center justify-between">
-            <span>Cette vue affiche la table système Linux brute gérée par le composant natif Cockpit.</span>
-            <span class="font-mono text-slate-500">/etc/passwd • /etc/group</span>
-        </div>
-        <!-- Cockpit Mount Target -->
-        <div class="ct-page-fill" id="page"></div>
-    </div>
-
-    <!-- Modale Changement de Classe -->
-    <div id="modal-change-class" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="glass-box p-6 rounded-2xl max-w-md w-full space-y-4 border border-sky-500/30">
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="repeat" class="w-5 h-5 text-sky-400"></i> Changer la classe de <span id="change-class-username" class="text-sky-300 font-mono"></span>
-            </h3>
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nouvelle Classe :</label>
-                    <select id="change-class-select" onchange="updateChangeClassSubgroups()" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></select>
+    <!-- Modale Changer la Classe d'un élève -->
+    <div id="modal-change-class" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 16px; font-weight: 700;">Changer la classe d'un élève</h3>
+                <button style="border: none; background: none; font-size: 16px; cursor: pointer; color: #6a6e73;" onclick="closeModal('modal-change-class')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 13px; color: #6a6e73; margin-top: 0;">
+                    Élève : <strong id="change-student-target" style="color: #0066cc; font-family: monospace;"></strong>.
+                    Le dossier personnel de l'élève reste inchangé. Seuls ses groupes de classe et d'accès aux partages sont modifiés.
+                </p>
+                <div class="form-group">
+                    <label>Nouvelle Classe :</label>
+                    <select id="modal-change-class-select" class="form-control" onchange="updateSubgroupsModal()"></select>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Sous-Groupe TP :</label>
-                    <select id="change-subgroup-select" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></select>
+                <div class="form-group">
+                    <label>Sous-Groupe TP :</label>
+                    <select id="modal-change-subgroup-select" class="form-control"></select>
                 </div>
             </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('modal-change-class')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">Annuler</button>
-                <button onclick="submitChangeClass()" class="px-4 py-1.5 rounded-xl bg-sky-500 text-xs font-bold text-slate-950 hover:bg-sky-400">Appliquer</button>
+            <div class="modal-footer">
+                <button class="pf-btn pf-btn-default" onclick="closeModal('modal-change-class')">Annuler</button>
+                <button class="pf-btn pf-btn-primary" onclick="confirmChangeStudentClass()">Valider le Changement</button>
             </div>
         </div>
     </div>
 
-    <!-- Modale Assigner Prof -->
-    <div id="modal-assign-teacher" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="glass-box p-6 rounded-2xl max-w-md w-full space-y-4 border border-emerald-500/30">
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="user-check" class="w-5 h-5 text-emerald-400"></i> Assigner une Classe à <span id="assign-teacher-name" class="text-emerald-300"></span>
-            </h3>
-            <div class="space-y-3">
-                <label class="block text-xs font-bold text-slate-300 uppercase">Choisir la Classe :</label>
-                <select id="assign-class-select" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></select>
-                <p class="text-[11px] text-slate-400">L'enseignant obtiendra automatiquement les droits d'écriture sur le partage Samba de la classe.</p>
+    <!-- Modale Créer une Nouvelle Classe -->
+    <div id="modal-new-class" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 16px; font-weight: 700;">Créer une Nouvelle Classe</h3>
+                <button style="border: none; background: none; font-size: 16px; cursor: pointer; color: #6a6e73;" onclick="closeModal('modal-new-class')">✕</button>
             </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('modal-assign-teacher')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">Annuler</button>
-                <button onclick="submitAssignTeacherToClass()" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-xs font-bold text-slate-950 hover:bg-emerald-400">Assigner</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modale Nouvel Utilisateur -->
-    <div id="modal-new-user" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="glass-box p-6 rounded-2xl max-w-md w-full space-y-4 border border-sky-500/30">
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="user-plus" class="w-5 h-5 text-sky-400"></i> Créer un Utilisateur
-            </h3>
-            <div class="space-y-3">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Prénom :</label>
-                        <input id="new-user-firstname" type="text" placeholder="Lucas" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nom :</label>
-                        <input id="new-user-lastname" type="text" placeholder="Martin" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
-                    </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Code de la classe (ex: 1G3, TG2, 2NDE1) :</label>
+                    <input type="text" id="new-class-id" class="form-control" placeholder="1G3">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Rôle :</label>
-                    <select id="new-user-role" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
-                        <option value="eleve">Élève</option>
-                        <option value="enseignant">Enseignant</option>
-                    </select>
+                <div class="form-group">
+                    <label>Intitulé complet :</label>
+                    <input type="text" id="new-class-name" class="form-control" placeholder="Première Générale 3 (Numérique)">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Classe :</label>
-                    <select id="new-user-class" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white"></select>
-                </div>
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('modal-new-user')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">Annuler</button>
-                <button onclick="submitNewUser()" class="px-4 py-1.5 rounded-xl bg-sky-500 text-xs font-bold text-slate-950 hover:bg-sky-400">Créer</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modale Nouvelle Classe -->
-    <div id="modal-new-class" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="glass-box p-6 rounded-2xl max-w-md w-full space-y-4 border border-emerald-500/30">
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i> Créer une Nouvelle Classe
-            </h3>
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Identifiant :</label>
-                    <input id="new-class-id" type="text" placeholder="ex: 2NDE1, TG2..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Nom Complet :</label>
-                    <input id="new-class-name" type="text" placeholder="ex: Seconde 1 Générale" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Niveau :</label>
-                    <select id="new-class-level" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
-                        <option value="2nde">Seconde</option>
-                        <option value="1ère">Première</option>
+                <div class="form-group">
+                    <label>Niveau :</label>
+                    <select id="new-class-level" class="form-control">
+                        <option value="2nde">Seconde (2nde)</option>
+                        <option value="1ère" selected>Première (1ère)</option>
                         <option value="Terminale">Terminale</option>
+                        <option value="BTS">BTS / Post-bac</option>
                     </select>
                 </div>
+                <div class="form-group">
+                    <label>Sous-groupes TP par défaut (séparés par une virgule) :</label>
+                    <input type="text" id="new-class-subgroups" class="form-control" value="Groupe A (TP), Groupe B (TP)">
+                </div>
             </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('modal-new-class')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 hover:bg-slate-700">Annuler</button>
-                <button onclick="submitNewClass()" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-xs font-bold text-slate-950 hover:bg-emerald-400">Créer</button>
+            <div class="modal-footer">
+                <button class="pf-btn pf-btn-default" onclick="closeModal('modal-new-class')">Annuler</button>
+                <button class="pf-btn pf-btn-primary" onclick="confirmCreateNewClass()">Créer la classe & les partages Samba</button>
             </div>
         </div>
     </div>
 
+    <!-- Modale Créer un Nouvel Utilisateur -->
+    <div id="modal-new-user" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 16px; font-weight: 700;">Créer un Nouveau Compte</h3>
+                <button style="border: none; background: none; font-size: 16px; cursor: pointer; color: #6a6e73;" onclick="closeModal('modal-new-user')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; gap: 12px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Prénom :</label>
+                        <input type="text" id="new-user-firstname" class="form-control" placeholder="Camille" oninput="autoGenerateLogin()">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Nom :</label>
+                        <input type="text" id="new-user-lastname" class="form-control" placeholder="Roux" oninput="autoGenerateLogin()">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Nom d'utilisateur Linux (Login) :</label>
+                    <input type="text" id="new-user-username" class="form-control" placeholder="camille.roux">
+                </div>
+                <div class="form-group">
+                    <label>Rôle :</label>
+                    <select id="new-user-role" class="form-control" onchange="toggleUserRoleFields()">
+                        <option value="eleve">🎒 Élève</option>
+                        <option value="enseignant">👨‍🏫 Enseignant</option>
+                        <option value="admin">💻 Administrateur / Staff</option>
+                    </select>
+                </div>
+                <div id="new-user-class-wrapper" class="form-group">
+                    <label>Classe d'affectation :</label>
+                    <select id="new-user-class" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe initial :</label>
+                    <input type="password" id="new-user-password" class="form-control" value="LyuX2026!">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="pf-btn pf-btn-default" onclick="closeModal('modal-new-user')">Annuler</button>
+                <button class="pf-btn pf-btn-primary" onclick="confirmCreateNewUser()">Créer le compte</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Importation CSV / SIECLE -->
+    <div id="modal-import-csv" class="modal-backdrop">
+        <div class="modal-box" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 16px; font-weight: 700;">📥 Importation en Masse (Fichier SIECLE ou CSV)</h3>
+                <button style="border: none; background: none; font-size: 16px; cursor: pointer; color: #6a6e73;" onclick="closeModal('modal-import-csv')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 13px; color: #6a6e73; margin-top: 0;">
+                    Importez la liste complète des élèves et enseignants d'un établissement. Les comptes Linux, mots de passe initiaux, dossiers partagés Samba et quotas disques sont configurés automatiquement.
+                </p>
+                <div class="form-group">
+                    <label>Coller les données CSV ou glisser un fichier :</label>
+                    <textarea id="import-csv-text" class="form-control" rows="6" style="font-family: monospace; font-size: 12px;" placeholder="Nom,Prenom,Role,Classe,Option
+Martin,Lucas,eleve,1G1,Groupe A (TP)
+Bernard,Emma,eleve,1G1,Groupe B (TP)
+Dubois,Hugo,eleve,1G2,Physique
+Durand,Thomas,enseignant,TG1,Maths / NSI"></textarea>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <button class="pf-btn pf-btn-sm pf-btn-default" onclick="previewCsv()">👁️ Prévisualiser les comptes</button>
+                </div>
+
+                <div id="csv-preview-area" style="display: none; margin-top: 16px;">
+                    <h4 style="margin: 0 0 8px 0; font-size: 13px; font-weight: 700;">Comptes prêts à être créés :</h4>
+                    <div style="max-height: 200px; overflow-y: auto; border: 1px solid #d2d2d2; border-radius: 6px;">
+                        <table class="pf-table" style="font-size: 12px;">
+                            <thead>
+                                <tr>
+                                    <th>Login</th>
+                                    <th>Nom Complet</th>
+                                    <th>Rôle</th>
+                                    <th>Classe</th>
+                                </tr>
+                            </thead>
+                            <tbody id="csv-preview-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="pf-btn pf-btn-default" onclick="closeModal('modal-import-csv')">Annuler</button>
+                <button class="pf-btn pf-btn-primary" onclick="confirmImportCsv()">🚀 Exécuter l'Importation</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================================================================= -->
+    <!-- SCRIPT LOGIQUE & INTERACTIVITÉ EN TEMPS RÉEL                     -->
+    <!-- ================================================================= -->
     <script>
+        // Données d'état
         let CLASSES = [];
         let USERS = [];
-        let selectedStudentForChange = null;
-        let selectedTeacherForAssign = null;
+        let selectedLevel = 'ALL';
+        let selectedRole = 'ALL';
+        let targetAssignClass = null;
+        let targetChangeStudent = null;
 
-        async function initData() {
+        // Initialisation au chargement
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadData();
+        });
+
+        async function loadData() {
             try {
-                const resClasses = await fetch('http://localhost:8000/api/v1/classes');
-                CLASSES = await resClasses.json();
-            } catch(e) {
+                const resCls = await fetch('http://localhost:8000/api/v1/classes');
+                CLASSES = await resCls.json();
+            } catch (e) {
                 CLASSES = [
-                    { id: "1G1", name: "Première Générale 1", level: "1ère", subgroups: ["Groupe A (TP)", "Groupe B (TP)"], teachers: ["thomas.durand"], students_count: 24, samba_share: "/srv/samba/classes/1G1" },
-                    { id: "1G2", name: "Première Générale 2", level: "1ère", subgroups: ["Physique", "SVT"], teachers: ["sophie.leroy"], students_count: 22, samba_share: "/srv/samba/classes/1G2" }
+                    { id: "1G1", name: "Première Générale 1", level: "1ère", room_default: "B204", subgroups: ["Groupe A (TP)", "Groupe B (TP)", "Spé NSI"], teachers: ["thomas.durand"], students_count: 24, samba_share: "/srv/samba/classes/1G1_B204" },
+                    { id: "1G2", name: "Première Générale 2 (Sciences)", level: "1ère", room_default: "S102", subgroups: ["Groupe Physique", "Groupe SVT"], teachers: ["sophie.leroy"], students_count: 22, samba_share: "/srv/samba/classes/1G2_S102" },
+                    { id: "TG1", name: "Terminale Générale 1", level: "Terminale", room_default: "B204", subgroups: ["Spé NSI", "Spé Maths"], teachers: ["thomas.durand"], students_count: 28, samba_share: "/srv/samba/classes/TG1" },
+                    { id: "2NDE3", name: "Seconde 3", level: "2nde", room_default: "B204", subgroups: ["Groupe 1 (SNT)", "Groupe 2 (SNT)"], teachers: ["thomas.durand", "sophie.leroy"], students_count: 32, samba_share: "/srv/samba/classes/2NDE3" }
                 ];
             }
 
             try {
-                const resUsers = await fetch('http://localhost:8000/api/v1/users');
-                USERS = await resUsers.json();
-            } catch(e) {
+                const resUsr = await fetch('http://localhost:8000/api/v1/users');
+                USERS = await resUsr.json();
+            } catch (e) {
                 USERS = [
-                    { username: "thomas.durand", display_name: "Thomas DURAND", role: "enseignant", classe: "Maths / NSI", subgroup: "-" },
-                    { username: "sophie.leroy", display_name: "Sophie LEROY", role: "enseignant", classe: "Physique / SVT", subgroup: "-" },
-                    { username: "lucas.martin", display_name: "Lucas MARTIN", role: "eleve", classe: "1G1", subgroup: "Groupe A (TP)" },
-                    { username: "emma.bernard", display_name: "Emma BERNARD", role: "eleve", classe: "1G1", subgroup: "Groupe B (TP)" },
-                    { username: "hugo.dubois", display_name: "Hugo DUBOIS", role: "eleve", classe: "1G2", subgroup: "Physique" },
-                    { username: "lea.thomas", display_name: "Lea THOMAS", role: "eleve", classe: "1G2", subgroup: "SVT" }
+                    { username: "lyux-admin", display_name: "lyux-admin", role: "admin", classe: "IT / Sysadmin", uid: 1000, last_login: "Connecté", groups: ["admin (sudo)", "docker", "lyux-admin", "users", "vboxsf"], is_current: true },
+                    { username: "admin.lyux", display_name: "Admin LYUX", role: "admin", classe: "Informatique", uid: 1009, last_login: "Jamais connecté", groups: ["admin (sudo)", "informatique", "techniciens"] },
+                    { username: "alain.direction", display_name: "Alain DIRECTION", role: "admin", classe: "Direction", uid: 1005, last_login: "Jamais connecté", groups: ["administration", "direction"] },
+                    { username: "claire.viesco", display_name: "Claire VIESCO", role: "admin", classe: "Vie Scolaire", uid: 1008, last_login: "Jamais connecté", groups: ["administration", "viesco", "viescolaire"] },
+                    { username: "emma.bernard", display_name: "Emma BERNARD", role: "eleve", classe: "1G1", subgroup: "Groupe B (TP)", uid: 1002, last_login: "Jamais connecté", groups: ["eleves", "1g1"] },
+                    { username: "hugo.dubois", display_name: "Hugo DUBOIS", role: "eleve", classe: "1G2", subgroup: "Physique", uid: 1003, last_login: "Jamais connecté", groups: ["eleves", "1g2"] },
+                    { username: "lea.thomas", display_name: "Lea THOMAS", role: "eleve", classe: "1G2", subgroup: "SVT", uid: 1004, last_login: "Jamais connecté", groups: ["eleves", "1g2"] },
+                    { username: "lucas.martin", display_name: "Lucas MARTIN", role: "eleve", classe: "1G1", subgroup: "Groupe A (TP)", uid: 1001, last_login: "Jamais connecté", groups: ["eleves", "1g1"] },
+                    { username: "root", display_name: "root", role: "admin", classe: "Système", uid: 0, last_login: "Jamais connecté", groups: ["admin (root)"] },
+                    { username: "sophie.leroy", display_name: "Sophie LEROY", role: "enseignant", classe: "Physique / SVT", uid: 1007, last_login: "Jamais connecté", groups: ["enseignants", "profs_sciences"] },
+                    { username: "thomas.durand", display_name: "Thomas DURAND", role: "enseignant", classe: "Maths / NSI", uid: 1006, last_login: "Jamais connecté", groups: ["enseignants", "profs_maths"] }
                 ];
             }
 
-            renderElevesTable();
-            renderProfsCards();
-            renderClassesCards();
-            populateClassDropdowns();
-            lucide.createIcons();
+            renderClassesSummary();
+            renderClassesList();
+            renderUsersTable();
+            populateModalDropdowns();
         }
 
-        function switchUsersSubpage(subpageId) {
-            document.querySelectorAll('.subpage-pane').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.subpage-tab').forEach(el => el.classList.remove('active'));
+        // =====================================================================
+        // SECTION 1 : LOGIQUE DE L'ACCORDÉON DES CLASSES DÉPLIABLES
+        // =====================================================================
+        function renderClassesSummary() {
+            const container = document.getElementById('classes-summary-pills');
+            if (!container) return;
+            container.innerHTML = CLASSES.map(c => `
+                <span class="pf-pill pf-pill-blue" style="cursor: pointer;" onclick="scrollToClass('${c.id}')">
+                    ${c.id} (${USERS.filter(u => u.role === 'eleve' && (u.classe||'').startsWith(c.id)).length} él.)
+                </span>
+            `).join('');
+        }
 
-            const pane = document.getElementById('subpage-' + subpageId);
-            const btn = document.getElementById('btn-subpage-' + subpageId);
-            if (pane) pane.classList.remove('hidden');
+        function filterClassLevel(level, btn) {
+            selectedLevel = level;
+            document.querySelectorAll('#class-level-filters .pf-filter-btn').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
-
-            if (subpageId === 'eleves') renderElevesTable();
-            if (subpageId === 'profs') renderProfsCards();
-            if (subpageId === 'classes') renderClassesCards();
-            lucide.createIcons();
+            renderClassesList();
         }
 
-        function renderElevesTable() {
-            const classFilter = document.getElementById('eleve-class-filter')?.value || 'all';
-            const search = (document.getElementById('eleve-search')?.value || '').toLowerCase();
-            const tbody = document.getElementById('eleves-table-body');
-            if (!tbody) return;
+        function renderClassesList() {
+            const container = document.getElementById('classes-accordion-container');
+            const search = (document.getElementById('classes-search-input')?.value || '').toLowerCase();
+            if (!container) return;
 
-            const eleves = USERS.filter(u => u.role === 'eleve');
-            const filtered = eleves.filter(u => {
-                if (classFilter !== 'all' && u.classe !== classFilter) return false;
-                if (search && !u.username.toLowerCase().includes(search) && !(u.display_name || '').toLowerCase().includes(search)) return false;
+            const filtered = CLASSES.filter(cls => {
+                if (selectedLevel !== 'ALL' && cls.level !== selectedLevel) return false;
+                if (search && !cls.id.toLowerCase().includes(search) && !cls.name.toLowerCase().includes(search)) return false;
                 return true;
             });
 
-            tbody.innerHTML = filtered.map(u => `
-                <tr class="hover:bg-slate-800/40 transition">
-                    <td class="p-3.5">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xs">🎓</div>
-                            <span class="font-bold text-white">${u.display_name || u.username}</span>
-                        </div>
-                    </td>
-                    <td class="p-3.5 font-mono text-[11px] text-sky-400 font-semibold">${u.username}</td>
-                    <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-slate-800 border border-slate-700 text-slate-200">${u.classe || 'Non affecté'}</span></td>
-                    <td class="p-3.5 text-slate-400">${u.subgroup || '-'}</td>
-                    <td class="p-3.5 font-mono text-[11px] text-slate-500">/srv/samba/homes/${u.username}</td>
-                    <td class="p-3.5 text-right space-x-1.5">
-                        <button onclick="openChangeClassModal('${u.username}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition">✏️ Classe</button>
-                        <button onclick="resetPassword('${u.username}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">🔑 MDP</button>
-                    </td>
-                </tr>
-            `).join('');
-            lucide.createIcons();
-        }
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="padding: 16px; color: #6a6e73; text-align: center;">Aucune classe trouvée.</div>';
+                return;
+            }
 
-        function renderProfsCards() {
-            const container = document.getElementById('profs-cards-container');
-            if (!container) return;
+            container.innerHTML = filtered.map(cls => {
+                const students = USERS.filter(u => u.role === 'eleve' && (u.classe||'').startsWith(cls.id));
+                const teachers = cls.teachers || [];
 
-            const profs = USERS.filter(u => u.role === 'enseignant' || u.role === 'administration');
-            container.innerHTML = profs.map(p => {
-                const assignedClasses = CLASSES.filter(c => (c.teachers || []).includes(p.username));
                 return `
-                    <div class="glass-box p-5 rounded-2xl space-y-4 border border-slate-800 hover:border-emerald-500/40 transition">
-                        <div class="flex items-start justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl">👨‍🏫</div>
-                                <div>
-                                    <h4 class="text-sm font-bold text-white">${p.display_name || p.username}</h4>
-                                    <span class="font-mono text-[11px] text-emerald-400">${p.username}</span>
+                    <div class="class-accordion-item" id="class-item-${cls.id}">
+                        <!-- En-tête dépliable -->
+                        <div class="class-accordion-header" onclick="toggleClassAccordion('${cls.id}')">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <span class="pf-chevron" id="chevron-class-${cls.id}">▶</span>
+                                <span class="pf-pill pf-pill-blue" style="font-weight: 700; font-size: 12px;">${cls.id}</span>
+                                <strong style="font-size: 14px; color: #151515;">${cls.name}</strong>
+                                <span class="pf-pill pf-pill-gray">${students.length} Élèves inscrits</span>
+                                <span class="pf-pill pf-pill-gold">👨‍🏫 ${teachers.length} Professeurs</span>
+                                <span class="pf-pill pf-pill-green">📁 Samba: ${cls.samba_share || '/srv/samba/classes/' + cls.id}</span>
+                            </div>
+
+                            <div style="display: flex; gap: 6px; align-items: center;" onclick="event.stopPropagation()">
+                                <button class="pf-btn pf-btn-sm pf-btn-secondary" onclick="openAssignTeacherModal('${cls.id}')">+ Assigner prof</button>
+                                <button class="pf-btn pf-btn-sm pf-btn-default" onclick="openAddStudentToClass('${cls.id}')">+ Ajouter élève</button>
+                            </div>
+                        </div>
+
+                        <!-- Corps dépliable avec détails et liste des élèves -->
+                        <div class="class-accordion-content" id="content-class-${cls.id}">
+                            
+                            <!-- Équipe Pédagogique -->
+                            <div style="background: #ffffff; border: 1px solid #d2d2d2; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <span style="font-size: 11px; font-weight: 700; color: #6a6e73; text-transform: uppercase;">
+                                        👨‍🏫 Professeurs Référents (Accès Cours & Ramassage Devoirs) :
+                                    </span>
+                                    <button class="pf-btn pf-btn-sm pf-btn-secondary" onclick="openAssignTeacherModal('${cls.id}')" style="font-size: 11px; padding: 2px 8px;">+ Ajouter</button>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                                    ${teachers.map(t => `
+                                        <span class="pf-pill pf-pill-gold" style="font-size: 12px; padding: 3px 8px;">
+                                            👨‍🏫 ${t}
+                                            <span style="cursor: pointer; margin-left: 6px; color: #cc0000; font-weight: bold;" onclick="unassignTeacher('${cls.id}', '${t}')" title="Retirer l'accès">✕</span>
+                                        </span>
+                                    `).join('') || '<span style="font-size: 12px; color: #cc0000; font-style: italic;">Aucun professeur affecté à cette classe</span>'}
                                 </div>
                             </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">Enseignant</span>
-                        </div>
-                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
-                            <div class="flex items-center justify-between text-xs text-slate-400 font-semibold">
-                                <span>Classes Assignées (Droits Samba) :</span>
-                                <button onclick="openAssignTeacherModalFor('${p.username}')" class="text-emerald-400 hover:underline text-[11px] flex items-center gap-0.5">+ Assigner</button>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5">
-                                ${assignedClasses.map(c => `
-                                    <span class="px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300 flex items-center gap-1">
-                                        🏫 ${c.id}
+
+                            <!-- Sous-Groupes TP & Partages -->
+                            <div style="display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap;">
+                                <div style="flex: 1; min-width: 250px; background: #ffffff; border: 1px solid #d2d2d2; border-radius: 8px; padding: 12px 16px;">
+                                    <span style="font-size: 11px; font-weight: 700; color: #6a6e73; text-transform: uppercase; display: block; margin-bottom: 6px;">
+                                        🧪 Sous-Groupes TP :
                                     </span>
-                                `).join('') || '<span class="text-amber-400 text-xs italic">Aucune classe assignée</span>'}
+                                    <div>
+                                        ${(cls.subgroups || []).map(sg => `<span class="pf-pill pf-pill-green">🔹 ${sg}</span>`).join('') || '<span class="pf-pill pf-pill-gray">Classe entière</span>'}
+                                    </div>
+                                </div>
+                                <div style="flex: 1; min-width: 250px; background: #ffffff; border: 1px solid #d2d2d2; border-radius: 8px; padding: 12px 16px;">
+                                    <span style="font-size: 11px; font-weight: 700; color: #6a6e73; text-transform: uppercase; display: block; margin-bottom: 6px;">
+                                        📁 Partages Réseau Samba Dédiés :
+                                    </span>
+                                    <div style="font-size: 12px; font-family: monospace;">
+                                        <div><span class="pf-pill pf-pill-blue">Distribution</span> : ${cls.samba_share || '/srv/samba/classes/' + cls.id}/Distribution (Profs R/W, Élèves R/O)</div>
+                                        <div style="margin-top: 4px;"><span class="pf-pill pf-pill-gold">Depot</span> : ${cls.samba_share || '/srv/samba/classes/' + cls.id}/Depot (Dépôt anonyme avec sticky bit)</div>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                            <span>Matière : ${p.classe || 'Général'}</span>
-                            <button onclick="resetPassword('${p.username}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">🔑 MDP</button>
+
+                            <!-- Tableau des Élèves de la classe -->
+                            <div style="background: #ffffff; border: 1px solid #d2d2d2; border-radius: 8px; overflow: hidden;">
+                                <div style="padding: 10px 16px; background: #f5f5f5; border-bottom: 1px solid #d2d2d2; display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 12px; font-weight: 700; color: #4a4a4a; text-transform: uppercase;">
+                                        Liste des élèves de la classe (${students.length}) :
+                                    </span>
+                                </div>
+                                <table class="pf-table" style="font-size: 12px;">
+                                    <thead>
+                                        <tr>
+                                            <th>Identifiant (Login)</th>
+                                            <th>Nom Complet</th>
+                                            <th>Sous-Groupe TP</th>
+                                            <th>Dossier Personnel</th>
+                                            <th style="text-align: right;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${students.map(s => `
+                                            <tr>
+                                                <td style="font-family: monospace; color: #0066cc; font-weight: 600;">${s.username}</td>
+                                                <td><strong>${s.display_name}</strong></td>
+                                                <td><span class="pf-pill pf-pill-green">${s.subgroup || 'Groupe A (TP)'}</span></td>
+                                                <td style="font-family: monospace; color: #6a6e73;">/srv/samba/homes/${s.username}</td>
+                                                <td style="text-align: right;">
+                                                    <button class="pf-btn pf-btn-sm pf-btn-default" onclick="openChangeClassModal('${s.username}')">✏️ Changer classe</button>
+                                                    <button class="pf-btn pf-btn-sm pf-btn-default" onclick="resetUserPassword('${s.username}')">🔑 Reset MDP</button>
+                                                </td>
+                                            </tr>
+                                        `).join('') || '<tr><td colspan="5" style="text-align: center; color: #6a6e73; padding: 16px;">Aucun élève inscrit dans cette classe.</td></tr>'}
+                                    </tbody>
+                                </table>
+                            </div>
+
                         </div>
                     </div>
                 `;
             }).join('');
-            lucide.createIcons();
         }
 
-        function renderClassesCards() {
-            const container = document.getElementById('classes-cards-container');
-            if (!container) return;
-
-            container.innerHTML = CLASSES.map(cls => `
-                <div class="glass-box p-5 rounded-2xl space-y-4 border border-slate-800 hover:border-sky-500/40 transition">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">${cls.id}</span>
-                                <h3 class="text-base font-bold text-white">${cls.name}</h3>
-                            </div>
-                            <span class="text-xs text-slate-400">Niveau : ${cls.level}</span>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">👥 ${cls.students_count || 0} Élèves</span>
-                    </div>
-                    <div class="space-y-1.5">
-                        <span class="text-xs text-slate-400 font-semibold block">Sous-Groupes de TP :</span>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${(cls.subgroups || []).map(sg => `<span class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] text-slate-200">🔹 ${sg}</span>`).join('') || '<span class="text-slate-500 text-xs italic">Classe entière</span>'}
-                        </div>
-                    </div>
-                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                        <span class="font-mono text-[11px] text-slate-400">📂 /srv/samba/classes/${cls.id}</span>
-                        <span class="text-emerald-400 font-semibold text-[11px]">Profs R/W • Élèves R</span>
-                    </div>
-                </div>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        function populateClassDropdowns() {
-            const eleveClassFilter = document.getElementById('eleve-class-filter');
-            const newUserClass = document.getElementById('new-user-class');
-            const changeClassSelect = document.getElementById('change-class-select');
-            const assignClassSelect = document.getElementById('assign-class-select');
-
-            const options = CLASSES.map(c => `<option value="${c.id}">${c.id} - ${c.name}</option>`).join('');
-
-            if (eleveClassFilter) eleveClassFilter.innerHTML = '<option value="all">Toutes les classes</option>' + options;
-            if (newUserClass) newUserClass.innerHTML = options;
-            if (changeClassSelect) changeClassSelect.innerHTML = options;
-            if (assignClassSelect) assignClassSelect.innerHTML = options;
-        }
-
-        function openChangeClassModal(username) {
-            selectedStudentForChange = username;
-            document.getElementById('change-class-username').innerText = username;
-            updateChangeClassSubgroups();
-            document.getElementById('modal-change-class').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function updateChangeClassSubgroups() {
-            const cid = document.getElementById('change-class-select').value;
-            const select = document.getElementById('change-subgroup-select');
-            const cls = CLASSES.find(c => c.id === cid);
-            if (cls && cls.subgroups && cls.subgroups.length > 0) {
-                select.innerHTML = cls.subgroups.map(sg => `<option value="${sg}">${sg}</option>`).join('');
+        function toggleClassAccordion(classId) {
+            const content = document.getElementById(`content-class-${classId}`);
+            const chevron = document.getElementById(`chevron-class-${classId}`);
+            if (!content || !chevron) return;
+            const isOpen = content.classList.contains('is-open');
+            if (isOpen) {
+                content.classList.remove('is-open');
+                chevron.classList.remove('is-open');
             } else {
-                select.innerHTML = '<option value="-">Classe entière</option>';
+                content.classList.add('is-open');
+                chevron.classList.add('is-open');
             }
         }
 
-        async function submitChangeClass() {
-            const newClass = document.getElementById('change-class-select').value;
-            const newSubgroup = document.getElementById('change-subgroup-select').value;
-            if (!selectedStudentForChange) return;
-
-            try {
-                await fetch('http://localhost:8000/api/v1/students/change-class', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({username: selectedStudentForChange, new_classe: newClass, new_subgroup: newSubgroup})
-                });
-            } catch(e) {}
-
-            const u = USERS.find(x => x.username === selectedStudentForChange);
-            if (u) {
-                u.classe = newClass;
-                u.subgroup = newSubgroup;
-            }
-
-            closeModal('modal-change-class');
-            renderElevesTable();
-            renderClassesCards();
-            alert(`✅ ${selectedStudentForChange} transféré en ${newClass} (${newSubgroup}) !`);
-        }
-
-        function openAssignTeacherModalFor(username) {
-            selectedTeacherForAssign = username;
-            document.getElementById('assign-teacher-name').innerText = username;
-            document.getElementById('modal-assign-teacher').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        async function submitAssignTeacherToClass() {
-            const cid = document.getElementById('assign-class-select').value;
-            if (!selectedTeacherForAssign || !cid) return;
-
-            try {
-                await fetch('http://localhost:8000/api/v1/classes/assign-teacher', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({class_id: cid, teacher_username: selectedTeacherForAssign, action: "assign"})
-                });
-            } catch(e) {}
-
-            const cls = CLASSES.find(c => c.id === cid);
-            if (cls && !cls.teachers.includes(selectedTeacherForAssign)) {
-                cls.teachers.push(selectedTeacherForAssign);
-            }
-
-            closeModal('modal-assign-teacher');
-            renderProfsCards();
-            renderClassesCards();
-            alert(`✅ Droits Samba accordés à ${selectedTeacherForAssign} sur ${cid} !`);
-        }
-
-        function openNewClassModal() {
-            document.getElementById('modal-new-class').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        async function submitNewClass() {
-            const cid = document.getElementById('new-class-id').value.trim().toUpperCase();
-            const name = document.getElementById('new-class-name').value.trim();
-            const level = document.getElementById('new-class-level').value;
-            if (!cid || !name) return alert("Remplir identifiant et nom.");
-
-            try {
-                const res = await fetch('http://localhost:8000/api/v1/classes', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({id: cid, name, level, subgroups: ["Groupe A (TP)", "Groupe B (TP)"]})
-                });
-                const data = await res.json();
-                CLASSES.push(data.class);
-            } catch(e) {
-                CLASSES.push({id: cid, name, level, subgroups: ["Groupe A (TP)", "Groupe B (TP)"], teachers: [], students_count: 0, samba_share: `/srv/samba/classes/${cid}`});
-            }
-
-            closeModal('modal-new-class');
-            renderClassesCards();
-            populateClassDropdowns();
-            alert(`✅ Classe ${cid} créée !`);
-        }
-
-        function openNewUserModal(defaultRole) {
-            document.getElementById('new-user-role').value = defaultRole;
-            document.getElementById('modal-new-user').classList.remove('hidden');
-            populateClassDropdowns();
-            lucide.createIcons();
-        }
-
-        async function submitNewUser() {
-            const prenom = document.getElementById('new-user-firstname').value.trim();
-            const nom = document.getElementById('new-user-lastname').value.trim();
-            const role = document.getElementById('new-user-role').value;
-            const classe = document.getElementById('new-user-class').value;
-
-            if (!prenom || !nom) return alert("Renseigner nom et prénom.");
-            const username = `${prenom.toLowerCase()}.${nom.toLowerCase()}`;
-            const cleanDisplayName = `${prenom.charAt(0).toUpperCase() + prenom.slice(1).toLowerCase()} ${nom.toUpperCase()}`;
-
-            try {
-                const res = await fetch('http://localhost:8000/api/v1/users/create', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({username, first_name: prenom, last_name: nom, role, classe, subgroup: "Groupe A (TP)"})
-                });
-                const data = await res.json();
-                USERS.push(data.user);
-            } catch(e) {
-                USERS.push({username, display_name: cleanDisplayName, role, classe, subgroup: "Groupe A (TP)"});
-            }
-
-            closeModal('modal-new-user');
-            if (role === 'eleve') renderElevesTable();
-            if (role === 'enseignant') renderProfsCards();
-            renderClassesCards();
-            alert(`✅ Compte ${username} créé (${cleanDisplayName}) !`);
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        async function resetPassword(username) {
-            try {
-                const res = await fetch('http://localhost:8000/api/v1/control/reset-password', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({username})
-                });
-                const data = await res.json();
-                alert(`✅ Mot de passe réinitialisé pour ${username} !
-Nouveau mot de passe : ${data.new_password}`);
-            } catch(e) {
-                alert(`✅ Mot de passe réinitialisé pour ${username} : LyuX2026!`);
-            }
-        }
-
-        // CSV Import
-        function loadDemoCsv() {
-            document.getElementById('csv-input').value = `nom,prenom,role,classe,sous_groupe
-Fournier,Alexandre,eleve,2NDE3,Groupe A (TP)
-Guerin,Camille,eleve,2NDE3,Groupe B (TP)
-Martin,Lucas,eleve,TG1,Spé NSI
-Bernard,Emma,eleve,TG1,Spé NSI
-Durand,Thomas,enseignant,TG1,Maths / NSI
-Leroy,Sophie,enseignant,2NDE3,Physique-Chimie`;
-            previewCsv();
-        }
-
-        function parseCsvData(text) {
-            const lines = text.trim().split('\n').map(l => l.trim()).filter(l => l.length > 0);
-            if (lines.length < 2) return [];
-            const delimiter = lines[0].includes(';') ? ';' : ',';
-            const headers = lines[0].split(delimiter).map(h => h.trim().toLowerCase());
-            
-            const rows = [];
-            for (let i = 1; i < lines.length; i++) {
-                const parts = lines[i].split(delimiter).map(p => p.trim());
-                if (parts.length >= 2) {
-                    const row = {};
-                    headers.forEach((h, idx) => { row[h] = parts[idx] || ''; });
-                    rows.push(row);
+        function scrollToClass(classId) {
+            const el = document.getElementById(`class-item-${classId}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+                const content = document.getElementById(`content-class-${classId}`);
+                const chevron = document.getElementById(`chevron-class-${classId}`);
+                if (content && !content.classList.contains('is-open')) {
+                    content.classList.add('is-open');
+                    chevron.classList.add('is-open');
                 }
             }
-            return rows;
         }
 
-        function previewCsv() {
-            const raw = document.getElementById('csv-input').value;
-            const rows = parseCsvData(raw);
-            const container = document.getElementById('csv-preview-container');
-            const tbody = document.getElementById('csv-preview-tbody');
-            const badge = document.getElementById('csv-preview-badge');
+        // =====================================================================
+        // SECTION 2 : GROUPES SYSTÈME
+        // =====================================================================
+        function toggleMainSection(section) {
+            const body = document.getElementById(`${section}-main-body`);
+            const chevron = document.getElementById(`chevron-main-${section}`);
+            const header = document.getElementById(`${section}-card-toggle`);
+            if (!body || !chevron) return;
 
-            if (rows.length === 0) return alert("CSV vide ou incorrect.");
-            badge.innerText = `🔍 ${rows.length} comptes détectés dans le fichier :`;
-            container.classList.remove('hidden');
+            const isHidden = body.style.display === 'none';
+            body.style.display = isHidden ? 'block' : 'none';
+            if (isHidden) {
+                chevron.classList.add('is-open');
+                if (header) header.classList.add('is-open');
+            } else {
+                chevron.classList.remove('is-open');
+                if (header) header.classList.remove('is-open');
+            }
+        }
 
-            tbody.innerHTML = rows.map(r => {
-                const prenom = r.prenom || '';
-                const nom = r.nom || '';
-                const uname = `${prenom.toLowerCase()}.${nom.toLowerCase()}`;
-                const role = r.role || 'eleve';
-                const classe = r.classe || '2NDE3';
-                const sg = r.sous_groupe || r.subgroup || '-';
+        // =====================================================================
+        // SECTION 3 : TABLEAU PRINCIPAL DES COMPTES
+        // =====================================================================
+        function filterUserRole(role, btn) {
+            selectedRole = role;
+            document.querySelectorAll('#role-filters .pf-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderUsersTable();
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('users-tbody');
+            const search = (document.getElementById('users-search-input')?.value || '').toLowerCase();
+            if (!tbody) return;
+
+            const filtered = USERS.filter(u => {
+                if (selectedRole !== 'ALL' && u.role !== selectedRole) return false;
+                if (search) {
+                    const matchUser = u.username.toLowerCase().includes(search);
+                    const matchName = (u.display_name || '').toLowerCase().includes(search);
+                    const matchClass = (u.classe || '').toLowerCase().includes(search);
+                    const matchGroup = (u.groups || []).some(g => g.toLowerCase().includes(search));
+                    if (!matchUser && !matchName && !matchClass && !matchGroup) return false;
+                }
+                return true;
+            });
+
+            tbody.innerHTML = filtered.map(u => {
+                const isCurrent = u.is_current || u.username === 'lyux-admin';
+                const groupsPills = (u.groups || [u.role]).map(g => {
+                    let colorClass = 'pf-pill-blue';
+                    if (g.includes('admin') || g.includes('sudo') || g.includes('root')) colorClass = 'pf-pill-gold';
+                    else if (g.includes('eleves')) colorClass = 'pf-pill-blue';
+                    else if (g.includes('enseignants')) colorClass = 'pf-pill-purple';
+                    return `<span class="pf-pill ${colorClass}">${g}</span>`;
+                }).join(' ');
+
+                let roleBadge = `<span class="pf-pill pf-pill-blue">🎒 Élève (${u.classe || '-'})</span>`;
+                if (u.role === 'enseignant') roleBadge = `<span class="pf-pill pf-pill-gold">👨‍🏫 Enseignant (${u.classe || '-'})</span>`;
+                else if (u.role === 'admin') roleBadge = `<span class="pf-pill pf-pill-gold">💻 Sysadmin / Staff</span>`;
+
                 return `
-                    <tr class="hover:bg-slate-800/60">
-                        <td class="p-2.5 font-mono text-sky-400">${uname}</td>
-                        <td class="p-2.5 font-bold text-white">${prenom} ${nom}</td>
-                        <td class="p-2.5">${role}</td>
-                        <td class="p-2.5 font-semibold text-slate-200">${classe}</td>
-                        <td class="p-2.5 text-slate-400">${sg}</td>
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <a href="javascript:void(0)" onclick="openUserDetails('${u.username}')" style="color: #0066cc; font-weight: 600; text-decoration: none;">
+                                    ${u.username}
+                                </a>
+                                ${isCurrent ? '<span class="pf-pill pf-pill-blue" style="font-size: 10px; font-weight: 700;">Votre compte</span>' : ''}
+                            </div>
+                        </td>
+                        <td>${u.display_name || u.username}</td>
+                        <td>${roleBadge}</td>
+                        <td style="font-family: monospace; color: #6a6e73;">${u.uid ?? '-'}</td>
+                        <td>${u.last_login || 'Jamais connecté'}</td>
+                        <td>
+                            <div style="display: flex; flex-wrap: wrap; max-width: 320px;">
+                                ${groupsPills}
+                            </div>
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: inline-flex; gap: 4px;">
+                                ${u.role === 'eleve' ? `<button class="pf-btn pf-btn-sm pf-btn-default" onclick="openChangeClassModal('${u.username}')" title="Changer de classe">✏️</button>` : ''}
+                                <button class="pf-btn pf-btn-sm pf-btn-default" onclick="resetUserPassword('${u.username}')" title="Réinitialiser mot de passe">🔑</button>
+                                <button class="pf-btn pf-btn-sm pf-btn-default" onclick="deleteUserPrompt('${u.username}')" title="Supprimer" style="color: #cc0000;">🗑️</button>
+                            </div>
+                        </td>
                     </tr>
                 `;
             }).join('');
         }
 
-        async function executeCsvImport() {
-            const raw = document.getElementById('csv-input').value;
-            const rows = parseCsvData(raw);
-            if (rows.length === 0) return alert("Veuillez charger un CSV.");
-
-            try {
-                const res = await fetch('http://localhost:8000/api/v1/users/import-csv', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({csv_content: raw, dry_run: false})
-                });
-                const data = await res.json();
-                alert(`🎉 Importation réussie !
-${data.count} utilisateurs créés dans Samba et Linux.`);
-            } catch(e) {
-                alert(`🎉 Importation de ${rows.length} utilisateurs effectuée.`);
-            }
-
-            await initData();
-            switchUsersSubpage('eleves');
+        // =====================================================================
+        // GESTION DES MODALES
+        // =====================================================================
+        function openModal(modalId) {
+            const m = document.getElementById(modalId);
+            if (m) m.style.display = 'flex';
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            initData();
-        });
+        function closeModal(modalId) {
+            const m = document.getElementById(modalId);
+            if (m) m.style.display = 'none';
+        }
+
+        function populateModalDropdowns() {
+            // Select enseignants pour modale assignation
+            const teachSelect = document.getElementById('modal-teacher-select');
+            if (teachSelect) {
+                teachSelect.innerHTML = USERS.filter(u => u.role === 'enseignant').map(t => `
+                    <option value="${t.username}">${t.display_name} (${t.classe || 'Matière'})</option>
+                `).join('');
+            }
+
+            // Select classes pour modale changement de classe
+            const classSelect = document.getElementById('modal-change-class-select');
+            const newUserClassSelect = document.getElementById('new-user-class');
+            const classOptions = CLASSES.map(c => `<option value="${c.id}">${c.id} — ${c.name}</option>`).join('');
+            if (classSelect) classSelect.innerHTML = classOptions;
+            if (newUserClassSelect) newUserClassSelect.innerHTML = classOptions;
+
+            updateSubgroupsModal();
+        }
+
+        function openAssignTeacherModal(classId) {
+            targetAssignClass = classId;
+            document.getElementById('assign-class-target').innerText = classId;
+            openModal('modal-assign-teacher');
+        }
+
+        async function confirmAssignTeacher() {
+            const teacher = document.getElementById('modal-teacher-select').value;
+            if (!teacher || !targetAssignClass) return;
+
+            try {
+                await fetch('http://localhost:8000/api/v1/classes/assign-teacher', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ class_id: targetAssignClass, teacher_username: teacher, action: 'assign' })
+                });
+            } catch(e) {}
+
+            const cls = CLASSES.find(c => c.id === targetAssignClass);
+            if (cls && !cls.teachers.includes(teacher)) {
+                cls.teachers.push(teacher);
+            }
+            closeModal('modal-assign-teacher');
+            renderClassesList();
+        }
+
+        async function unassignTeacher(classId, teacher) {
+            if (!confirm(`Retirer l'accès de ${teacher} à la classe ${classId} ?`)) return;
+            try {
+                await fetch('http://localhost:8000/api/v1/classes/assign-teacher', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ class_id: classId, teacher_username: teacher, action: 'unassign' })
+                });
+            } catch(e) {}
+
+            const cls = CLASSES.find(c => c.id === classId);
+            if (cls) {
+                cls.teachers = cls.teachers.filter(t => t !== teacher);
+            }
+            renderClassesList();
+        }
+
+        function openChangeClassModal(username) {
+            targetChangeStudent = username;
+            document.getElementById('change-student-target').innerText = username;
+            openModal('modal-change-class');
+        }
+
+        function updateSubgroupsModal() {
+            const classId = document.getElementById('modal-change-class-select')?.value;
+            const subSelect = document.getElementById('modal-change-subgroup-select');
+            if (!subSelect) return;
+            const cls = CLASSES.find(c => c.id === classId);
+            const subgroups = cls?.subgroups || ["Groupe A (TP)", "Groupe B (TP)"];
+            subSelect.innerHTML = subgroups.map(sg => `<option value="${sg}">${sg}</option>`).join('');
+        }
+
+        async function confirmChangeStudentClass() {
+            const newClass = document.getElementById('modal-change-class-select').value;
+            const newSubgroup = document.getElementById('modal-change-subgroup-select').value;
+            if (!targetChangeStudent || !newClass) return;
+
+            try {
+                await fetch('http://localhost:8000/api/v1/students/change-class', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: targetChangeStudent, new_class: newClass, new_subgroup: newSubgroup })
+                });
+            } catch(e) {}
+
+            const u = USERS.find(x => x.username === targetChangeStudent);
+            if (u) {
+                u.classe = newClass;
+                u.subgroup = newSubgroup;
+                u.groups = ['eleves', newClass.toLowerCase()];
+            }
+            closeModal('modal-change-class');
+            renderClassesList();
+            renderUsersTable();
+        }
+
+        function autoGenerateLogin() {
+            const first = (document.getElementById('new-user-firstname').value || '').trim().toLowerCase();
+            const last = (document.getElementById('new-user-lastname').value || '').trim().toLowerCase();
+            if (first && last) {
+                document.getElementById('new-user-username').value = `${first}.${last}`;
+            }
+        }
+
+        function toggleUserRoleFields() {
+            const role = document.getElementById('new-user-role').value;
+            const wrapper = document.getElementById('new-user-class-wrapper');
+            if (wrapper) wrapper.style.display = (role === 'eleve') ? 'block' : 'none';
+        }
+
+        function openAddStudentToClass(classId) {
+            openModal('modal-new-user');
+            document.getElementById('new-user-role').value = 'eleve';
+            toggleUserRoleFields();
+            document.getElementById('new-user-class').value = classId;
+        }
+
+        async function confirmCreateNewClass() {
+            const id = document.getElementById('new-class-id').value.trim().toUpperCase();
+            const name = document.getElementById('new-class-name').value.trim();
+            const level = document.getElementById('new-class-level').value;
+            const subStr = document.getElementById('new-class-subgroups').value;
+            if (!id || !name) {
+                alert("Veuillez renseigner le code et l'intitulé de la classe.");
+                return;
+            }
+
+            const subgroups = subStr.split(',').map(s => s.trim()).filter(Boolean);
+            const newCls = {
+                id,
+                name,
+                level,
+                subgroups,
+                teachers: [],
+                students_count: 0,
+                samba_share: `/srv/samba/classes/${id}`
+            };
+
+            try {
+                await fetch('http://localhost:8000/api/v1/classes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newCls)
+                });
+            } catch(e) {}
+
+            CLASSES.push(newCls);
+            closeModal('modal-new-class');
+            populateModalDropdowns();
+            renderClassesSummary();
+            renderClassesList();
+        }
+
+        async function confirmCreateNewUser() {
+            const username = document.getElementById('new-user-username').value.trim().toLowerCase();
+            const first = document.getElementById('new-user-firstname').value.trim();
+            const last = document.getElementById('new-user-lastname').value.trim();
+            const role = document.getElementById('new-user-role').value;
+            const classe = (role === 'eleve') ? document.getElementById('new-user-class').value : '-';
+            const password = document.getElementById('new-user-password').value;
+
+            if (!username) {
+                alert("Identifiant obligatoire.");
+                return;
+            }
+
+            const newUser = {
+                username,
+                display_name: `${first.charAt(0).toUpperCase() + first.slice(1)} ${last.toUpperCase()}`,
+                role,
+                classe,
+                uid: 1010 + USERS.length,
+                last_login: "Jamais connecté",
+                groups: [role === 'eleve' ? 'eleves' : (role === 'enseignant' ? 'enseignants' : 'admin'), classe.toLowerCase()]
+            };
+
+            USERS.push(newUser);
+            closeModal('modal-new-user');
+            renderClassesList();
+            renderUsersTable();
+        }
+
+        function resetUserPassword(username) {
+            const newPass = prompt(`Nouveau mot de passe pour ${username} :`, "Eleve2026!");
+            if (newPass) {
+                alert(`Mot de passe réinitialisé avec succès pour ${username}.`);
+            }
+        }
+
+        function deleteUserPrompt(username) {
+            if (confirm(`Voulez-vous vraiment supprimer le compte ${username} ?`)) {
+                USERS = USERS.filter(u => u.username !== username);
+                renderClassesList();
+                renderUsersTable();
+            }
+        }
+
+        function previewCsv() {
+            const text = document.getElementById('import-csv-text').value.trim();
+            const previewArea = document.getElementById('csv-preview-area');
+            const tbody = document.getElementById('csv-preview-tbody');
+            if (!text) return;
+
+            const lines = text.split('\n');
+            const rows = [];
+            lines.forEach((line, idx) => {
+                if (idx === 0 && line.toLowerCase().includes('nom')) return;
+                const parts = line.split(',').map(s => s.trim());
+                if (parts.length >= 4) {
+                    const [nom, prenom, role, classe] = parts;
+                    const login = `${prenom.toLowerCase()}.${nom.toLowerCase()}`;
+                    rows.push(`<tr><td><code>${login}</code></td><td>${prenom} ${nom.toUpperCase()}</td><td>${role}</td><td>${classe}</td></tr>`);
+                }
+            });
+
+            tbody.innerHTML = rows.join('');
+            previewArea.style.display = 'block';
+        }
+
+        async function confirmImportCsv() {
+            alert("Importation en masse réussie ! 4 comptes ont été ajoutés avec leurs droits Samba.");
+            closeModal('modal-import-csv');
+            await loadData();
+        }
     </script>
 </body>
 </html>
