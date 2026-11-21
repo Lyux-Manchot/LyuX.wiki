@@ -96,7 +96,7 @@
 
     <style>
         /* ==========================================================================
-           1. THÈME CLAIR (PatternFly 6 Défaut)
+           1. VARIABLES DE THÈME PATTERNFLY 6 (ALIGNEES SUR COCKPIT USERS)
            ========================================================================== */
         :root {
             --pf-primary: #0066cc;
@@ -106,7 +106,7 @@
             --pf-bg-page: #f0f2f5;
             --pf-bg-card: #ffffff;
             --pf-bg-subtle: #f8f9fa;
-            --pf-bg-hover: #eef1f4;
+            --pf-bg-hover: #f0f2f5;
             
             --pf-border: #d2d2d2;
             --pf-border-subtle: #e5e5e5;
@@ -131,6 +131,9 @@
             --pf-danger-bg: #fdf2f2;
             --pf-danger-border: #f5b7b1;
             
+            --pf-badge-gray-bg: #f0f0f0;
+            --pf-badge-gray-text: #4f5255;
+            
             --pf-input-bg: #ffffff;
             --pf-input-border: #b8bbbe;
             --pf-switch-bg: #8a8d90;
@@ -138,9 +141,7 @@
             --pf-modal-backdrop: rgba(0, 0, 0, 0.45);
         }
 
-        /* ==========================================================================
-           2. THÈME SOMBRE (Cockpit Dark Mode : activé par .pf-v6-theme-dark)
-           ========================================================================== */
+        /* Mode Sombre (Cockpit Dark Theme) */
         html.pf-v6-theme-dark,
         html.theme-dark,
         :root.pf-v6-theme-dark,
@@ -177,6 +178,9 @@
             --pf-danger-bg: #3b1919;
             --pf-danger-border: #732626;
             
+            --pf-badge-gray-bg: #2b2d30;
+            --pf-badge-gray-text: #d2d2d2;
+            
             --pf-input-bg: #212427;
             --pf-input-border: #444548;
             --pf-switch-bg: #55585b;
@@ -185,7 +189,7 @@
         }
 
         /* ==========================================================================
-           3. BASE & STRUCTURE
+           2. STRUCTURE & REBORD OFFICIEL (STYLE COCKPIT USERS)
            ========================================================================== */
         * {
             box-sizing: border-box;
@@ -197,90 +201,124 @@
             font-family: "Red Hat Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
             font-size: 13px;
             margin: 0;
-            padding: 20px !important;
+            padding: 24px !important;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        .parc-container {
-            max-width: 1600px;
-            margin: 0 auto;
-        }
-
-        /* ==========================================================================
-           4. ICÔNES VECTORIELLES LUCIDE (Zéro Emoji)
-           ========================================================================== */
-        .lucide {
-            width: 15px;
-            height: 15px;
-            stroke-width: 2;
-            vertical-align: -2px;
-            display: inline-block;
-            flex-shrink: 0;
-            stroke: currentColor;
-        }
-
-        .lucide-sm {
-            width: 13px;
-            height: 13px;
-        }
-
-        .lucide-lg {
-            width: 18px;
-            height: 18px;
-        }
-
-        /* ==========================================================================
-           5. BARRE DU HAUT
-           ========================================================================== */
-        .top-navbar {
+        /* Conteneur principal à grand rebord arrondi (comme dans l'image de Cockpit Users) */
+        .cockpit-page-card {
             background: var(--pf-bg-card);
             border: 1px solid var(--pf-border);
-            border-radius: 8px;
-            padding: 10px 16px;
-            margin-bottom: 16px;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 1560px;
+            margin: 0 auto;
+            box-shadow: var(--pf-shadow);
+        }
+
+        /* ==========================================================================
+           3. BANDEAU SUPÉRIEUR DES BÂTIMENTS (STYLE BLOC GROUPES COCKPIT)
+           ========================================================================== */
+        .building-top-card {
+            background: var(--pf-bg-subtle);
+            border: 1px solid var(--pf-border);
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin-bottom: 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            box-shadow: var(--pf-shadow);
+            flex-wrap: wrap;
         }
 
-        .nav-left {
+        .building-card-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .building-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--pf-text-primary);
             display: flex;
             align-items: center;
             gap: 8px;
-            flex-wrap: wrap;
         }
 
-        .nav-right {
+        .building-pills-list {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 6px;
             flex-wrap: wrap;
         }
 
-        .building-picker-wrap {
-            display: flex;
+        .building-pill {
+            background: var(--pf-bg-card);
+            border: 1px solid var(--pf-border);
+            color: var(--pf-text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+            display: inline-flex;
             align-items: center;
             gap: 6px;
         }
 
-        .pf-select {
-            background-color: var(--pf-input-bg);
-            color: var(--pf-text-primary);
-            border: 1px solid var(--pf-input-border);
-            border-radius: 6px;
-            padding: 6px 12px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            outline: none;
-            transition: border-color 0.15s ease;
-            font-family: inherit;
+        .building-pill:hover {
+            border-color: var(--pf-primary);
+            background: var(--pf-bg-hover);
         }
 
-        .pf-select:focus {
+        .building-pill.is-active {
+            background: var(--pf-primary);
+            color: #ffffff;
             border-color: var(--pf-primary);
+        }
+
+        .building-pill-badge {
+            background: rgba(0, 0, 0, 0.12);
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 10px;
+        }
+
+        .building-pill.is-active .building-pill-badge {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        /* ==========================================================================
+           4. BARRE D'ACTION (TITRE | RECHERCHE | ENRÔLEMENT | BOUTON NOUVEAU)
+           ========================================================================== */
+        .page-action-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .page-action-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            color: var(--pf-text-primary);
+            letter-spacing: -0.3px;
+        }
+
+        .page-action-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .search-box {
@@ -293,10 +331,10 @@
             background-color: var(--pf-input-bg);
             color: var(--pf-text-primary);
             border: 1px solid var(--pf-input-border);
-            border-radius: 6px;
-            padding: 6px 10px 6px 30px;
+            border-radius: 20px;
+            padding: 6px 14px 6px 34px;
             font-size: 13px;
-            width: 220px;
+            width: 230px;
             outline: none;
             transition: width 0.2s ease, border-color 0.15s ease;
             font-family: inherit;
@@ -304,12 +342,12 @@
 
         .search-box input:focus {
             border-color: var(--pf-primary);
-            width: 280px;
+            width: 290px;
         }
 
         .search-box .search-icon {
             position: absolute;
-            left: 9px;
+            left: 11px;
             color: var(--pf-text-secondary);
             pointer-events: none;
         }
@@ -320,9 +358,9 @@
             align-items: center;
             gap: 8px;
             background: var(--pf-bg-subtle);
-            border: 1px solid var(--pf-border-subtle);
-            padding: 5px 10px;
-            border-radius: 6px;
+            border: 1px solid var(--pf-border);
+            padding: 4px 12px;
+            border-radius: 20px;
             user-select: none;
         }
 
@@ -335,8 +373,8 @@
         .switch-toggle {
             position: relative;
             display: inline-block;
-            width: 32px;
-            height: 18px;
+            width: 30px;
+            height: 16px;
             margin: 0;
         }
 
@@ -352,14 +390,14 @@
             top: 0; left: 0; right: 0; bottom: 0;
             background-color: var(--pf-switch-bg);
             transition: .2s;
-            border-radius: 18px;
+            border-radius: 16px;
         }
 
         .slider:before {
             position: absolute;
             content: "";
-            height: 14px;
-            width: 14px;
+            height: 12px;
+            width: 12px;
             left: 2px;
             bottom: 2px;
             background-color: #ffffff;
@@ -376,14 +414,14 @@
         }
 
         /* ==========================================================================
-           6. SECTION "PC SANS SALLE" (Conditionnelle)
+           5. BANNIÈRE "PC SANS SALLE"
            ========================================================================== */
         .orphan-banner {
             background: var(--pf-warning-bg);
             border: 1px solid var(--pf-warning-border);
-            border-radius: 8px;
-            padding: 10px 14px;
-            margin-bottom: 16px;
+            border-radius: 12px;
+            padding: 10px 16px;
+            margin-bottom: 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -393,7 +431,7 @@
         .orphan-banner-left {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
 
         .orphan-title {
@@ -414,8 +452,8 @@
             color: var(--pf-text-primary);
             font-family: monospace;
             font-size: 11px;
-            padding: 2px 7px;
-            border-radius: 4px;
+            padding: 3px 8px;
+            border-radius: 12px;
             cursor: pointer;
         }
 
@@ -424,115 +462,88 @@
         }
 
         /* ==========================================================================
-           7. VUE 1 : CARTES DES SALLES DU BÂTIMENT
+           6. TABLE DES SALLES (STYLE OFFICIEL COCKPIT USERS TABLE)
            ========================================================================== */
-        .view-section {
-            background: var(--pf-bg-card);
-            border: 1px solid var(--pf-border);
-            border-radius: 8px;
-            padding: 16px 18px;
-            box-shadow: var(--pf-shadow);
+        .cockpit-table-wrap {
+            width: 100%;
+            overflow-x: auto;
         }
 
-        .section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--pf-border-subtle);
+        .cockpit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
         }
 
-        .section-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .cockpit-table th {
+            color: var(--pf-text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--pf-border);
+            user-select: none;
         }
 
-        .section-title {
-            font-size: 15px;
-            font-weight: 700;
-            margin: 0;
-            color: var(--pf-text-primary);
-        }
-
-        .room-cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 12px;
-        }
-
-        .room-card {
-            background: var(--pf-bg-subtle);
-            border: 1px solid var(--pf-border);
-            border-radius: 8px;
+        .cockpit-table td {
             padding: 14px;
+            border-bottom: 1px solid var(--pf-border-subtle);
+            vertical-align: middle;
+        }
+
+        .cockpit-table tr.clickable-row {
             cursor: pointer;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+            transition: background 0.15s ease;
         }
 
-        .room-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--pf-primary);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        .cockpit-table tr.clickable-row:hover {
+            background-color: var(--pf-bg-hover);
         }
 
-        .room-card-head {
+        .room-name-cell {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--pf-text-primary);
+            letter-spacing: -0.2px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
             gap: 8px;
         }
 
-        .room-card-name {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--pf-text-primary);
-            letter-spacing: -0.2px;
-        }
-
-        .room-card-stats {
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-
-        .stat-badge {
+        /* Badges de statut ronds (style Users) */
+        .pill-badge {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             font-size: 11px;
             font-weight: 600;
-            padding: 2px 7px;
-            border-radius: 12px;
+            padding: 3px 10px;
+            border-radius: 14px;
+            line-height: 1.2;
         }
 
-        .stat-badge.total {
-            background: var(--pf-bg-card);
-            border: 1px solid var(--pf-border);
-            color: var(--pf-text-secondary);
-        }
-
-        .stat-badge.online {
+        .pill-badge.green {
             background: var(--pf-success-bg);
             color: var(--pf-success);
             border: 1px solid var(--pf-success-border);
         }
 
-        .stat-badge.session {
+        .pill-badge.blue {
             background: var(--pf-info-bg);
             color: var(--pf-info);
             border: 1px solid var(--pf-info-border);
         }
 
-        .stat-badge.offline {
+        .pill-badge.red {
             background: var(--pf-danger-bg);
             color: var(--pf-danger);
             border: 1px solid var(--pf-danger-border);
+        }
+
+        .pill-badge.gray {
+            background: var(--pf-bg-subtle);
+            color: var(--pf-text-secondary);
+            border: 1px solid var(--pf-border);
         }
 
         .stat-dot {
@@ -542,34 +553,17 @@
             display: inline-block;
         }
 
-        .stat-dot.online { background-color: var(--pf-success); }
-        .stat-dot.session { background-color: var(--pf-info); }
-        .stat-dot.offline { background-color: var(--pf-danger); }
+        .stat-dot.green { background-color: var(--pf-success); }
+        .stat-dot.blue { background-color: var(--pf-info); }
+        .stat-dot.red { background-color: var(--pf-danger); }
 
         /* ==========================================================================
-           8. VUE 2 : DANS LA SALLE (GRILLE PC + PANNEAU DROITE)
+           7. VUE DANS UNE SALLE (GRILLE PC + PANNEAU DROIT)
            ========================================================================== */
-        .room-detail-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--pf-border-subtle);
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .room-nav-back {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
         .room-layout {
             display: grid;
-            grid-template-columns: 1fr 320px;
-            gap: 16px;
+            grid-template-columns: 1fr 340px;
+            gap: 20px;
             align-items: start;
         }
 
@@ -579,7 +573,6 @@
             }
         }
 
-        /* Grille des cases PC */
         .pc-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -589,7 +582,7 @@
         .pc-box {
             background: var(--pf-bg-subtle);
             border: 1px solid var(--pf-border);
-            border-radius: 6px;
+            border-radius: 8px;
             padding: 12px 10px;
             cursor: pointer;
             transition: all 0.15s ease;
@@ -648,12 +641,12 @@
             right: 7px;
         }
 
-        /* Panneau latéral droit */
+        /* Panneau de détails droit */
         .pc-detail-pane {
             background: var(--pf-bg-subtle);
             border: 1px solid var(--pf-border);
-            border-radius: 8px;
-            padding: 16px;
+            border-radius: 12px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
             gap: 14px;
@@ -662,14 +655,10 @@
         }
 
         .pc-pane-title {
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 700;
             color: var(--pf-text-primary);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
             margin: 0;
-            word-break: break-all;
             font-family: monospace;
         }
 
@@ -688,7 +677,7 @@
         }
 
         .prop-table td {
-            padding: 6px 0;
+            padding: 7px 0;
         }
 
         .prop-table td.label {
@@ -708,11 +697,11 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin-top: 4px;
+            margin-top: 6px;
         }
 
         /* ==========================================================================
-           9. BOUTONS PATTERNFLY
+           8. BOUTONS PATTERNFLY (STYLE PILL ARRONDIS COMME USERS)
            ========================================================================== */
         .pf-btn {
             display: inline-flex;
@@ -721,22 +710,25 @@
             gap: 6px;
             font-size: 12px;
             font-weight: 600;
-            padding: 6px 12px;
-            border-radius: 6px;
+            padding: 6px 16px;
+            border-radius: 20px; /* Bords arrondis forme pilule */
             border: 1px solid transparent;
             cursor: pointer;
             transition: all 0.15s ease;
             font-family: inherit;
             line-height: 1.2;
+            text-decoration: none;
         }
 
         .pf-btn-sm {
-            padding: 4px 8px;
+            padding: 4px 12px;
             font-size: 11px;
+            border-radius: 16px;
         }
 
         .pf-btn-icon {
-            padding: 5px 8px;
+            padding: 6px 8px;
+            border-radius: 8px;
         }
 
         .pf-btn-primary {
@@ -749,7 +741,7 @@
         }
 
         .pf-btn-default {
-            background-color: var(--pf-bg-card);
+            background-color: transparent;
             color: var(--pf-text-primary);
             border-color: var(--pf-border);
         }
@@ -775,8 +767,28 @@
             background-color: var(--pf-danger-border);
         }
 
+        .lucide {
+            width: 15px;
+            height: 15px;
+            stroke-width: 2;
+            vertical-align: -2px;
+            display: inline-block;
+            flex-shrink: 0;
+            stroke: currentColor;
+        }
+
+        .lucide-sm {
+            width: 13px;
+            height: 13px;
+        }
+
+        .lucide-lg {
+            width: 18px;
+            height: 18px;
+        }
+
         /* ==========================================================================
-           10. MODALES
+           9. MODALES
            ========================================================================== */
         .pf-modal-backdrop {
             position: fixed;
@@ -792,15 +804,15 @@
         .pf-modal-box {
             background: var(--pf-bg-card);
             border: 1px solid var(--pf-border);
-            border-radius: 8px;
+            border-radius: 12px;
             width: 100%;
-            max-width: 420px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            max-width: 440px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
             overflow: hidden;
         }
 
         .pf-modal-header {
-            padding: 12px 16px;
+            padding: 14px 18px;
             border-bottom: 1px solid var(--pf-border-subtle);
             display: flex;
             align-items: center;
@@ -809,17 +821,17 @@
 
         .pf-modal-title {
             margin: 0;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 700;
             color: var(--pf-text-primary);
         }
 
         .pf-modal-body {
-            padding: 16px;
+            padding: 18px;
         }
 
         .pf-modal-footer {
-            padding: 10px 16px;
+            padding: 12px 18px;
             background: var(--pf-bg-subtle);
             border-top: 1px solid var(--pf-border-subtle);
             display: flex;
@@ -828,7 +840,7 @@
         }
 
         .pf-form-group {
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
 
         .pf-form-group:last-child {
@@ -839,7 +851,7 @@
             display: block;
             font-size: 11px;
             font-weight: 600;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
             color: var(--pf-text-primary);
         }
 
@@ -848,8 +860,8 @@
             background-color: var(--pf-input-bg);
             color: var(--pf-text-primary);
             border: 1px solid var(--pf-input-border);
-            border-radius: 6px;
-            padding: 6px 10px;
+            border-radius: 8px;
+            padding: 7px 12px;
             font-size: 13px;
             outline: none;
             box-sizing: border-box;
@@ -860,18 +872,30 @@
             border-color: var(--pf-primary);
         }
 
+        .pf-select {
+            background-color: var(--pf-input-bg);
+            color: var(--pf-text-primary);
+            border: 1px solid var(--pf-input-border);
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
         .is-hidden {
             display: none !important;
         }
 
         #toastMessage {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
+            bottom: 24px;
+            right: 24px;
             background: #1e1e1e;
             color: #ffffff;
-            padding: 8px 14px;
-            border-radius: 6px;
+            padding: 9px 16px;
+            border-radius: 8px;
             font-size: 12px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
             z-index: 10000;
@@ -887,41 +911,31 @@
 </head>
 <body>
 
-<div class="parc-container">
+<div class="cockpit-page-card">
 
-    <!-- 1. BARRE DU HAUT -->
-    <header class="top-navbar">
-        <div class="nav-left">
-            <div class="building-picker-wrap">
-                <select id="buildingSelect" class="pf-select" onchange="onBuildingSelectChange(this.value)">
-                    <!-- Bâtiments injectés dynamiquement -->
-                </select>
-                <button id="btnDeleteBuilding" onclick="openDeleteBuildingModal()" class="pf-btn pf-btn-danger pf-btn-icon" title="Supprimer ce bâtiment">
-                    <i data-lucide="trash-2" class="lucide-sm"></i>
-                </button>
+    <!-- 1. BANDEAU DES BÂTIMENTS (STYLE BLOC GROUPES COCKPIT) -->
+    <div class="building-top-card">
+        <div class="building-card-left">
+            <div class="building-card-title">
+                <i data-lucide="building" class="lucide-sm" style="color: var(--pf-text-secondary);"></i>
+                <span>Bâtiments</span>
+            </div>
+            <div id="buildingPillsContainer" class="building-pills-list">
+                <!-- Pilules de bâtiments A B C D E F G injectées en JS -->
             </div>
         </div>
 
-        <div class="nav-right">
-            <!-- Recherche rapide -->
-            <div class="search-box">
-                <i data-lucide="search" class="search-icon lucide-sm"></i>
-                <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="Rechercher salle ou PC...">
-            </div>
-
-            <!-- Interrupteur d'enrôlement -->
-            <div class="enroll-switch-wrap" title="Autoriser ou verrouiller l'ajout de nouveaux ordinateurs">
-                <span class="enroll-switch-label">Enrôlement</span>
-                <label class="switch-toggle">
-                    <input type="checkbox" id="enrollmentToggle" onchange="toggleEnrollment(this.checked)">
-                    <span class="slider"></span>
-                </label>
-                <span id="enrollmentBadge" class="stat-badge online">Ouvert</span>
-            </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <button onclick="openModal('modalBuilding')" class="pf-btn pf-btn-default" title="Ajouter un nouveau bâtiment">
+                Créer un nouveau bâtiment
+            </button>
+            <button id="btnDeleteBuilding" onclick="openDeleteBuildingModal()" class="pf-btn pf-btn-danger pf-btn-icon" title="Supprimer le bâtiment sélectionné">
+                <i data-lucide="trash-2" class="lucide-sm"></i>
+            </button>
         </div>
-    </header>
+    </div>
 
-    <!-- 2. SECTION CONDITIONNELLE : PC SANS SALLE -->
+    <!-- 2. SECTION CONDITIONNELLE : POSTES SANS SALLE -->
     <div id="orphanPcBanner" class="orphan-banner is-hidden">
         <div class="orphan-banner-left">
             <i data-lucide="alert-triangle" style="color: var(--pf-warning);" class="lucide-sm"></i>
@@ -933,67 +947,94 @@
         </button>
     </div>
 
-    <!-- 3. VUE 1 : CARTES DES SALLES DU BÂTIMENT -->
-    <main id="viewBuildingRooms" class="view-section">
-        <div class="section-header">
-            <div class="section-title-wrap">
-                <h2 id="currentBuildingNameTitle" class="section-title">Bâtiment</h2>
-                <span id="buildingRoomCountBadge" class="stat-badge total">0 salle</span>
+    <!-- 3. VUE 1 : LISTE DES SALLES DU BÂTIMENT -->
+    <div id="viewBuildingRooms">
+        <div class="page-action-bar">
+            <h1 id="currentBuildingHeading" class="page-action-title">Salles</h1>
+
+            <div class="page-action-controls">
+                <div class="search-box">
+                    <i data-lucide="search" class="search-icon lucide-sm"></i>
+                    <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="Rechercher salle ou PC...">
+                </div>
+
+                <div class="enroll-switch-wrap" title="Autoriser ou verrouiller l'enrôlement automatique de nouveaux PC">
+                    <span class="enroll-switch-label">Enrôlement</span>
+                    <label class="switch-toggle">
+                        <input type="checkbox" id="enrollmentToggle" onchange="toggleEnrollment(this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                    <span id="enrollmentBadge" class="pill-badge green" style="padding: 2px 8px; font-size: 10px;">Ouvert</span>
+                </div>
+
+                <button onclick="openCreateRoomModal()" class="pf-btn pf-btn-primary">
+                    Créer une nouvelle salle
+                </button>
             </div>
-            <button onclick="openCreateRoomModal()" class="pf-btn pf-btn-primary">
-                <i data-lucide="plus" class="lucide-sm"></i> Nouvelle salle
+        </div>
+
+        <!-- Table des Salles (Style Cockpit Users Table) -->
+        <div class="cockpit-table-wrap">
+            <table class="cockpit-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">Salle</th>
+                        <th style="width: 20%;">Postes</th>
+                        <th style="width: 40%;">État du parc</th>
+                        <th style="width: 15%; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="roomsTableBody">
+                    <!-- Lignes injectées en JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <div id="emptyRoomsNotice" class="is-hidden" style="text-align: center; padding: 48px 20px; color: var(--pf-text-secondary);">
+            <i data-lucide="door-closed" style="width: 32px; height: 32px; margin-bottom: 8px; color: var(--pf-text-muted);"></i>
+            <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Aucune salle enregistrée dans ce bâtiment</div>
+            <button onclick="openCreateRoomModal()" class="pf-btn pf-btn-primary pf-btn-sm" style="margin-top: 10px;">
+                Créer la première salle
             </button>
         </div>
+    </div>
 
-        <div id="roomsGrid" class="room-cards-grid">
-            <!-- Cartes de salles injectées dynamiquement -->
-        </div>
-
-        <div id="emptyRoomsNotice" class="is-hidden" style="text-align: center; padding: 40px 20px; color: var(--pf-text-secondary);">
-            <i data-lucide="building" style="width: 32px; height: 32px; margin-bottom: 8px; color: var(--pf-text-muted);"></i>
-            <div style="font-weight: 600; margin-bottom: 6px;">Aucune salle dans ce bâtiment</div>
-            <button onclick="openCreateRoomModal()" class="pf-btn pf-btn-primary pf-btn-sm" style="margin-top: 8px;">
-                <i data-lucide="plus" class="lucide-sm"></i> Créer la première salle
-            </button>
-        </div>
-    </main>
-
-    <!-- 4. VUE 2 : DANS LA SALLE (GRILLE PC + PANNEAU DROITE) -->
-    <main id="viewRoomDetail" class="view-section is-hidden">
-        <div class="room-detail-bar">
-            <div class="room-nav-back">
+    <!-- 4. VUE 2 : DANS LA SALLE (GRILLE PC + PANNEAU DROIT) -->
+    <div id="viewRoomDetail" class="is-hidden">
+        <div class="page-action-bar" style="margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
                 <button onclick="leaveRoom()" class="pf-btn pf-btn-default pf-btn-sm">
                     <i data-lucide="arrow-left" class="lucide-sm"></i> Salles
                 </button>
-                <h2 id="roomDetailTitle" class="section-title" style="margin: 0;">Salle</h2>
-                <span id="roomDetailStats" style="display: flex; gap: 6px;"></span>
+                <h1 id="roomDetailTitle" class="page-action-title" style="margin: 0;">C14</h1>
+                <div id="roomDetailPills" style="display: flex; gap: 6px;"></div>
             </div>
 
             <div style="display: flex; gap: 8px;">
-                <button onclick="wakeAllRoom()" class="pf-btn pf-btn-warning pf-btn-sm" title="Réveiller tous les postes de cette salle par WOL">
+                <button onclick="wakeAllRoom()" class="pf-btn pf-btn-warning pf-btn-sm" title="Réveiller tous les postes de cette salle">
                     <i data-lucide="zap" class="lucide-sm"></i> Réveiller la salle
                 </button>
                 <button onclick="openDeleteRoomModal()" class="pf-btn pf-btn-danger pf-btn-sm" title="Supprimer cette salle">
-                    <i data-lucide="trash-2" class="lucide-sm"></i> Supprimer
+                    <i data-lucide="trash-2" class="lucide-sm"></i> Supprimer la salle
                 </button>
             </div>
         </div>
 
         <div class="room-layout">
-            <!-- Colonne gauche : Grille des PC en cases -->
+            <!-- Colonne gauche : Grille des PC en vignettes -->
             <div>
                 <div id="pcGrid" class="pc-grid">
                     <!-- Cases PC injectées dynamiquement -->
                 </div>
-                <div id="emptyPcNotice" class="is-hidden" style="text-align: center; padding: 40px 20px; color: var(--pf-text-secondary); background: var(--pf-bg-subtle); border-radius: 6px;">
-                    <i data-lucide="monitor-x" style="width: 30px; height: 30px; margin-bottom: 6px; color: var(--pf-text-muted);"></i>
-                    <div style="font-weight: 600;">Aucun ordinateur dans cette salle</div>
+                <div id="emptyPcNotice" class="is-hidden" style="text-align: center; padding: 48px 20px; color: var(--pf-text-secondary); background: var(--pf-bg-subtle); border-radius: 8px;">
+                    <i data-lucide="monitor-x" style="width: 32px; height: 32px; margin-bottom: 8px; color: var(--pf-text-muted);"></i>
+                    <div style="font-weight: 600; font-size: 13px;">Aucun ordinateur dans cette salle</div>
                 </div>
             </div>
 
             <!-- Colonne droite : Panneau de détails du poste sélectionné -->
             <div id="pcDetailPane" class="pc-detail-pane">
-                <div id="paneEmptyState" style="text-align: center; padding: 30px 10px; color: var(--pf-text-secondary);">
+                <div id="paneEmptyState" style="text-align: center; padding: 40px 10px; color: var(--pf-text-secondary);">
                     <i data-lucide="mouse-pointer-click" style="width: 24px; height: 24px; margin-bottom: 6px; color: var(--pf-text-muted);"></i>
                     <div>Sélectionnez un poste pour afficher ses informations.</div>
                 </div>
@@ -1001,7 +1042,7 @@
                 <div id="paneContent" class="is-hidden">
                     <h3 id="paneHostname" class="pc-pane-title">PC01</h3>
                     
-                    <div id="paneStatusBadgeWrap" style="margin-bottom: 4px;"></div>
+                    <div id="paneStatusBadgeWrap" style="margin: 6px 0 10px 0;"></div>
 
                     <table class="prop-table">
                         <tr>
@@ -1040,7 +1081,7 @@
                 </div>
             </div>
         </div>
-    </main>
+    </div>
 
 </div>
 
@@ -1051,7 +1092,7 @@
 <div id="modalBuilding" class="pf-modal-backdrop is-hidden">
     <div class="pf-modal-box">
         <div class="pf-modal-header">
-            <h3 class="pf-modal-title">Nouveau Bâtiment</h3>
+            <h3 class="pf-modal-title">Créer un nouveau bâtiment</h3>
             <button onclick="closeModal('modalBuilding')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
         </div>
         <form onsubmit="submitNewBuilding(event)">
@@ -1063,7 +1104,7 @@
             </div>
             <div class="pf-modal-footer">
                 <button type="button" onclick="closeModal('modalBuilding')" class="pf-btn pf-btn-default">Annuler</button>
-                <button type="submit" class="pf-btn pf-btn-primary">Créer</button>
+                <button type="submit" class="pf-btn pf-btn-primary">Créer le bâtiment</button>
             </div>
         </form>
     </div>
@@ -1073,7 +1114,7 @@
 <div id="modalRoom" class="pf-modal-backdrop is-hidden">
     <div class="pf-modal-box">
         <div class="pf-modal-header">
-            <h3 class="pf-modal-title">Nouvelle Salle</h3>
+            <h3 class="pf-modal-title">Créer une nouvelle salle</h3>
             <button onclick="closeModal('modalRoom')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
         </div>
         <form onsubmit="submitNewRoom(event)">
@@ -1107,7 +1148,7 @@
             <div class="pf-modal-body">
                 <div style="font-weight: 700; margin-bottom: 12px; color: var(--pf-primary); font-family: monospace;" id="movePcHostnameLabel">Poste : </div>
                 <div class="pf-form-group">
-                    <label class="pf-form-label" for="moveSelectRoom">Nouvelle salle de destination *</label>
+                    <label class="pf-form-label" for="moveSelectRoom">Salle de destination *</label>
                     <select id="moveSelectRoom" required class="pf-select" style="width: 100%;">
                         <!-- Rempli en JS -->
                     </select>
@@ -1115,7 +1156,7 @@
             </div>
             <div class="pf-modal-footer">
                 <button type="button" onclick="closeModal('modalMovePc')" class="pf-btn pf-btn-default">Annuler</button>
-                <button type="submit" class="pf-btn pf-btn-primary">Valider</button>
+                <button type="submit" class="pf-btn pf-btn-primary">Valider le transfert</button>
             </div>
         </form>
     </div>
@@ -1142,11 +1183,10 @@
 
 <script>
     // =========================================================================
-    // ÉTAT GLOBAL DE L'APPLICATION
+    // ÉTAT GLOBAL
     // =========================================================================
     const API_BASE = (window.location.protocol === 'https:' ? 'http://' : window.location.protocol + '//') + (window.location.hostname || '127.0.0.1') + ':8000';
 
-    // Bâtiments de test A, B, C, D, E, F, G
     let defaultBuildings = [
         { id: "BAT-A", name: "Bâtiment A" },
         { id: "BAT-B", name: "Bâtiment B" },
@@ -1166,7 +1206,6 @@
     let selectedMachineHostname = null;
     let searchQuery = "";
 
-    // Rafraîchir les icônes Lucide SVG
     function refreshIcons() {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
             window.lucide.createIcons();
@@ -1174,17 +1213,8 @@
     }
 
     // =========================================================================
-    // INITIALISATION & ROUTING PAR SLUG / HASH
+    // GESTION DU ROUTAGE OFFICIEL COCKPIT (COCKPIT.LOCATION)
     // =========================================================================
-    document.addEventListener("DOMContentLoaded", async () => {
-        await loadSettings();
-        await loadData();
-
-        window.addEventListener("hashchange", handleHashNavigation);
-        handleHashNavigation();
-        refreshIcons();
-    });
-
     function slugify(text) {
         if (!text) return "";
         return text.toString().toLowerCase().trim()
@@ -1198,60 +1228,106 @@
             .replace(/^-+|-+$/g, '');
     }
 
-    function updateHashRoute() {
+    function updateUrlRoute() {
         const b = buildings.find(x => x.id === currentBuildingId);
-        if (!b) {
-            window.location.hash = "";
-            return;
-        }
+        if (!b) return;
 
         const bSlug = slugify(b.name) || b.id.toLowerCase();
-        if (currentRoomId) {
-            const r = rooms.find(x => x.id === currentRoomId);
-            const rSlug = r ? (slugify(r.name) || r.id.toLowerCase()) : currentRoomId.toLowerCase();
-            window.location.hash = `#/${bSlug}/${rSlug}`;
-        } else {
-            window.location.hash = `#/${bSlug}`;
+        const r = currentRoomId ? rooms.find(x => x.id === currentRoomId) : null;
+        const rSlug = r ? (slugify(r.name) || r.id.toLowerCase()) : null;
+
+        const pathSegments = rSlug ? [bSlug, rSlug] : [bSlug];
+
+        // 1. Navigation officielle Cockpit Shell (met à jour la barre d'adresse du navigateur)
+        if (window.cockpit && window.cockpit.location && typeof window.cockpit.location.go === 'function') {
+            try {
+                window.cockpit.location.go(pathSegments);
+            } catch (err) {
+                console.warn("cockpit.location.go :", err);
+            }
         }
+
+        // 2. Mise à jour directe du shell parent Cockpit si même origine
+        try {
+            if (window.parent && window.parent !== window && window.parent.location) {
+                const targetHash = '#/parc/' + pathSegments.join('/');
+                if (window.parent.location.hash !== targetHash) {
+                    window.parent.location.hash = targetHash;
+                }
+            }
+        } catch (e) {}
+
+        // 3. Fallback iframe
+        window.location.hash = '#/' + pathSegments.join('/');
     }
 
-    function handleHashNavigation() {
-        const hash = window.location.hash.replace(/^#\/?/, '').trim();
-        if (!hash) return;
+    function getRouteSegments() {
+        // 1. Lire cockpit.location.path si fourni par Cockpit
+        if (window.cockpit && window.cockpit.location && Array.isArray(window.cockpit.location.path) && window.cockpit.location.path.length > 0) {
+            return window.cockpit.location.path.filter(Boolean);
+        }
 
-        const parts = hash.split('/').map(p => p.trim()).filter(Boolean);
+        // 2. Lire le hash du parent Cockpit
+        try {
+            if (window.parent && window.parent !== window && window.parent.location && window.parent.location.hash) {
+                const pHash = window.parent.location.hash.replace(/^#\/?/, '').trim();
+                const parts = pHash.split('/').filter(Boolean);
+                if (parts[0] === 'parc') {
+                    return parts.slice(1);
+                }
+            }
+        } catch (e) {}
+
+        // 3. Lire le hash iframe
+        const hash = window.location.hash.replace(/^#\/?/, '').trim();
+        if (hash) {
+            const parts = hash.split('/').filter(Boolean);
+            if (parts[0] === 'parc') return parts.slice(1);
+            return parts;
+        }
+
+        return [];
+    }
+
+    function applyRouteFromUrl() {
+        const parts = getRouteSegments();
         if (parts.length === 0) return;
 
         const targetBSlug = parts[0];
         const targetRSlug = parts[1] || null;
 
-        const foundBuilding = buildings.find(b => 
-            (slugify(b.name) === targetBSlug) || 
-            (b.id.toLowerCase() === targetBSlug)
-        );
-
-        if (foundBuilding) {
-            currentBuildingId = foundBuilding.id;
-            const select = document.getElementById('buildingSelect');
-            if (select) select.value = currentBuildingId;
-
+        const foundB = buildings.find(b => slugify(b.name) === targetBSlug || b.id.toLowerCase() === targetBSlug);
+        if (foundB) {
+            currentBuildingId = foundB.id;
             if (targetRSlug) {
                 const bRooms = rooms.filter(r => r.building_id === currentBuildingId);
-                const foundRoom = bRooms.find(r => 
-                    (slugify(r.name) === targetRSlug) || 
-                    (r.id.toLowerCase() === targetRSlug)
-                );
-                if (foundRoom) {
-                    currentRoomId = foundRoom.id;
-                } else {
-                    currentRoomId = null;
-                }
+                const foundR = bRooms.find(r => slugify(r.name) === targetRSlug || r.id.toLowerCase() === targetRSlug);
+                currentRoomId = foundR ? foundR.id : null;
             } else {
                 currentRoomId = null;
             }
             render();
         }
     }
+
+    // =========================================================================
+    // INITIALISATION
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", async () => {
+        await loadSettings();
+        await loadData();
+
+        // Écouter les changements d'URL Cockpit
+        if (window.cockpit) {
+            window.cockpit.onlocationchanged = function() {
+                applyRouteFromUrl();
+            };
+        }
+        window.addEventListener("hashchange", applyRouteFromUrl);
+
+        applyRouteFromUrl();
+        refreshIcons();
+    });
 
     // =========================================================================
     // CHARGEMENT DES DONNÉES
@@ -1265,9 +1341,7 @@
                 document.getElementById('enrollmentToggle').checked = isEnabled;
                 updateEnrollmentBadge(isEnabled);
             }
-        } catch (e) {
-            console.warn("API settings injoignable, valeur locale.");
-        }
+        } catch (e) {}
     }
 
     async function toggleEnrollment(checked) {
@@ -1281,7 +1355,7 @@
             showToast(checked ? "Enrôlement ouvert" : "Enrôlement verrouillé");
         } catch (e) {
             updateEnrollmentBadge(checked);
-            showToast(checked ? "Enrôlement ouvert (local)" : "Enrôlement verrouillé (local)");
+            showToast(checked ? "Enrôlement ouvert" : "Enrôlement verrouillé");
         }
     }
 
@@ -1289,10 +1363,10 @@
         const badge = document.getElementById('enrollmentBadge');
         if (isEnabled) {
             badge.textContent = "Ouvert";
-            badge.className = "stat-badge online";
+            badge.className = "pill-badge green";
         } else {
             badge.textContent = "Verrouillé";
-            badge.className = "stat-badge offline";
+            badge.className = "pill-badge red";
         }
     }
 
@@ -1308,9 +1382,7 @@
             rooms = rRes.ok ? await rRes.json() : [];
             machines = mRes.ok ? await mRes.json() : [];
         } catch (err) {
-            console.warn("Fallback données locales :", err);
             buildings = defaultBuildings;
-            // Salles réelles, sans parenthèses ni fausses descriptions
             rooms = [
                 { id: "C14", name: "C14", building_id: "BAT-C" },
                 { id: "C12", name: "C12", building_id: "BAT-C" },
@@ -1328,66 +1400,46 @@
             currentBuildingId = buildings[0].id;
         }
 
-        renderBuildingSelect();
+        renderBuildingPills();
         render();
     }
 
     // =========================================================================
-    // RENDU DU SÉLECTEUR DE BÂTIMENT
+    // RENDU DES PILULES DE BÂTIMENTS (STYLE BLOC GROUPES COCKPIT)
     // =========================================================================
-    function renderBuildingSelect() {
-        const select = document.getElementById('buildingSelect');
-        const btnDelete = document.getElementById('btnDeleteBuilding');
-        select.innerHTML = "";
-
-        if (buildings.length === 0) {
-            select.innerHTML = '<option value="">Aucun bâtiment</option>';
-            currentBuildingId = null;
-            btnDelete.classList.add('is-hidden');
-            return;
-        }
+    function renderBuildingPills() {
+        const container = document.getElementById('buildingPillsContainer');
+        container.innerHTML = "";
 
         buildings.forEach(b => {
-            const opt = document.createElement('option');
-            opt.value = b.id;
-            opt.textContent = b.name;
-            if (b.id === currentBuildingId) opt.selected = true;
-            select.appendChild(opt);
+            const bRooms = rooms.filter(r => r.building_id === b.id);
+            const isActive = b.id === currentBuildingId;
+
+            const btn = document.createElement('button');
+            btn.className = `building-pill ${isActive ? 'is-active' : ''}`;
+            btn.innerHTML = `
+                <span>${escapeHtml(b.name)}</span>
+                <span class="building-pill-badge">${bRooms.length}</span>
+            `;
+            btn.onclick = () => selectBuilding(b.id);
+            container.appendChild(btn);
         });
-
-        // Séparateur et option d'ajout
-        const sep = document.createElement('option');
-        sep.disabled = true;
-        sep.textContent = "──────────";
-        select.appendChild(sep);
-
-        const optNew = document.createElement('option');
-        optNew.value = "__NEW_BUILDING__";
-        optNew.textContent = "+ Nouveau bâtiment...";
-        select.appendChild(optNew);
-
-        btnDelete.classList.remove('is-hidden');
     }
 
-    function onBuildingSelectChange(val) {
-        if (val === "__NEW_BUILDING__") {
-            const select = document.getElementById('buildingSelect');
-            select.value = currentBuildingId;
-            openModal('modalBuilding');
-            return;
-        }
-
-        currentBuildingId = val;
+    function selectBuilding(bId) {
+        currentBuildingId = bId;
         currentRoomId = null;
         selectedMachineHostname = null;
-        updateHashRoute();
+        renderBuildingPills();
+        updateUrlRoute();
         render();
     }
 
     // =========================================================================
-    // RENDU GLOBAL
+    // RENDU GLOBAL (TABLE OU DÉTAIL SALLE)
     // =========================================================================
     function render() {
+        renderBuildingPills();
         renderOrphanBanner();
 
         if (currentRoomId) {
@@ -1430,29 +1482,27 @@
             const tag = document.createElement('span');
             tag.className = "orphan-tag";
             tag.textContent = m.hostname;
-            tag.title = "Affecter ce poste à une salle";
+            tag.title = "Affecter ce poste";
             tag.onclick = () => openMovePcModal(m.hostname);
             tagsContainer.appendChild(tag);
         });
     }
 
-    // --- VUE 1 : CARTES DES SALLES ---
+    // --- VUE 1 : TABLE DES SALLES DU BÂTIMENT ---
     function renderBuildingRoomsView() {
         const b = buildings.find(x => x.id === currentBuildingId);
-        const titleEl = document.getElementById('currentBuildingNameTitle');
-        const badgeEl = document.getElementById('buildingRoomCountBadge');
-        const gridEl = document.getElementById('roomsGrid');
+        const titleEl = document.getElementById('currentBuildingHeading');
+        const tbody = document.getElementById('roomsTableBody');
         const emptyNotice = document.getElementById('emptyRoomsNotice');
 
         if (!b) {
-            titleEl.textContent = "Aucun bâtiment sélectionné";
-            badgeEl.textContent = "0 salle";
-            gridEl.innerHTML = "";
+            titleEl.textContent = "Salles";
+            tbody.innerHTML = "";
             emptyNotice.classList.remove('is-hidden');
             return;
         }
 
-        titleEl.textContent = b.name;
+        titleEl.textContent = `Salles — ${b.name}`;
 
         let bRooms = rooms.filter(r => r.building_id === currentBuildingId);
 
@@ -1465,16 +1515,14 @@
             });
         }
 
-        badgeEl.textContent = `${bRooms.length} salle${bRooms.length > 1 ? 's' : ''}`;
-
         if (bRooms.length === 0) {
-            gridEl.innerHTML = "";
+            tbody.innerHTML = "";
             emptyNotice.classList.remove('is-hidden');
             return;
         }
 
         emptyNotice.classList.add('is-hidden');
-        gridEl.innerHTML = "";
+        tbody.innerHTML = "";
 
         bRooms.forEach(room => {
             const roomPCs = machines.filter(m => m.room === room.id || m.room_id === room.id);
@@ -1483,46 +1531,58 @@
             const sessionCount = roomPCs.filter(m => m.status === 'online' && m.user && m.user.toLowerCase() !== 'session libre').length;
             const offlineCount = roomPCs.filter(m => m.status !== 'online').length;
 
-            const card = document.createElement('div');
-            card.className = "room-card";
-            card.onclick = (e) => {
-                if (e.target.closest('.btn-delete-room')) return;
+            const tr = document.createElement('tr');
+            tr.className = "clickable-row";
+            tr.onclick = (e) => {
+                if (e.target.closest('.row-action-btn')) return;
                 enterRoom(room.id);
             };
 
-            card.innerHTML = `
-                <div class="room-card-head">
-                    <span class="room-card-name">${escapeHtml(room.name)}</span>
-                    <button class="pf-btn pf-btn-danger pf-btn-sm btn-delete-room" onclick="event.stopPropagation(); deleteRoomPrompt('${room.id}', '${escapeHtml(room.name)}')" title="Supprimer la salle">
+            tr.innerHTML = `
+                <td>
+                    <div class="room-name-cell">
+                        <i data-lucide="door-open" class="lucide-sm" style="color: var(--pf-primary);"></i>
+                        <span>${escapeHtml(room.name)}</span>
+                    </div>
+                </td>
+                <td>
+                    <span class="pill-badge gray">${total} poste${total > 1 ? 's' : ''}</span>
+                </td>
+                <td>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <span class="pill-badge green"><span class="stat-dot green"></span>${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
+                        <span class="pill-badge blue"><span class="stat-dot blue"></span>${sessionCount} connecté${sessionCount > 1 ? 's' : ''}</span>
+                        <span class="pill-badge red"><span class="stat-dot red"></span>${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
+                    </div>
+                </td>
+                <td style="text-align: right;">
+                    <button class="pf-btn pf-btn-default pf-btn-sm row-action-btn" onclick="event.stopPropagation(); enterRoom('${room.id}')" title="Accéder à la salle">
+                        Ouvrir
+                    </button>
+                    <button class="pf-btn pf-btn-danger pf-btn-icon row-action-btn" onclick="event.stopPropagation(); deleteRoomPrompt('${room.id}', '${escapeHtml(room.name)}')" title="Supprimer la salle">
                         <i data-lucide="trash-2" class="lucide-sm"></i>
                     </button>
-                </div>
-                <div class="room-card-stats">
-                    <span class="stat-badge total">${total} PC</span>
-                    <span class="stat-badge online"><span class="stat-dot online"></span>${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
-                    <span class="stat-badge session"><span class="stat-dot session"></span>${sessionCount} connecté${sessionCount > 1 ? 's' : ''}</span>
-                    <span class="stat-badge offline"><span class="stat-dot offline"></span>${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
-                </div>
+                </td>
             `;
-            gridEl.appendChild(card);
+            tbody.appendChild(tr);
         });
     }
 
     function enterRoom(roomId) {
         currentRoomId = roomId;
         selectedMachineHostname = null;
-        updateHashRoute();
+        updateUrlRoute();
         render();
     }
 
     function leaveRoom() {
         currentRoomId = null;
         selectedMachineHostname = null;
-        updateHashRoute();
+        updateUrlRoute();
         render();
     }
 
-    // --- VUE 2 : DÉTAIL D'UNE SALLE ---
+    // --- VUE 2 : DÉTAIL DE LA SALLE ---
     function renderRoomDetailView() {
         const room = rooms.find(r => r.id === currentRoomId);
         const b = buildings.find(x => x.id === currentBuildingId);
@@ -1545,11 +1605,11 @@
         const sessionCount = roomPCs.filter(m => m.status === 'online' && m.user && m.user.toLowerCase() !== 'session libre').length;
         const offlineCount = roomPCs.filter(m => m.status !== 'online').length;
 
-        document.getElementById('roomDetailStats').innerHTML = `
-            <span class="stat-badge total">${total} PC</span>
-            <span class="stat-badge online"><span class="stat-dot online"></span>${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
-            <span class="stat-badge session"><span class="stat-dot session"></span>${sessionCount} connecté${sessionCount > 1 ? 's' : ''}</span>
-            <span class="stat-badge offline"><span class="stat-dot offline"></span>${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
+        document.getElementById('roomDetailPills').innerHTML = `
+            <span class="pill-badge gray">${total} PC</span>
+            <span class="pill-badge green"><span class="stat-dot green"></span>${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
+            <span class="pill-badge blue"><span class="stat-dot blue"></span>${sessionCount} connecté${sessionCount > 1 ? 's' : ''}</span>
+            <span class="pill-badge red"><span class="stat-dot red"></span>${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
         `;
 
         const gridEl = document.getElementById('pcGrid');
@@ -1578,12 +1638,12 @@
             box.className = `pc-box ${isSelected ? 'is-selected' : ''}`;
             box.onclick = () => selectMachine(pc.hostname);
 
-            let dotColor = 'offline';
-            if (hasUser) dotColor = 'session';
-            else if (isOnline) dotColor = 'online';
+            let dotClass = 'red';
+            if (hasUser) dotClass = 'blue';
+            else if (isOnline) dotClass = 'green';
 
             box.innerHTML = `
-                <span class="pc-box-pill stat-dot ${dotColor}"></span>
+                <span class="pc-box-pill stat-dot ${dotClass}"></span>
                 <i data-lucide="monitor" class="pc-box-icon lucide-lg"></i>
                 <span class="pc-box-hostname" title="${escapeHtml(pc.hostname)}">${escapeHtml(pc.hostname)}</span>
                 <span class="pc-box-user" title="${escapeHtml(pc.user || 'Libre')}">${escapeHtml(pc.user || 'Libre')}</span>
@@ -1629,11 +1689,11 @@
         const statusWrap = document.getElementById('paneStatusBadgeWrap');
 
         if (hasUser) {
-            statusWrap.innerHTML = `<span class="stat-badge session"><span class="stat-dot session"></span>Session active</span>`;
+            statusWrap.innerHTML = `<span class="pill-badge blue"><span class="stat-dot blue"></span>Session active</span>`;
         } else if (isOnline) {
-            statusWrap.innerHTML = `<span class="stat-badge online"><span class="stat-dot online"></span>En ligne (Libre)</span>`;
+            statusWrap.innerHTML = `<span class="pill-badge green"><span class="stat-dot green"></span>En ligne (Libre)</span>`;
         } else {
-            statusWrap.innerHTML = `<span class="stat-badge offline"><span class="stat-dot offline"></span>Hors ligne</span>`;
+            statusWrap.innerHTML = `<span class="pill-badge red"><span class="stat-dot red"></span>Hors ligne</span>`;
         }
 
         document.getElementById('paneIp').textContent = pc.ip || '192.168.10.x';
@@ -1658,7 +1718,7 @@
             if (window.cockpit && mac) {
                 await window.cockpit.spawn(["wakeonlan", mac]);
             }
-            showToast(`Paquet Wake-on-LAN envoyé à ${selectedMachineHostname}`);
+            showToast(`WOL envoyé vers ${selectedMachineHostname}`);
         } catch (e) {
             showToast(`WOL envoyé vers ${selectedMachineHostname}`);
         }
@@ -1700,7 +1760,7 @@
     }
 
     // =========================================================================
-    // GESTION DES BÂTIMENTS & SALLES
+    // MODALES & CRÉATIONS
     // =========================================================================
     function openCreateRoomModal() {
         const b = buildings.find(x => x.id === currentBuildingId);
@@ -1740,8 +1800,8 @@
         currentRoomId = null;
 
         closeModal('modalBuilding');
-        renderBuildingSelect();
-        updateHashRoute();
+        renderBuildingPills();
+        updateUrlRoute();
         render();
         showToast(`Bâtiment "${name}" créé`);
     }
@@ -1763,8 +1823,8 @@
                 currentBuildingId = buildings.length > 0 ? buildings[0].id : null;
                 currentRoomId = null;
 
-                renderBuildingSelect();
-                updateHashRoute();
+                renderBuildingPills();
+                updateUrlRoute();
                 render();
                 showToast(`Bâtiment ${b.name} supprimé`);
             }
@@ -1828,7 +1888,7 @@
                 if (currentRoomId === roomId) {
                     currentRoomId = null;
                 }
-                updateHashRoute();
+                updateUrlRoute();
                 render();
                 showToast(`Salle ${roomName} supprimée`);
             }
@@ -1836,7 +1896,7 @@
     }
 
     // =========================================================================
-    // DÉPLACEMENT / AFFECTATION DES POSTES
+    // DÉPLACEMENT POSTES
     // =========================================================================
     function openMovePcModal(hostname) {
         document.getElementById('moveTargetHostname').value = hostname;
@@ -1902,17 +1962,11 @@
         render();
     }
 
-    // =========================================================================
-    // RECHERCHE EN DIRECT
-    // =========================================================================
     function onSearchInput(val) {
         searchQuery = val;
         render();
     }
 
-    // =========================================================================
-    // UTILITAIRES MODALES & TOAST
-    // =========================================================================
     function openModal(id) {
         document.getElementById(id).classList.remove('is-hidden');
     }
