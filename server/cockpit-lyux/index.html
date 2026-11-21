@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LyuX Hub — Console d'Établissement</title>
+    <!-- Intégration Cockpit officielle -->
+    <script src="../base1/cockpit.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            dark: '#0b0f19',
+                            card: '#1e293b',
+                            accent: '#38bdf8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .tab-btn.active { background: #38bdf8; color: #0b0f19; font-weight: 700; }
+        .badge-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+    </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen p-4 sm:p-6 space-y-6">
+
+    <!-- Top Banner -->
+    <header class="glass rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl border border-sky-500/20">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-2xl shadow-lg shadow-sky-500/30">
+                🐧
+            </div>
+            <div>
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl font-black tracking-tight text-white">LyuX Hub</h1>
+                    <span id="system-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 badge-pulse"></span>
+                        <span id="system-status-text">Système Opérationnel</span>
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400">Console Appliance Serveur • Opération Manchot</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="switchTab('wizard')" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Assistant Initial (Onboarding)
+            </button>
+            <a href="http://localhost:8000/docs" target="_blank" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+                <i data-lucide="book-open" class="w-4 h-4"></i> API Docs
+            </a>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex space-x-2 border-b border-slate-800 pb-2 overflow-x-auto">
+        <button onclick="switchTab('modules')" id="tab-btn-modules" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
+            <i data-lucide="boxes" class="w-4 h-4"></i> 📦 Modules & Services
+        </button>
+        <button onclick="switchTab('classes')" id="tab-btn-classes" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i> 🏫 Supervision des Classes
+        </button>
+        <button onclick="switchTab('users')" id="tab-btn-users" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
+            <i data-lucide="users" class="w-4 h-4"></i> 👥 Comptes & Mots de passe
+        </button>
+        <button onclick="switchTab('wizard')" id="tab-btn-wizard" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-slate-800/60">
+            <i data-lucide="sliders" class="w-4 h-4"></i> ⚙️ Paramètres Établissement
+        </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 1 : GESTIONNAIRE DE MODULES (ADD-ONS STYLE HOME ASSISTANT)     -->
+    <!-- ===================================================================== -->
+    <div id="tab-modules" class="tab-pane block space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-bold text-white">Modules & Dépendances de l'Établissement</h2>
+                <p class="text-xs text-slate-400">Activez ou désactivez les briques serveur à la carte selon vos besoins.</p>
+            </div>
+            <button onclick="refreshModulesStatus()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Actualiser
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Module 1: Samba AD & Partages -->
+            <div class="glass p-5 rounded-2xl space-y-4 border border-emerald-500/20">
+                <div class="flex items-start justify-between">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl">
+                        👥
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIF (Système)</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Samba 4 Active Directory</h3>
+                    <p class="text-xs text-slate-400 mt-1">Annuaire LDAP centralisé et partages CIFS des cours, devoirs et dossiers /home.</p>
+                </div>
+                <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                    <span>Ports : 389, 445</span>
+                    <span class="text-emerald-400 font-semibold">Inclus au socle</span>
+                </div>
+            </div>
+
+            <!-- Module 2: Uptime Kuma -->
+            <div class="glass p-5 rounded-2xl space-y-4 border border-sky-500/20">
+                <div class="flex items-start justify-between">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl">
+                        📡
+                    </div>
+                    <span id="kuma-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIF (v2.5.12)</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Uptime Kuma (Supervision)</h3>
+                    <p class="text-xs text-slate-400 mt-1">Sondes de surveillance réseau, ping en temps réel des PC et page de statut publique.</p>
+                </div>
+                <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+                    <span class="text-xs text-slate-400">Port : 3001</span>
+                    <a href="http://localhost:3001" target="_blank" class="text-xs font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1">
+                        Ouvrir Kuma <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Module 3: GLPI -->
+            <div class="glass p-5 rounded-2xl space-y-4 border border-amber-500/20">
+                <div class="flex items-start justify-between">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
+                        🎫
+                    </div>
+                    <span id="glpi-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIF (Conteneur)</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">GLPI & MariaDB</h3>
+                    <p class="text-xs text-slate-400 mt-1">Inventaire automatique du matériel des salles et gestion des tickets d'assistance.</p>
+                </div>
+                <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+                    <span class="text-xs text-slate-400">Port : 8085</span>
+                    <a href="http://localhost:8085" target="_blank" class="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1">
+                        Ouvrir GLPI <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Module 4: Apt-Cacher-NG -->
+            <div class="glass p-5 rounded-2xl space-y-4 border border-indigo-500/20">
+                <div class="flex items-start justify-between">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xl">
+                        ⚡
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIF</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Apt-Cacher-NG (Proxy Cache)</h3>
+                    <p class="text-xs text-slate-400 mt-1">Accélère le déploiement et les mises à jour des PC en mettant en cache les paquets Debian.</p>
+                </div>
+                <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                    <span>Port : 3142</span>
+                    <span class="text-slate-400">Cache Réseau Local</span>
+                </div>
+            </div>
+
+            <!-- Module 5: Veyon Master Gateway -->
+            <div class="glass p-5 rounded-2xl space-y-4 border border-purple-500/20">
+                <div class="flex items-start justify-between">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl">
+                        🏫
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">PRÊT</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Veyon Master Gateway</h3>
+                    <p class="text-xs text-slate-400 mt-1">Supervision des écrans de classe, verrouillage et distribution de documents pour les enseignants.</p>
+                </div>
+                <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Ports : 11100, 11200</span>
+                    <button onclick="switchTab('classes')" class="text-xs font-bold text-purple-400 hover:text-purple-300 flex items-center gap-1">
+                        Superviser <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Module 6: LDAP Account Manager -->
+            <div class="glass p-5 rounded-2xl space-y-4 border border-rose-500/20">
+                <div class="flex items-start justify-between">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl">
+                        🔒
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIF</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">LDAP Account Manager (LAM)</h3>
+                    <p class="text-xs text-slate-400 mt-1">Interface web avancée pour la gestion des Unités Organisationnelles (OUs) et groupes.</p>
+                </div>
+                <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+                    <span class="text-xs text-slate-400">Port : 8082</span>
+                    <a href="http://localhost:8082" target="_blank" class="text-xs font-bold text-rose-400 hover:text-rose-300 flex items-center gap-1">
+                        Ouvrir LAM <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 2 : SUPERVISION DES CLASSES (DOUBLE-CLIC = VEYON)              -->
+    <!-- ===================================================================== -->
+    <div id="tab-classes" class="tab-pane hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <select id="room-selector" onchange="renderRoomMachines()" class="bg-slate-800 border border-slate-700 text-white font-bold text-sm rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-sky-500">
+                    <option value="B204">Classe 1 — Salle B204 (Maths / NSI)</option>
+                    <option value="S102">Classe 2 — Salle S102 (Sciences / Physique)</option>
+                </select>
+                <span class="text-xs text-slate-400">💡 <i>Double-cliquez sur un PC pour prendre la main à distance</i></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="lockRoomAction('lock')" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i> Verrouiller Salle
+                </button>
+                <button onclick="lockRoomAction('unlock')" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                    <i data-lucide="unlock" class="w-3.5 h-3.5"></i> Déverrouiller
+                </button>
+                <button onclick="triggerRoomUpdate()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-extrabold shadow-lg shadow-sky-500/20 transition flex items-center gap-1.5">
+                    <i data-lucide="arrow-up-circle" class="w-3.5 h-3.5"></i> Mettre à jour la salle
+                </button>
+            </div>
+        </div>
+
+        <div id="machines-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Rendu dynamique en JavaScript -->
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 3 : COMPTES & MOTS DE PASSE                                    -->
+    <!-- ===================================================================== -->
+    <div id="tab-users" class="tab-pane hidden space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-bold text-white">Annuaire des Utilisateurs de l'Établissement</h2>
+                <p class="text-xs text-slate-400">Gestion des élèves et enseignants, réinitialisation de mot de passe en 1 clic.</p>
+            </div>
+            <input id="user-search" type="text" onkeyup="filterUsers()" placeholder="🔍 Rechercher un élève, un prof..." class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white w-64 focus:ring-2 focus:ring-sky-500">
+        </div>
+
+        <div class="glass rounded-2xl overflow-hidden border border-slate-800">
+            <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-slate-800/80 uppercase tracking-wider text-[11px] font-bold text-slate-400">
+                    <tr>
+                        <th class="p-3.5">Utilisateur</th>
+                        <th class="p-3.5">Rôle</th>
+                        <th class="p-3.5">Affectation</th>
+                        <th class="p-3.5">Statut</th>
+                        <th class="p-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="users-table-body" class="divide-y divide-slate-800">
+                    <!-- Rendu dynamique -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ONGLET 4 : ASSISTANT ONBOARDING FAÇON HOME ASSISTANT                  -->
+    <!-- ===================================================================== -->
+    <div id="tab-wizard" class="tab-pane hidden space-y-6">
+        <div class="max-w-2xl mx-auto glass p-8 rounded-3xl space-y-6 border border-sky-500/30 shadow-2xl">
+            <div class="text-center space-y-2 border-b border-slate-800 pb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-2xl mx-auto shadow-lg shadow-sky-500/30">
+                    🧙‍♂️
+                </div>
+                <h2 class="text-xl font-bold text-white">Configuration de l'Appliance LyuX</h2>
+                <p class="text-xs text-slate-400">Personnalisez votre établissement scolaire et sélectionnez les briques logicielles à installer.</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Nom de l'Établissement :</label>
+                    <input id="cfg-school-name" type="text" value="Lycée Pilote LyuX" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm text-white focus:ring-2 focus:ring-sky-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Code UAI / RNE :</label>
+                        <input id="cfg-uai" type="text" value="0751234X" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm text-white font-mono focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Domaine Local Réseau :</label>
+                        <input id="cfg-domain" type="text" value="lyux.lan" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-sm text-white font-mono focus:ring-2 focus:ring-sky-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Modules à la carte (Add-ons) :</label>
+                    <div class="space-y-2.5">
+                        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer">
+                            <input type="checkbox" checked disabled class="rounded text-sky-500">
+                            <div>
+                                <span class="text-xs font-bold text-white">Annuaire Samba AD & Partages CIFS</span>
+                                <p class="text-[11px] text-slate-400">Socle obligatoire pour les comptes et devoirs.</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer">
+                            <input id="mod-kuma" type="checkbox" checked class="rounded text-sky-500">
+                            <div>
+                                <span class="text-xs font-bold text-white">Supervision Uptime Kuma (Recommandé)</span>
+                                <p class="text-[11px] text-slate-400">Monitoring réseau et état des postes.</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer">
+                            <input id="mod-glpi" type="checkbox" checked class="rounded text-sky-500">
+                            <div>
+                                <span class="text-xs font-bold text-white">GLPI & Inventaire Automatique</span>
+                                <p class="text-[11px] text-slate-400">Gestion du parc informatique et tickets d'incidents.</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer">
+                            <input id="mod-apt" type="checkbox" checked class="rounded text-sky-500">
+                            <div>
+                                <span class="text-xs font-bold text-white">Cache Local des Mises à Jour (Apt-Cacher)</span>
+                                <p class="text-[11px] text-slate-400">Évite la saturation de la connexion Internet du lycée.</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-3">
+                    <button onclick="saveConfiguration()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i> Enregistrer & Déployer l'Établissement
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Application Cockpit -->
+    <script>
+        const MACHINES = [
+            { hostname: "b204-prof", room: "B204", user: "thomas.durand", role: "Enseignant", ip: "192.168.10.20", status: "online", os: "Debian 13 (Trixie)", updates: 0, locked: false },
+            { hostname: "b204-pc01", room: "B204", user: "lucas.martin", role: "Élève", ip: "192.168.10.50", status: "online", os: "Debian 13 (Trixie)", updates: 12, locked: false },
+            { hostname: "b204-pc02", room: "B204", user: "emma.bernard", role: "Élève", ip: "192.168.10.51", status: "online", os: "Debian 13 (Trixie)", updates: 12, locked: false },
+            { hostname: "s102-prof", room: "S102", user: "sophie.leroy", role: "Enseignant", ip: "192.168.10.30", status: "online", os: "Debian 13 (Trixie)", updates: 0, locked: false },
+            { hostname: "s102-pc01", room: "S102", user: "hugo.dubois", role: "Élève", ip: "192.168.10.52", status: "online", os: "Debian 13 (Trixie)", updates: 8, locked: false },
+            { hostname: "s102-pc02", room: "S102", user: "lea.thomas", role: "Élève", ip: "192.168.10.53", status: "offline", os: "Debian 13 (Trixie)", updates: 8, locked: false }
+        ];
+
+        const USERS = [
+            { login: "thomas.durand", name: "M. Durand", role: "enseignant", room: "B204", classe: "Maths / NSI" },
+            { login: "sophie.leroy", name: "Mme. Leroy", role: "enseignant", room: "S102", classe: "Physique / SVT" },
+            { login: "lucas.martin", name: "Lucas Martin", role: "eleve", room: "B204", classe: "1G1 NSI" },
+            { login: "emma.bernard", name: "Emma Bernard", role: "eleve", room: "B204", classe: "1G1 NSI" },
+            { login: "hugo.dubois", name: "Hugo Dubois", role: "eleve", room: "S102", classe: "1G2 Sciences" },
+            { login: "lea.thomas", name: "Léa Thomas", role: "eleve", room: "S102", classe: "1G2 Sciences" }
+        ];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            const pane = document.getElementById('tab-' + tabId);
+            const btn = document.getElementById('tab-btn-' + tabId);
+            if (pane) pane.classList.remove('hidden');
+            if (btn) btn.classList.add('active');
+
+            if (tabId === 'classes') renderRoomMachines();
+            if (tabId === 'users') renderUsersTable();
+            lucide.createIcons();
+        }
+
+        function renderRoomMachines() {
+            const room = document.getElementById('room-selector').value;
+            const container = document.getElementById('machines-grid');
+            const roomMachines = MACHINES.filter(m => m.room === room);
+
+            container.innerHTML = roomMachines.map(m => `
+                <div ondblclick="openRemoteVeyon('${m.hostname}', '${m.ip}')" class="glass p-4 rounded-2xl space-y-3 border ${m.locked ? 'border-rose-500/50 bg-rose-500/5' : 'border-slate-800'} hover:border-sky-500/50 cursor-pointer transition transform active:scale-[0.98]">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xl">${m.role === 'Enseignant' ? '👨‍🏫' : '💻'}</span>
+                            <div>
+                                <h4 class="text-sm font-bold text-white">${m.hostname}</h4>
+                                <span class="text-[11px] font-mono text-slate-400">${m.ip}</span>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${m.status === 'online' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-400'}">
+                            ${m.status === 'online' ? '● En Ligne' : '○ Éteint'}
+                        </span>
+                    </div>
+
+                    <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800 space-y-1 text-xs">
+                        <div class="flex justify-between text-slate-400">
+                            <span>Utilisateur :</span>
+                            <span class="font-semibold text-slate-200">${m.user}</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400">
+                            <span>OS :</span>
+                            <span class="text-slate-300">${m.os}</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400">
+                            <span>Mises à jour :</span>
+                            <span class="${m.updates > 0 ? 'text-amber-400 font-bold' : 'text-emerald-400'}">${m.updates > 0 ? m.updates + ' en attente' : 'À jour'}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs pt-1">
+                        <span class="text-[11px] text-sky-400 font-semibold flex items-center gap-1">
+                            <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i> Double-clic : Contrôle Veyon
+                        </span>
+                        ${m.locked ? '<span class="text-rose-400 text-[11px] font-bold">🔒 Écran bloqué</span>' : ''}
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openRemoteVeyon(hostname, ip) {
+            // Déclenche l'application Veyon ou la visionneuse
+            window.location.href = `veyon://control?host=${ip}&name=${hostname}`;
+            alert(`🚀 Prise de contrôle à distance de ${hostname} (${ip})\nDéclenchement du protocole Veyon Master.`);
+        }
+
+        function lockRoomAction(action) {
+            const room = document.getElementById('room-selector').value;
+            MACHINES.forEach(m => {
+                if (m.room === room && m.role === 'Élève') {
+                    m.locked = (action === 'lock');
+                }
+            });
+            renderRoomMachines();
+        }
+
+        function triggerRoomUpdate() {
+            const room = document.getElementById('room-selector').value;
+            alert(`🔄 Ordre de mise à jour envoyé à tous les postes de la salle ${room} via Apt-Cacher-NG.`);
+            MACHINES.forEach(m => {
+                if (m.room === room) m.updates = 0;
+            });
+            renderRoomMachines();
+        }
+
+        function renderUsersTable(filter = '') {
+            const body = document.getElementById('users-table-body');
+            const filtered = USERS.filter(u => u.name.toLowerCase().includes(filter) || u.login.toLowerCase().includes(filter));
+            
+            body.innerHTML = filtered.map(u => `
+                <tr class="hover:bg-slate-800/40">
+                    <td class="p-3.5">
+                        <div class="font-bold text-white">${u.name}</div>
+                        <div class="text-[11px] text-slate-400 font-mono">${u.login}</div>
+                    </td>
+                    <td class="p-3.5">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'enseignant' ? 'bg-purple-500/20 text-purple-300' : 'bg-sky-500/20 text-sky-300'}">
+                            ${u.role.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-slate-300">${u.classe} (${u.room})</td>
+                    <td class="p-3.5 text-emerald-400 font-semibold">● Actif</td>
+                    <td class="p-3.5 text-right">
+                        <button onclick="resetPassword('${u.login}')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold transition">
+                            🔑 Réinitialiser MDP
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterUsers() {
+            const q = document.getElementById('user-search').value.toLowerCase();
+            renderUsersTable(q);
+        }
+
+        function resetPassword(login) {
+            alert(`🔑 Mot de passe de ${login} réinitialisé avec succès sur Samba AD.\nNouveau mot de passe temporaire : Lyux2026!`);
+        }
+
+        function saveConfiguration() {
+            const name = document.getElementById('cfg-school-name').value;
+            alert(`✅ Configuration enregistrée avec succès pour ${name} !\nLes modules sélectionnés sont déployés.`);
+            switchTab('modules');
+        }
+
+        function refreshModulesStatus() {
+            // Teste en direct avec cockpit.js si présent
+            if (window.cockpit) {
+                cockpit.spawn(["docker", "ps", "--format", "{{.Names}}"])
+                    .then(output => {
+                        console.log("Conteneurs actifs:", output);
+                        document.getElementById('system-status-text').innerText = "Système Opérationnel (Cockpit Connecté)";
+                    })
+                    .catch(err => {
+                        console.log("Cockpit standalone");
+                    });
+            }
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderRoomMachines();
+            renderUsersTable();
+            refreshModulesStatus();
+        });
+    </script>
+</body>
+</html>

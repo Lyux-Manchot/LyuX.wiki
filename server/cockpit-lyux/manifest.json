@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "tools": {
+    "lyux": {
+      "label": "🐧 LyuX Hub",
+      "path": "index.html",
+      "icon": "server",
+      "order": 1
+    }
+  }
+}

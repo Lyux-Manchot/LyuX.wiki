@@ -1,0 +1,11 @@
+# 📋 Référentiel des Issues & Évolutions LyuX (Opération Manchot)
+
+Ce dossier regroupe le suivi des fonctionnalités et évolutions clés demandées pour la gestion centralisée du parc informatique LyuX en établissement scolaire :
+
+| # | Fichier | Titre | Statut |
+|---|---------|-------|--------|
+| **1** | [01-gestion-mises-a-jour-parc-et-salles.md](file:///g:/.Pro/.Dev/Lycee/Op%C3%A9rationManchot/issues/01-gestion-mises-a-jour-parc-et-salles.md) | Système de mise à jour centralisée par salle & inventaire des versions dans LyuX Hub | 📝 Spécifié |
+| **2** | [02-mises-a-jour-automatiques-au-boot-client.md](file:///g:/.Pro/.Dev/Lycee/Op%C3%A9rationManchot/issues/02-mises-a-jour-automatiques-au-boot-client.md) | Mise à jour automatique silencieuse au démarrage du poste client | 📝 Spécifié |
+| **3** | [03-integration-veyon-master-web-lyux-hub.md](file:///g:/.Pro/.Dev/Lycee/Op%C3%A9rationManchot/issues/03-integration-veyon-master-web-lyux-hub.md) | Intégration de Veyon Master dans le LyuX Hub (Contrôle distant au double-clic web) | 📝 Spécifié |
+| **4** | [04-distribution-centralisee-logiciels-serveur.md](file:///g:/.Pro/.Dev/Lycee/Op%C3%A9rationManchot/issues/04-distribution-centralisee-logiciels-serveur.md) | Distribution centralisée des logiciels et profils depuis le serveur | 📝 Spécifié |
+| **5** | [05-actualisation-iso-debian-et-images-base.md](file:///g:/.Pro/.Dev/Lycee/Op%C3%A9rationManchot/issues/05-actualisation-iso-debian-et-images-base.md) | Actualisation de l'ISO source Debian et rafraîchissement des paquets de base | 📝 Spécifié |
