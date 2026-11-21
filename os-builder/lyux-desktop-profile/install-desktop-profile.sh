@@ -28,7 +28,7 @@ if [ ! -d "/usr/share/aurorae/themes/WhiteSur-Sharp" ] || [ ! -d "/usr/share/wal
     echo "📦 Installation de WhiteSur (Décorations & Wallpapers)..."
     rm -rf /tmp/WhiteSur-kde
     git clone --depth 1 https://github.com/vinceliuice/WhiteSur-kde.git /tmp/WhiteSur-kde
-    (cd /tmp/WhiteSur-kde && ./install.sh)
+    (cd /tmp/WhiteSur-kde && ./install.sh -w default sharp)
     rm -rf /tmp/WhiteSur-kde
 fi
 
