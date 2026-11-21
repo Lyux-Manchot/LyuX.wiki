@@ -1,702 +1,1310 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion du Parc & Salles - LyuX</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Gestion du Parc & Salles — LyuX</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../base1/cockpit.css" type="text/css" rel="stylesheet" />
+    <script src="../base1/cockpit.js"></script>
+    <script src="../base1/po.js"></script>
     <style>
+        :root {
+            --pf-primary: #0066cc;
+            --pf-primary-dark: #004080;
+            --pf-bg-page: #f0f2f5;
+            --pf-bg-card: #ffffff;
+            --pf-border: #d2d2d2;
+            --pf-border-subtle: #e0e0e0;
+            --pf-text-primary: #151515;
+            --pf-text-secondary: #6a6e73;
+            --pf-success-bg: #edf8f0;
+            --pf-success-text: #1e8449;
+            --pf-success-border: #bde7c7;
+            --pf-warning-bg: #fdf3e1;
+            --pf-warning-text: #b35c00;
+            --pf-warning-border: #f8c886;
+            --pf-danger-bg: #fdf2f2;
+            --pf-danger-text: #c9190b;
+            --pf-danger-border: #f5b7b1;
+            --pf-badge-bg: #e7f1fa;
+            --pf-badge-text: #004080;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --pf-primary: #39a5dc;
+                --pf-primary-dark: #70c4ec;
+                --pf-bg-page: #151515;
+                --pf-bg-card: #1f1f1f;
+                --pf-border: #3c3f42;
+                --pf-border-subtle: #2b2d30;
+                --pf-text-primary: #f0f0f0;
+                --pf-text-secondary: #a0a0a0;
+                --pf-success-bg: #1c3829;
+                --pf-success-text: #5cb85c;
+                --pf-success-border: #2e6945;
+                --pf-warning-bg: #3d2a10;
+                --pf-warning-text: #f0ad4e;
+                --pf-warning-border: #7a5015;
+                --pf-danger-bg: #3b1919;
+                --pf-danger-text: #d9534f;
+                --pf-danger-border: #732626;
+                --pf-badge-bg: #1e3a5f;
+                --pf-badge-text: #90c2f2;
+            }
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #0f172a;
-            color: #f8fafc;
+            background-color: var(--pf-bg-page) !important;
+            color: var(--pf-text-primary) !important;
+            font-family: "Red Hat Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+            font-size: 14px;
+            margin: 0;
+            padding: 24px !important;
+            box-sizing: border-box;
         }
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+
+        .parc-container {
+            max-width: 1500px;
+            margin: 0 auto;
         }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: #1e293b;
+
+        /* En-tête principal PatternFly */
+        .pf-header-bar {
+            background: var(--pf-bg-card);
+            border: 1px solid var(--pf-border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
         }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #475569;
-            border-radius: 3px;
+
+        .pf-title-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
         }
-        .toggle-checkbox:checked {
-            right: 0;
-            border-color: #10b981;
+
+        .pf-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 2px 0;
+            color: var(--pf-text-primary);
         }
-        .toggle-checkbox:checked + .toggle-label {
-            background-color: #10b981;
+
+        .pf-subtitle {
+            font-size: 12px;
+            color: var(--pf-text-secondary);
+            margin: 0;
+        }
+
+        .pf-divider {
+            width: 1px;
+            height: 32px;
+            background: var(--pf-border-subtle);
+        }
+
+        /* Contrôles du haut */
+        .pf-controls-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Boutons PatternFly */
+        .pf-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            line-height: 1.4;
+        }
+
+        .pf-btn-primary {
+            background-color: var(--pf-primary);
+            color: #ffffff;
+            border-color: var(--pf-primary);
+        }
+        .pf-btn-primary:hover {
+            background-color: var(--pf-primary-dark);
+            border-color: var(--pf-primary-dark);
+        }
+
+        .pf-btn-secondary {
+            background-color: transparent;
+            color: var(--pf-primary);
+            border-color: var(--pf-primary);
+        }
+        .pf-btn-secondary:hover {
+            background-color: var(--pf-badge-bg);
+        }
+
+        .pf-btn-default {
+            background-color: var(--pf-bg-card);
+            color: var(--pf-text-primary);
+            border-color: var(--pf-border);
+        }
+        .pf-btn-default:hover {
+            background-color: var(--pf-border-subtle);
+        }
+
+        .pf-btn-danger {
+            background-color: transparent;
+            color: var(--pf-danger-text);
+            border-color: var(--pf-border);
+        }
+        .pf-btn-danger:hover {
+            background-color: var(--pf-danger-bg);
+            border-color: var(--pf-danger-border);
+        }
+
+        .pf-btn-warning {
+            background-color: transparent;
+            color: var(--pf-warning-text);
+            border-color: var(--pf-warning-border);
+        }
+        .pf-btn-warning:hover {
+            background-color: var(--pf-warning-bg);
+        }
+
+        .pf-btn-sm {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        /* Champs formulaire & Select */
+        .pf-select, .pf-input {
+            background-color: var(--pf-bg-card);
+            color: var(--pf-text-primary);
+            border: 1px solid var(--pf-border);
+            border-radius: 4px;
+            padding: 7px 12px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .pf-select:focus, .pf-input:focus {
+            border-color: var(--pf-primary);
+            box-shadow: 0 0 0 1px var(--pf-primary);
+        }
+
+        .pf-input-search {
+            min-width: 260px;
+        }
+
+        /* Toggle Switch Enrôlement */
+        .pf-switch-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 12px;
+            background: var(--pf-bg-card);
+            border: 1px solid var(--pf-border);
+            border-radius: 6px;
+        }
+
+        .pf-switch-label {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pf-switch-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--pf-text-primary);
+        }
+
+        .pf-switch-subtitle {
+            font-size: 10px;
+            color: var(--pf-text-secondary);
+        }
+
+        .pf-switch-subtitle.is-enabled {
+            color: var(--pf-success-text);
+            font-weight: 600;
+        }
+
+        .switch-toggle {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .switch-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #8a8d90;
+            transition: .2s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .2s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #1e8449;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(16px);
+        }
+
+        /* Panneau Salles & Onglets */
+        .pf-card {
+            background: var(--pf-bg-card);
+            border: 1px solid var(--pf-border);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .pf-card-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--pf-border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pf-card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0;
+            color: var(--pf-text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Onglets PatternFly */
+        .pf-tabs-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 10px 16px;
+            background: var(--pf-bg-page);
+            border-bottom: 1px solid var(--pf-border-subtle);
+        }
+
+        .pf-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--pf-text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pf-tab-btn:hover {
+            color: var(--pf-text-primary);
+            background: var(--pf-bg-card);
+        }
+
+        .pf-tab-btn.is-active {
+            color: var(--pf-primary);
+            background: var(--pf-bg-card);
+            border-color: var(--pf-border);
+            border-bottom-color: var(--pf-bg-card);
+            font-weight: 700;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        .pf-tab-badge {
+            background: var(--pf-badge-bg);
+            color: var(--pf-badge-text);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 10px;
+        }
+
+        /* Zone détails de la salle */
+        .room-details-bar {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--pf-border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .room-info-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .room-name-lg {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--pf-text-primary);
+        }
+
+        .pf-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .pf-badge-info {
+            background: var(--pf-badge-bg);
+            color: var(--pf-badge-text);
+            border-color: #b8d7f2;
+        }
+
+        .pf-badge-gray {
+            background: var(--pf-border-subtle);
+            color: var(--pf-text-secondary);
+        }
+
+        /* Grille des Machines */
+        .machine-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            padding: 18px;
+        }
+
+        .machine-card {
+            background: var(--pf-bg-card);
+            border: 1px solid var(--pf-border);
+            border-radius: 6px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .machine-card:hover {
+            border-color: var(--pf-primary);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .machine-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .machine-hostname {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--pf-text-primary);
+            font-family: "Red Hat Mono", monospace;
+        }
+
+        /* Statuts en ligne / hors ligne PatternFly */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-pill.online {
+            background: var(--pf-success-bg);
+            color: var(--pf-success-text);
+            border: 1px solid var(--pf-success-border);
+        }
+
+        .status-pill.offline {
+            background: var(--pf-border-subtle);
+            color: var(--pf-text-secondary);
+            border: 1px solid var(--pf-border);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .status-dot.online {
+            background: var(--pf-success-text);
+        }
+
+        .status-dot.offline {
+            background: var(--pf-text-secondary);
+        }
+
+        .machine-meta-table {
+            width: 100%;
+            font-size: 12px;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+
+        .machine-meta-table td {
+            padding: 2px 0;
+        }
+
+        .machine-meta-table td.label {
+            color: var(--pf-text-secondary);
+            width: 60px;
+        }
+
+        .machine-meta-table td.val {
+            color: var(--pf-text-primary);
+            font-family: "Red Hat Mono", monospace;
+        }
+
+        .machine-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--pf-border-subtle);
+        }
+
+        /* Empty states */
+        .pf-empty-state {
+            text-align: center;
+            padding: 48px 24px;
+        }
+
+        .pf-empty-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--pf-text-primary);
+            margin: 12px 0 6px 0;
+        }
+
+        .pf-empty-desc {
+            font-size: 13px;
+            color: var(--pf-text-secondary);
+            max-width: 480px;
+            margin: 0 auto 18px auto;
+            line-height: 1.5;
+        }
+
+        /* Modals PatternFly */
+        .pf-modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .pf-modal-box {
+            background: var(--pf-bg-card);
+            border: 1px solid var(--pf-border);
+            border-radius: 8px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            overflow: hidden;
+            animation: fadeIn 0.15s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pf-modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--pf-border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .pf-modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+            color: var(--pf-text-primary);
+        }
+
+        .pf-modal-body {
+            padding: 20px;
+        }
+
+        .pf-form-group {
+            margin-bottom: 16px;
+        }
+
+        .pf-form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--pf-text-primary);
+            margin-bottom: 5px;
+        }
+
+        .pf-form-helper {
+            font-size: 11px;
+            color: var(--pf-text-secondary);
+            margin-top: 4px;
+        }
+
+        .pf-modal-footer {
+            padding: 14px 20px;
+            border-top: 1px solid var(--pf-border-subtle);
+            background: var(--pf-bg-page);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Toast notification */
+        .pf-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--pf-bg-card);
+            color: var(--pf-text-primary);
+            border: 1px solid var(--pf-border);
+            border-left: 4px solid var(--pf-primary);
+            border-radius: 4px;
+            padding: 12px 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-size: 13px;
+            z-index: 2000;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .is-hidden {
+            display: none !important;
         }
     </style>
 </head>
-<body class="p-6 custom-scrollbar">
+<body>
+
+<div class="parc-container">
 
     <!-- EN-TÊTE PRINCIPAL & CONTRÔLES SUPÉRIEURS -->
-    <header class="mb-6 bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            
-            <!-- Titre et Sélecteur de Bâtiment -->
-            <div class="flex flex-wrap items-center gap-4">
-                <div>
-                    <h1 class="text-xl font-bold text-white tracking-wide">Gestion du Parc & Salles</h1>
-                    <p class="text-xs text-slate-400">Cartographie des bâtiments, salles et machines de l'établissement</p>
-                </div>
-
-                <div class="h-8 w-px bg-slate-800 hidden sm:block"></div>
-
-                <!-- Sélecteur Bâtiment -->
-                <div class="flex items-center gap-2">
-                    <label for="buildingSelect" class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Bâtiment :</label>
-                    <select id="buildingSelect" onchange="onBuildingChange()" class="bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                        <!-- Options injectées dynamiquement -->
-                    </select>
-                    <button onclick="openModal('modalBuilding')" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 hover:border-sky-500 text-sm font-medium px-3 py-2 rounded-lg transition" title="Ajouter un bâtiment">
-                        + Bâtiment
-                    </button>
-                    <button id="btnDeleteBuilding" onclick="deleteCurrentBuilding()" class="bg-slate-800 hover:bg-red-900/40 text-red-400 border border-slate-700 hover:border-red-500 text-sm px-2.5 py-2 rounded-lg transition hidden" title="Supprimer ce bâtiment">
-                        <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                    </button>
-                </div>
+    <header class="pf-header-bar">
+        <div class="pf-title-group">
+            <div>
+                <h1 class="pf-title">Gestion du Parc & Salles</h1>
+                <p class="pf-subtitle">Cartographie des b&acirc;timents, salles et postes informatiques de l'&eacute;tablissement</p>
             </div>
 
-            <!-- Interrupteur d'Enrôlement & Recherche -->
-            <div class="flex flex-wrap items-center gap-4">
-                
-                <!-- Interrupteur de sécurité : Autoriser l'ajout de PC -->
-                <div class="flex items-center bg-slate-800/80 border border-slate-700/80 px-3.5 py-2 rounded-lg">
-                    <div class="flex flex-col mr-3">
-                        <span class="text-xs font-semibold text-slate-200">Ajout de nouveaux PC</span>
-                        <span id="enrollmentStatusText" class="text-[10px] text-emerald-400 font-medium">Autorisé (Enrôlement ouvert)</span>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="enrollmentToggle" onchange="toggleEnrollment(this.checked)" class="sr-only peer">
-                        <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-                    </label>
-                </div>
+            <div class="pf-divider"></div>
 
-                <!-- Recherche instantanée -->
-                <div class="relative w-full sm:w-64">
-                    <input type="text" id="searchInput" oninput="onSearchInput()" placeholder="Chercher une salle ou un PC..." class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 pl-9 pr-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </div>
+            <!-- Sélecteur Bâtiment -->
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <label for="buildingSelect" style="font-size: 12px; font-weight: 600; color: var(--pf-text-secondary);">B&acirc;timent :</label>
+                <select id="buildingSelect" onchange="onBuildingChange()" class="pf-select">
+                    <!-- Rempli dynamiquement -->
+                </select>
+                <button onclick="openModal('modalBuilding')" class="pf-btn pf-btn-secondary pf-btn-sm" title="Ajouter un bâtiment">
+                    + B&acirc;timent
+                </button>
+                <button id="btnDeleteBuilding" onclick="deleteCurrentBuilding()" class="pf-btn pf-btn-danger pf-btn-sm is-hidden" title="Supprimer ce bâtiment">
+                    Supprimer
+                </button>
+            </div>
+        </div>
 
+        <div class="pf-controls-group">
+            <!-- Interrupteur d'Enrôlement Sécurisé -->
+            <div class="pf-switch-card">
+                <div class="pf-switch-label">
+                    <span class="pf-switch-title">Enr&ocirc;lement de nouveaux PC</span>
+                    <span id="enrollmentStatusText" class="pf-switch-subtitle is-enabled">Autoris&eacute; (Enr&ocirc;lement ouvert)</span>
+                </div>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="enrollmentToggle" onchange="toggleEnrollment(this.checked)">
+                    <span class="slider"></span>
+                </label>
             </div>
 
+            <!-- Champ de recherche instantanée -->
+            <input type="text" id="searchInput" oninput="onSearchInput()" placeholder="Rechercher une salle ou un PC..." class="pf-input pf-input-search">
         </div>
     </header>
 
     <!-- ÉTAT AUCUN BÂTIMENT -->
-    <div id="emptyBuildingState" class="hidden text-center py-16 bg-slate-900 border border-slate-800 rounded-xl">
-        <svg class="w-16 h-16 text-slate-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-        <h2 class="text-lg font-bold text-white mb-1">Aucun bâtiment configuré</h2>
-        <p class="text-sm text-slate-400 max-w-md mx-auto mb-5">Commencez par créer le premier bâtiment de votre établissement (ex : Bâtiment A, Pôle Scientifique, CDI) pour organiser vos salles et postes informatiques.</p>
-        <button onclick="openModal('modalBuilding')" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow transition">
-            + Créer un premier bâtiment
+    <div id="emptyBuildingState" class="pf-card pf-empty-state is-hidden">
+        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color: var(--pf-text-secondary); margin: 0 auto;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+        </svg>
+        <h2 class="pf-empty-title">Aucun b&acirc;timent configur&eacute;</h2>
+        <p class="pf-empty-desc">Cr&eacute;ez le premier b&acirc;timent de l'&eacute;tablissement (ex : B&acirc;timent A, P&ocirc;le Scientifique, CDI) pour organiser vos salles de cours et postes informatiques.</p>
+        <button onclick="openModal('modalBuilding')" class="pf-btn pf-btn-primary">
+            + Cr&eacute;er un premier b&acirc;timent
         </button>
     </div>
 
     <!-- ZONE PRINCIPALE DU BÂTIMENT -->
-    <div id="buildingContent" class="space-y-6">
-        
-        <!-- BARRE DES SALLES DU BÂTIMENT -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-                <div class="flex items-center gap-2">
-                    <h2 id="currentBuildingTitle" class="text-base font-bold text-white">Salles du bâtiment</h2>
-                    <span id="roomCountBadge" class="bg-slate-800 text-sky-400 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-slate-700">0 salle</span>
-                </div>
-                <button onclick="openModal('modalRoom')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition self-start sm:self-auto">
+    <div id="buildingContent">
+        <div class="pf-card">
+            <!-- Barre supérieure des Salles du bâtiment -->
+            <div class="pf-card-header">
+                <h2 id="currentBuildingTitle" class="pf-card-title">
+                    Salles du b&acirc;timent
+                    <span id="roomCountBadge" class="pf-badge pf-badge-info">0 salle</span>
+                </h2>
+                <button onclick="openModal('modalRoom')" class="pf-btn pf-btn-primary pf-btn-sm">
                     + Nouvelle salle
                 </button>
             </div>
 
-            <!-- Liste des onglets de salles -->
-            <div id="roomTabsContainer" class="flex flex-wrap gap-2 pt-1 border-t border-slate-800/80">
+            <!-- Onglets des salles -->
+            <div id="roomTabsContainer" class="pf-tabs-container">
                 <!-- Onglets injectés dynamiquement -->
             </div>
-        </div>
 
-        <!-- ZONE DÉTAILS DE LA SALLE SÉLECTIONNÉE -->
-        <div id="roomDetailsSection" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
-            
-            <!-- En-tête de salle -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-800">
-                <div>
-                    <div class="flex items-center gap-3">
-                        <h3 id="currentRoomName" class="text-lg font-bold text-white">Salle</h3>
-                        <span id="roomProfileBadge" class="bg-indigo-900/50 text-indigo-300 border border-indigo-700/60 text-xs px-2.5 py-0.5 rounded-md font-medium">Profil Standard</span>
-                        <span id="roomCapacityBadge" class="text-xs text-slate-400">Capacité : 24 postes</span>
+            <!-- Détails de la salle active -->
+            <div id="roomDetailsSection">
+                <div class="room-details-bar">
+                    <div class="room-info-meta">
+                        <span id="currentRoomName" class="room-name-lg">Salle</span>
+                        <span id="roomProfileBadge" class="pf-badge pf-badge-info">Profil Standard</span>
+                        <span id="roomCapacityBadge" class="pf-badge pf-badge-gray">Capacit&eacute; : 24 postes</span>
+                        <span id="roomTeacherText" style="font-size: 12px; color: var(--pf-text-secondary);">Responsable : Non assign&eacute;</span>
                     </div>
-                    <p id="roomTeacherText" class="text-xs text-slate-400 mt-1">Responsable pédagogique : Non assigné</p>
-                </div>
 
-                <!-- Actions de salle -->
-                <div class="flex items-center gap-2">
-                    <button onclick="wakeAllRoom()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition" title="Envoyer paquet magique Wake-on-LAN à tous les PC">
-                        Réveiller la salle (WOL)
-                    </button>
-                    <button onclick="deleteCurrentRoom()" class="bg-slate-800 hover:bg-red-900/40 text-red-400 border border-slate-700 text-xs px-3 py-2 rounded-lg transition" title="Supprimer la salle">
-                        Supprimer la salle
-                    </button>
-                </div>
-            </div>
-
-            <!-- Grille des Ordinateurs de la salle -->
-            <div id="machineListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                <!-- Cartes PC injectées dynamiquement -->
-            </div>
-
-            <!-- État aucun PC dans la salle -->
-            <div id="emptyRoomState" class="hidden text-center py-12 text-slate-400">
-                <svg class="w-12 h-12 text-slate-600 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                <p class="text-sm font-medium text-slate-300">Aucun poste enregistré dans cette salle</p>
-                <p class="text-xs text-slate-500 mt-1">Allumez un ordinateur client pour l'ajouter à cette salle via l'assistant d'enrôlement.</p>
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- MODAL NOUVEAU BÂTIMENT -->
-    <div id="modalBuilding" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
-        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-6 shadow-2xl">
-            <h3 class="text-base font-bold text-white mb-4">Ajouter un nouveau bâtiment</h3>
-            <form onsubmit="saveBuilding(event)">
-                <div class="space-y-4 mb-6">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Nom du bâtiment *</label>
-                        <input type="text" id="newBuildingName" required placeholder="Ex : Bâtiment A, Sciences, Pôle Techno" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Description (optionnelle)</label>
-                        <input type="text" id="newBuildingDesc" placeholder="Ex : Classes de 1ère et Terminale, laboratoire NSI" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    <div style="display: flex; gap: 8px;">
+                        <button onclick="wakeAllRoom()" class="pf-btn pf-btn-warning pf-btn-sm" title="Envoyer le paquet magique Wake-on-LAN à tous les PC de la salle">
+                            R&eacute;veiller la salle (WOL)
+                        </button>
+                        <button onclick="deleteCurrentRoom()" class="pf-btn pf-btn-danger pf-btn-sm" title="Supprimer cette salle">
+                            Supprimer la salle
+                        </button>
                     </div>
                 </div>
-                <div class="flex justify-end gap-3">
-                    <button type="button" onclick="closeModal('modalBuilding')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm px-4 py-2 rounded-lg transition">Annuler</button>
-                    <button type="submit" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">Créer le bâtiment</button>
+
+                <!-- Grille des machines -->
+                <div id="machineListContainer" class="machine-grid">
+                    <!-- Cartes injectées dynamiquement -->
                 </div>
-            </form>
+
+                <!-- État aucun PC dans la salle -->
+                <div id="emptyRoomState" class="pf-empty-state is-hidden">
+                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color: var(--pf-text-secondary); margin: 0 auto;">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <h3 class="pf-empty-title">Aucun poste dans cette salle</h3>
+                    <p class="pf-empty-desc">D&eacute;marrez un ordinateur client pour l'ajouter automatiquement via l'assistant d'enr&ocirc;lement LyuX, ou utilisez le bouton de d&eacute;placement d'une machine existante.</p>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- MODAL NOUVELLE SALLE -->
-    <div id="modalRoom" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
-        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-6 shadow-2xl">
-            <h3 class="text-base font-bold text-white mb-4">Créer une nouvelle salle</h3>
-            <form onsubmit="saveRoom(event)">
-                <div class="space-y-4 mb-6">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Bâtiment de rattachement</label>
-                        <input type="text" id="newRoomBuildingName" disabled class="w-full bg-slate-800/60 text-slate-400 text-sm rounded-lg border border-slate-800 px-3 py-2 cursor-not-allowed">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Nom / Numéro de la salle *</label>
-                        <input type="text" id="newRoomName" required placeholder="Ex : B204, C14, Labo-Physique" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Capacité (postes)</label>
-                            <input type="number" id="newRoomCapacity" value="24" min="1" max="60" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Profil disciplinaire</label>
-                            <select id="newRoomProfile" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                                <option value="nsi">Informatique / NSI</option>
-                                <option value="sciences">Sciences / Physique</option>
-                                <option value="standard">Standard / Général</option>
-                                <option value="viesco">Vie Scolaire</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Enseignant / Responsable</label>
-                        <input type="text" id="newRoomTeacher" placeholder="Ex : M. Durand, Documentaliste" class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    </div>
-                </div>
-                <div class="flex justify-end gap-3">
-                    <button type="button" onclick="closeModal('modalRoom')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm px-4 py-2 rounded-lg transition">Annuler</button>
-                    <button type="submit" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">Enregistrer la salle</button>
-                </div>
-            </form>
-        </div>
-    </div>
+</div>
 
-    <!-- MODAL DÉPLACER UN POSTE -->
-    <div id="modalMoveMachine" class="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50 hidden">
-        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-6 shadow-2xl">
-            <h3 class="text-base font-bold text-white mb-2">Déplacer l'ordinateur</h3>
-            <p id="moveMachineLabel" class="text-xs text-slate-400 mb-4">Poste : LyuX-PC</p>
-            <form onsubmit="confirmMoveMachine(event)">
-                <input type="hidden" id="moveTargetHostname">
-                <div class="space-y-4 mb-6">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Nouvelle salle de destination *</label>
-                        <select id="moveTargetRoomSelect" required class="w-full bg-slate-800 text-white text-sm rounded-lg border border-slate-700 px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                            <!-- Salles injectées dynamiquement -->
+<!-- MODAL NOUVEAU BÂTIMENT -->
+<div id="modalBuilding" class="pf-modal-backdrop is-hidden">
+    <div class="pf-modal-box">
+        <div class="pf-modal-header">
+            <h3 class="pf-modal-title">Nouveau B&acirc;timent</h3>
+            <button onclick="closeModal('modalBuilding')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
+        </div>
+        <form onsubmit="saveBuilding(event)">
+            <div class="pf-modal-body">
+                <div class="pf-form-group">
+                    <label class="pf-form-label" for="newBuildingName">Nom du b&acirc;timent *</label>
+                    <input type="text" id="newBuildingName" required placeholder="Ex : Bâtiment A, Sciences, Pôle Techno" class="pf-input" style="width: 100%; box-sizing: border-box;">
+                    <div class="pf-form-helper">Ce nom servira de regroupement pour les salles et la num&eacute;rotation des machines.</div>
+                </div>
+                <div class="pf-form-group">
+                    <label class="pf-form-label" for="newBuildingDesc">Description (optionnelle)</label>
+                    <input type="text" id="newBuildingDesc" placeholder="Ex : Salles 1ère/Terminale, labo NSI" class="pf-input" style="width: 100%; box-sizing: border-box;">
+                </div>
+            </div>
+            <div class="pf-modal-footer">
+                <button type="button" onclick="closeModal('modalBuilding')" class="pf-btn pf-btn-default">Annuler</button>
+                <button type="submit" class="pf-btn pf-btn-primary">Cr&eacute;er le b&acirc;timent</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL NOUVELLE SALLE -->
+<div id="modalRoom" class="pf-modal-backdrop is-hidden">
+    <div class="pf-modal-box">
+        <div class="pf-modal-header">
+            <h3 class="pf-modal-title">Nouvelle Salle</h3>
+            <button onclick="closeModal('modalRoom')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
+        </div>
+        <form onsubmit="saveRoom(event)">
+            <div class="pf-modal-body">
+                <div class="pf-form-group">
+                    <label class="pf-form-label">B&acirc;timent de rattachement</label>
+                    <input type="text" id="newRoomBuildingName" disabled class="pf-input" style="width: 100%; box-sizing: border-box; opacity: 0.7; cursor: not-allowed;">
+                </div>
+                <div class="pf-form-group">
+                    <label class="pf-form-label" for="newRoomName">Nom / Num&eacute;ro de la salle *</label>
+                    <input type="text" id="newRoomName" required placeholder="Ex : C14, B204, Labo-Physique" class="pf-input" style="width: 100%; box-sizing: border-box;">
+                    <div class="pf-form-helper">Pr&eacute;fixe utilis&eacute; pour la suggestion automatique des postes (ex : C14-PC01).</div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="pf-form-group">
+                        <label class="pf-form-label" for="newRoomCapacity">Capacit&eacute; (postes)</label>
+                        <input type="number" id="newRoomCapacity" value="24" min="1" max="60" class="pf-input" style="width: 100%; box-sizing: border-box;">
+                    </div>
+                    <div class="pf-form-group">
+                        <label class="pf-form-label" for="newRoomProfile">Profil p&eacute;dagogique</label>
+                        <select id="newRoomProfile" class="pf-select" style="width: 100%; box-sizing: border-box;">
+                            <option value="standard">Standard / G&eacute;n&eacute;ral</option>
+                            <option value="nsi">Informatique / NSI</option>
+                            <option value="sciences">Sciences / Physique</option>
+                            <option value="viesco">Vie Scolaire</option>
                         </select>
                     </div>
                 </div>
-                <div class="flex justify-end gap-3">
-                    <button type="button" onclick="closeModal('modalMoveMachine')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm px-4 py-2 rounded-lg transition">Annuler</button>
-                    <button type="submit" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">Confirmer le déplacement</button>
+                <div class="pf-form-group">
+                    <label class="pf-form-label" for="newRoomTeacher">Responsable de salle (optionnel)</label>
+                    <input type="text" id="newRoomTeacher" placeholder="Ex : M. Durand, Enseignant NSI" class="pf-input" style="width: 100%; box-sizing: border-box;">
                 </div>
-            </form>
+            </div>
+            <div class="pf-modal-footer">
+                <button type="button" onclick="closeModal('modalRoom')" class="pf-btn pf-btn-default">Annuler</button>
+                <button type="submit" class="pf-btn pf-btn-primary">Enregistrer la salle</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL DÉPLACER UNE MACHINE -->
+<div id="modalMoveMachine" class="pf-modal-backdrop is-hidden">
+    <div class="pf-modal-box">
+        <div class="pf-modal-header">
+            <h3 class="pf-modal-title">D&eacute;placer la Machine</h3>
+            <button onclick="closeModal('modalMoveMachine')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
         </div>
+        <form onsubmit="confirmMoveMachine(event)">
+            <input type="hidden" id="moveTargetHostname">
+            <div class="pf-modal-body">
+                <p id="moveMachineLabel" style="font-size: 13px; font-weight: 600; margin-bottom: 14px; color: var(--pf-primary);">Poste : </p>
+                <div class="pf-form-group">
+                    <label class="pf-form-label" for="moveTargetRoomSelect">Nouvelle salle d'affectation *</label>
+                    <select id="moveTargetRoomSelect" required class="pf-select" style="width: 100%; box-sizing: border-box;">
+                        <!-- Options de salles -->
+                    </select>
+                </div>
+            </div>
+            <div class="pf-modal-footer">
+                <button type="button" onclick="closeModal('modalMoveMachine')" class="pf-btn pf-btn-default">Annuler</button>
+                <button type="submit" class="pf-btn pf-btn-primary">Valider le transfert</button>
+            </div>
+        </form>
     </div>
+</div>
 
-    <!-- NOTIFICATION TOAST -->
-    <div id="toastNotification" class="fixed bottom-5 right-5 bg-slate-800 border border-slate-700 text-white text-sm px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transition-opacity duration-300 opacity-0 pointer-events-none z-50">
-        <span id="toastMessage">Action réussie</span>
-    </div>
+<!-- TOAST NOTIFICATION PATTERNFLY -->
+<div id="toastNotification" class="pf-toast is-hidden">
+    <span id="toastMessage">Action r&eacute;ussie</span>
+</div>
 
-    <script>
-        const API_BASE = (window.location.protocol === 'https:' ? 'http://' : window.location.protocol + '//') + (window.location.hostname || '127.0.0.1') + ':8000';
+<script>
+    const API_BASE = (window.location.protocol === 'https:' ? 'http://' : window.location.protocol + '//') + (window.location.hostname || '127.0.0.1') + ':8000';
 
-        let buildings = [];
-        let rooms = [];
-        let machines = [];
-        let currentBuildingId = null;
-        let currentRoomId = null;
-        let searchQuery = "";
+    let buildings = [];
+    let rooms = [];
+    let machines = [];
+    let currentBuildingId = null;
+    let currentRoomId = null;
+    let searchQuery = "";
 
-        // Initialisation au chargement
-        document.addEventListener("DOMContentLoaded", async () => {
-            await loadSettings();
-            await loadData();
-        });
+    document.addEventListener("DOMContentLoaded", async () => {
+        await loadSettings();
+        await loadData();
+    });
 
-        // 1. Paramètres Généraux (Toggle Enrôlement)
-        async function loadSettings() {
-            try {
-                const res = await fetch(`${API_BASE}/api/v1/settings`);
+    // 1. Paramètres généraux (Enrôlement)
+    async function loadSettings() {
+        try {
+            const res = await fetch(`${API_BASE}/api/v1/settings`);
+            if (res.ok) {
                 const data = await res.json();
                 const isEnabled = !!data.enrollment_enabled;
                 const toggle = document.getElementById('enrollmentToggle');
                 toggle.checked = isEnabled;
                 updateEnrollmentLabel(isEnabled);
-            } catch (err) {
-                console.warn("Erreur chargement paramètres :", err);
             }
+        } catch (err) {
+            console.warn("Erreur chargement paramètres :", err);
         }
+    }
 
-        async function toggleEnrollment(checked) {
-            try {
-                await fetch(`${API_BASE}/api/v1/settings`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ enrollment_enabled: checked })
-                });
-                updateEnrollmentLabel(checked);
-                showToast(checked ? "Ajout de nouveaux PC activé" : "Ajout de nouveaux PC verrouillé");
-            } catch (err) {
-                console.error("Erreur mise à jour enrôlement :", err);
-                showToast("Erreur lors de la modification du paramètre");
-            }
-        }
-
-        function updateEnrollmentLabel(isEnabled) {
-            const label = document.getElementById('enrollmentStatusText');
-            if (isEnabled) {
-                label.textContent = "Autorisé (Enrôlement ouvert)";
-                label.className = "text-[10px] text-emerald-400 font-medium";
-            } else {
-                label.textContent = "Verrouillé (Enrôlement fermé)";
-                label.className = "text-[10px] text-slate-400 font-medium";
-            }
-        }
-
-        // 2. Chargement des données globales
-        async function loadData() {
-            try {
-                const [bRes, rRes, mRes] = await Promise.all([
-                    fetch(`${API_BASE}/api/v1/buildings`),
-                    fetch(`${API_BASE}/api/v1/rooms`),
-                    fetch(`${API_BASE}/api/v1/machines`)
-                ]);
-                buildings = await bRes.json();
-                rooms = await rRes.json();
-                machines = await mRes.json();
-
-                renderBuildingSelect();
-                renderView();
-            } catch (err) {
-                console.error("Erreur de chargement des données :", err);
-            }
-        }
-
-        // 3. Rendu du sélecteur de bâtiment
-        function renderBuildingSelect() {
-            const select = document.getElementById('buildingSelect');
-            const btnDelete = document.getElementById('btnDeleteBuilding');
-            select.innerHTML = "";
-
-            if (!buildings || buildings.length === 0) {
-                select.innerHTML = '<option value="">Aucun bâtiment</option>';
-                currentBuildingId = null;
-                btnDelete.classList.add('hidden');
-                return;
-            }
-
-            buildings.forEach(b => {
-                const opt = document.createElement('option');
-                opt.value = b.id;
-                opt.textContent = b.name;
-                if (b.id === currentBuildingId) opt.selected = true;
-                select.appendChild(opt);
+    async function toggleEnrollment(checked) {
+        try {
+            await fetch(`${API_BASE}/api/v1/settings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enrollment_enabled: checked })
             });
-
-            if (!currentBuildingId || !buildings.some(b => b.id === currentBuildingId)) {
-                currentBuildingId = buildings[0].id;
-                select.value = currentBuildingId;
-            }
-
-            btnDelete.classList.remove('hidden');
+            updateEnrollmentLabel(checked);
+            showToast(checked ? "Ajout de nouveaux PC activé" : "Ajout de nouveaux PC verrouillé");
+        } catch (err) {
+            console.error("Erreur mise à jour enrôlement :", err);
+            showToast("Erreur lors de la modification de l'enrôlement");
         }
+    }
 
-        function onBuildingChange() {
-            const select = document.getElementById('buildingSelect');
-            currentBuildingId = select.value;
-            currentRoomId = null;
+    function updateEnrollmentLabel(isEnabled) {
+        const label = document.getElementById('enrollmentStatusText');
+        if (isEnabled) {
+            label.textContent = "Autorisé (Enrôlement ouvert)";
+            label.className = "pf-switch-subtitle is-enabled";
+        } else {
+            label.textContent = "Verrouillé (Enrôlement fermé)";
+            label.className = "pf-switch-subtitle";
+        }
+    }
+
+    // 2. Données globales (Bâtiments, Salles, Machines)
+    async function loadData() {
+        try {
+            const [bRes, rRes, mRes] = await Promise.all([
+                fetch(`${API_BASE}/api/v1/buildings`),
+                fetch(`${API_BASE}/api/v1/rooms`),
+                fetch(`${API_BASE}/api/v1/machines`)
+            ]);
+            buildings = await bRes.json();
+            rooms = await rRes.json();
+            machines = await mRes.json();
+
+            renderBuildingSelect();
             renderView();
+        } catch (err) {
+            console.error("Erreur de chargement des données :", err);
+        }
+    }
+
+    // 3. Sélecteur Bâtiment
+    function renderBuildingSelect() {
+        const select = document.getElementById('buildingSelect');
+        const btnDelete = document.getElementById('btnDeleteBuilding');
+        select.innerHTML = "";
+
+        if (!buildings || buildings.length === 0) {
+            select.innerHTML = '<option value="">Aucun bâtiment</option>';
+            currentBuildingId = null;
+            btnDelete.classList.add('is-hidden');
+            return;
         }
 
-        // 4. Rendu de la vue principale
-        function renderView() {
-            const emptyState = document.getElementById('emptyBuildingState');
-            const content = document.getElementById('buildingContent');
+        buildings.forEach(b => {
+            const opt = document.createElement('option');
+            opt.value = b.id;
+            opt.textContent = b.name;
+            if (b.id === currentBuildingId) opt.selected = true;
+            select.appendChild(opt);
+        });
 
-            if (!currentBuildingId || buildings.length === 0) {
-                emptyState.classList.remove('hidden');
-                content.classList.add('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            content.classList.remove('hidden');
-
-            const currentBuilding = buildings.find(b => b.id === currentBuildingId);
-            document.getElementById('currentBuildingTitle').textContent = `Salles — ${currentBuilding ? currentBuilding.name : ''}`;
-
-            // Filtrer les salles du bâtiment
-            const buildingRooms = rooms.filter(r => r.building_id === currentBuildingId);
-            document.getElementById('roomCountBadge').textContent = `${buildingRooms.length} salle${buildingRooms.length > 1 ? 's' : ''}`;
-
-            renderRoomTabs(buildingRooms);
+        if (!currentBuildingId || !buildings.some(b => b.id === currentBuildingId)) {
+            currentBuildingId = buildings[0].id;
+            select.value = currentBuildingId;
         }
 
-        // 5. Rendu des onglets de salles
-        function renderRoomTabs(buildingRooms) {
-            const tabsContainer = document.getElementById('roomTabsContainer');
-            const roomSection = document.getElementById('roomDetailsSection');
-            tabsContainer.innerHTML = "";
+        btnDelete.classList.remove('is-hidden');
+    }
 
-            if (buildingRooms.length === 0) {
-                tabsContainer.innerHTML = '<span class="text-xs text-slate-500 py-1">Aucune salle dans ce bâtiment. Cliquez sur "+ Nouvelle salle" ci-dessus.</span>';
-                roomSection.classList.add('hidden');
-                currentRoomId = null;
-                return;
-            }
+    function onBuildingChange() {
+        const select = document.getElementById('buildingSelect');
+        currentBuildingId = select.value;
+        currentRoomId = null;
+        renderView();
+    }
 
-            roomSection.classList.remove('hidden');
+    // 4. Vue Principale
+    function renderView() {
+        const emptyState = document.getElementById('emptyBuildingState');
+        const content = document.getElementById('buildingContent');
 
-            if (!currentRoomId || !buildingRooms.some(r => r.id === currentRoomId)) {
-                currentRoomId = buildingRooms[0].id;
-            }
-
-            buildingRooms.forEach(room => {
-                const isActive = room.id === currentRoomId;
-                const btn = document.createElement('button');
-                btn.className = isActive 
-                    ? "bg-sky-500 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-lg shadow-sm transition"
-                    : "bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-3.5 py-2 rounded-lg border border-slate-700 transition";
-                
-                // Compter les PC dans cette salle
-                const roomPCNumber = machines.filter(m => (m.room === room.id || m.room_id === room.id)).length;
-                btn.innerHTML = `${room.name} <span class="ml-1 opacity-75 text-[10px]">(${roomPCNumber})</span>`;
-                btn.onclick = () => {
-                    currentRoomId = room.id;
-                    renderView();
-                };
-                tabsContainer.appendChild(btn);
-            });
-
-            renderRoomMachines();
+        if (!currentBuildingId || buildings.length === 0) {
+            emptyState.classList.remove('is-hidden');
+            content.classList.add('is-hidden');
+            return;
         }
 
-        // 6. Rendu des PC de la salle sélectionnée
-        function renderRoomMachines() {
-            const room = rooms.find(r => r.id === currentRoomId);
-            if (!room) return;
+        emptyState.classList.add('is-hidden');
+        content.classList.remove('is-hidden');
 
-            document.getElementById('currentRoomName').textContent = room.name;
-            document.getElementById('roomProfileBadge').textContent = `Profil : ${room.profile.toUpperCase()}`;
-            document.getElementById('roomCapacityBadge').textContent = `Capacité : ${room.capacity || 24} postes`;
-            document.getElementById('roomTeacherText').textContent = room.teacher ? `Responsable : ${room.teacher}` : "Responsable : Non assigné";
+        const currentBuilding = buildings.find(b => b.id === currentBuildingId);
+        document.getElementById('currentBuildingTitle').innerHTML = `
+            Salles du b&acirc;timent — ${escapeHtml(currentBuilding ? currentBuilding.name : '')}
+            <span id="roomCountBadge" class="pf-badge pf-badge-info">0 salle</span>
+        `;
 
-            const container = document.getElementById('machineListContainer');
-            const emptyRoom = document.getElementById('emptyRoomState');
-            container.innerHTML = "";
+        const buildingRooms = rooms.filter(r => r.building_id === currentBuildingId);
+        document.getElementById('roomCountBadge').textContent = `${buildingRooms.length} salle${buildingRooms.length > 1 ? 's' : ''}`;
 
-            // Récupérer les PC de la salle et appliquer le filtre de recherche
-            let roomMachines = machines.filter(m => (m.room === room.id || m.room_id === room.id));
+        renderRoomTabs(buildingRooms);
+    }
 
-            if (searchQuery.trim() !== "") {
-                const q = searchQuery.toLowerCase();
-                roomMachines = roomMachines.filter(m => 
-                    m.hostname.toLowerCase().includes(q) || 
-                    (m.ip && m.ip.toLowerCase().includes(q)) || 
-                    (m.mac && m.mac.toLowerCase().includes(q))
-                );
-            }
+    // 5. Rendu Onglets Salles
+    function renderRoomTabs(buildingRooms) {
+        const tabsContainer = document.getElementById('roomTabsContainer');
+        const roomSection = document.getElementById('roomDetailsSection');
+        tabsContainer.innerHTML = "";
 
-            if (roomMachines.length === 0) {
-                emptyRoom.classList.remove('hidden');
-                return;
-            }
-
-            emptyRoom.classList.add('hidden');
-
-            roomMachines.forEach(m => {
-                const isOnline = m.status === 'online';
-                const card = document.createElement('div');
-                card.className = "bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 flex flex-col justify-between hover:border-slate-600 transition shadow-sm";
-                
-                card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-bold text-white text-sm tracking-wide truncate" title="${m.hostname}">${m.hostname}</span>
-                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${isOnline ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-slate-900 text-slate-400 border border-slate-700'}">
-                                <span class="w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span>
-                                ${isOnline ? 'En ligne' : 'Hors ligne'}
-                            </span>
-                        </div>
-                        <div class="space-y-1 text-xs text-slate-400">
-                            <div class="flex justify-between">
-                                <span class="text-slate-500">IP :</span>
-                                <span class="font-mono text-slate-300">${m.ip || 'Non attribuée'}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-500">MAC :</span>
-                                <span class="font-mono text-slate-400 text-[11px]">${m.mac || 'N/A'}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-500">Session :</span>
-                                <span class="text-slate-300 truncate">${m.user || 'Libre'}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="pt-3 mt-3 border-t border-slate-700/60 flex items-center justify-end gap-1.5">
-                        <button onclick="openMoveModal('${m.hostname}')" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg transition" title="Déplacer vers une autre salle">
-                            Déplacer
-                        </button>
-                        <button onclick="wakeMachine('${m.hostname}', '${m.mac || ''}')" class="bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 border border-amber-800 text-xs px-2.5 py-1.5 rounded-lg transition" title="Réveil Wake-on-LAN">
-                            WOL
-                        </button>
-                        <button onclick="deleteMachine('${m.hostname}')" class="bg-red-950/40 hover:bg-red-900/60 text-red-400 border border-red-900 text-xs px-2 py-1.5 rounded-lg transition" title="Supprimer ce poste">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                        </button>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
+        if (buildingRooms.length === 0) {
+            tabsContainer.innerHTML = '<span style="font-size: 12px; color: var(--pf-text-secondary); padding: 6px 12px;">Aucune salle enregistrée dans ce bâtiment.</span>';
+            roomSection.classList.add('is-hidden');
+            currentRoomId = null;
+            return;
         }
 
-        // 7. Recherche instantanée
-        function onSearchInput() {
-            searchQuery = document.getElementById('searchInput').value;
-            renderRoomMachines();
+        roomSection.classList.remove('is-hidden');
+
+        if (!currentRoomId || !buildingRooms.some(r => r.id === currentRoomId)) {
+            currentRoomId = buildingRooms[0].id;
         }
 
-        // 8. Gestion Bâtiment : Création & Suppression
-        async function saveBuilding(e) {
-            e.preventDefault();
-            const name = document.getElementById('newBuildingName').value.trim();
-            const desc = document.getElementById('newBuildingDesc').value.trim();
-            if (!name) return;
-
-            try {
-                const res = await fetch(`${API_BASE}/api/v1/buildings`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, description: desc })
-                });
-                const data = await res.json();
-                closeModal('modalBuilding');
-                document.getElementById('newBuildingName').value = "";
-                document.getElementById('newBuildingDesc').value = "";
-                showToast(`Bâtiment "${name}" créé avec succès`);
-                currentBuildingId = data.building.id;
-                await loadData();
-            } catch (err) {
-                console.error(err);
-                showToast("Erreur lors de la création du bâtiment");
-            }
-        }
-
-        async function deleteCurrentBuilding() {
-            if (!currentBuildingId) return;
-            const b = buildings.find(x => x.id === currentBuildingId);
-            if (!confirm(`Supprimer définitivement le bâtiment "${b ? b.name : currentBuildingId}" ainsi que toutes ses salles associées ?`)) return;
-
-            try {
-                await fetch(`${API_BASE}/api/v1/buildings/${currentBuildingId}`, { method: 'DELETE' });
-                showToast("Bâtiment supprimé");
-                currentBuildingId = null;
-                currentRoomId = null;
-                await loadData();
-            } catch (err) {
-                console.error(err);
-                showToast("Erreur lors de la suppression");
-            }
-        }
-
-        // 9. Gestion Salle : Création & Suppression
-        async function saveRoom(e) {
-            e.preventDefault();
-            const name = document.getElementById('newRoomName').value.trim();
-            const capacity = parseInt(document.getElementById('newRoomCapacity').value, 10) || 24;
-            const profile = document.getElementById('newRoomProfile').value;
-            const teacher = document.getElementById('newRoomTeacher').value.trim();
-            if (!name || !currentBuildingId) return;
-
-            try {
-                const res = await fetch(`${API_BASE}/api/v1/rooms`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        name,
-                        building_id: currentBuildingId,
-                        capacity,
-                        profile,
-                        teacher
-                    })
-                });
-                const data = await res.json();
-                closeModal('modalRoom');
-                document.getElementById('newRoomName').value = "";
-                document.getElementById('newRoomTeacher').value = "";
-                showToast(`Salle "${name}" ajoutée au bâtiment`);
-                currentRoomId = data.room.id;
-                await loadData();
-            } catch (err) {
-                console.error(err);
-                showToast("Erreur lors de l'ajout de la salle");
-            }
-        }
-
-        async function deleteCurrentRoom() {
-            if (!currentRoomId) return;
-            const r = rooms.find(x => x.id === currentRoomId);
-            if (!confirm(`Supprimer la salle "${r ? r.name : currentRoomId}" ?`)) return;
-
-            try {
-                await fetch(`${API_BASE}/api/v1/rooms/${currentRoomId}`, { method: 'DELETE' });
-                showToast("Salle supprimée");
-                currentRoomId = null;
-                await loadData();
-            } catch (err) {
-                console.error(err);
-                showToast("Erreur lors de la suppression de la salle");
-            }
-        }
-
-        // 10. Gestion Machine : Déplacement, Réveil, Suppression
-        function openMoveModal(hostname) {
-            document.getElementById('moveTargetHostname').value = hostname;
-            document.getElementById('moveMachineLabel').textContent = `Poste : ${hostname}`;
+        buildingRooms.forEach(room => {
+            const isActive = room.id === currentRoomId;
+            const btn = document.createElement('button');
+            btn.className = `pf-tab-btn ${isActive ? 'is-active' : ''}`;
             
-            const select = document.getElementById('moveTargetRoomSelect');
-            select.innerHTML = "";
-            rooms.forEach(r => {
-                const b = buildings.find(x => x.id === r.building_id);
-                const bName = b ? b.name : r.building_id;
-                const opt = document.createElement('option');
-                opt.value = r.id;
-                opt.textContent = `${r.name} (${bName})`;
-                if (r.id === currentRoomId) opt.selected = true;
-                select.appendChild(opt);
+            const roomPCNumber = machines.filter(m => (m.room === room.id || m.room_id === room.id)).length;
+            btn.innerHTML = `${escapeHtml(room.name)} <span class="pf-tab-badge">${roomPCNumber}</span>`;
+            btn.onclick = () => {
+                currentRoomId = room.id;
+                renderView();
+            };
+            tabsContainer.appendChild(btn);
+        });
+
+        renderRoomMachines();
+    }
+
+    // 6. Rendu Ordinateurs
+    function renderRoomMachines() {
+        const room = rooms.find(r => r.id === currentRoomId);
+        if (!room) return;
+
+        document.getElementById('currentRoomName').textContent = room.name;
+        document.getElementById('roomProfileBadge').textContent = `Profil : ${(room.profile || 'standard').toUpperCase()}`;
+        document.getElementById('roomCapacityBadge').textContent = `Capacité : ${room.capacity || 24} postes`;
+        document.getElementById('roomTeacherText').textContent = room.teacher ? `Responsable : ${room.teacher}` : "Responsable : Non assigné";
+
+        const container = document.getElementById('machineListContainer');
+        const emptyRoom = document.getElementById('emptyRoomState');
+        container.innerHTML = "";
+
+        let roomMachines = machines.filter(m => (m.room === room.id || m.room_id === room.id));
+
+        if (searchQuery.trim() !== "") {
+            const q = searchQuery.toLowerCase();
+            roomMachines = roomMachines.filter(m => 
+                m.hostname.toLowerCase().includes(q) || 
+                (m.ip && m.ip.toLowerCase().includes(q)) || 
+                (m.mac && m.mac.toLowerCase().includes(q))
+            );
+        }
+
+        if (roomMachines.length === 0) {
+            emptyRoom.classList.remove('is-hidden');
+            return;
+        }
+
+        emptyRoom.classList.add('is-hidden');
+
+        roomMachines.forEach(m => {
+            const isOnline = m.status === 'online';
+            const card = document.createElement('div');
+            card.className = "machine-card";
+            
+            card.innerHTML = `
+                <div>
+                    <div class="machine-card-header">
+                        <span class="machine-hostname" title="${escapeHtml(m.hostname)}">${escapeHtml(m.hostname)}</span>
+                        <span class="status-pill ${isOnline ? 'online' : 'offline'}">
+                            <span class="status-dot ${isOnline ? 'online' : 'offline'}"></span>
+                            ${isOnline ? 'En ligne' : 'Hors ligne'}
+                        </span>
+                    </div>
+                    <table class="machine-meta-table">
+                        <tr>
+                            <td class="label">IP :</td>
+                            <td class="val">${escapeHtml(m.ip || 'Non attribuée')}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">MAC :</td>
+                            <td class="val">${escapeHtml(m.mac || 'N/A')}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Session :</td>
+                            <td class="val">${escapeHtml(m.user || 'Libre')}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="machine-actions">
+                    <button onclick="openMoveModal('${escapeHtml(m.hostname)}')" class="pf-btn pf-btn-default pf-btn-sm" title="Déplacer vers une autre salle">
+                        D&eacute;placer
+                    </button>
+                    <button onclick="wakeMachine('${escapeHtml(m.hostname)}', '${escapeHtml(m.mac || '')}')" class="pf-btn pf-btn-warning pf-btn-sm" title="Réveil Wake-on-LAN">
+                        WOL
+                    </button>
+                    <button onclick="deleteMachine('${escapeHtml(m.hostname)}')" class="pf-btn pf-btn-danger pf-btn-sm" title="Supprimer ce poste">
+                        Supprimer
+                    </button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // 7. Recherche instantanée
+    function onSearchInput() {
+        searchQuery = document.getElementById('searchInput').value;
+        renderRoomMachines();
+    }
+
+    // 8. Bâtiment (Ajout / Suppression)
+    async function saveBuilding(e) {
+        e.preventDefault();
+        const name = document.getElementById('newBuildingName').value.trim();
+        const desc = document.getElementById('newBuildingDesc').value.trim();
+        if (!name) return;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/v1/buildings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, description: desc })
             });
-
-            openModal('modalMoveMachine');
+            const data = await res.json();
+            closeModal('modalBuilding');
+            document.getElementById('newBuildingName').value = "";
+            document.getElementById('newBuildingDesc').value = "";
+            showToast(`Bâtiment "${name}" créé avec succès`);
+            currentBuildingId = data.building.id;
+            await loadData();
+        } catch (err) {
+            console.error(err);
+            showToast("Erreur lors de la création du bâtiment");
         }
+    }
 
-        async function confirmMoveMachine(e) {
-            e.preventDefault();
-            const hostname = document.getElementById('moveTargetHostname').value;
-            const targetRoomId = document.getElementById('moveTargetRoomSelect').value;
-            if (!hostname || !targetRoomId) return;
+    async function deleteCurrentBuilding() {
+        if (!currentBuildingId) return;
+        const b = buildings.find(x => x.id === currentBuildingId);
+        if (!confirm(`Supprimer définitivement le bâtiment "${b ? b.name : currentBuildingId}" ainsi que toutes ses salles et machines associées ?`)) return;
 
-            try {
-                await fetch(`${API_BASE}/api/v1/machines/${hostname}/move`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ new_room_id: targetRoomId })
-                });
-                closeModal('modalMoveMachine');
-                showToast(`Poste ${hostname} déplacé vers la salle`);
-                await loadData();
-            } catch (err) {
-                console.error(err);
-                showToast("Erreur lors du déplacement de la machine");
-            }
+        try {
+            await fetch(`${API_BASE}/api/v1/buildings/${currentBuildingId}`, { method: 'DELETE' });
+            showToast("Bâtiment supprimé");
+            currentBuildingId = null;
+            currentRoomId = null;
+            await loadData();
+        } catch (err) {
+            console.error(err);
+            showToast("Erreur lors de la suppression du bâtiment");
         }
+    }
 
-        async function deleteMachine(hostname) {
-            if (!confirm(`Retirer le poste "${hostname}" du parc informatique ?`)) return;
+    // 9. Salle (Ajout / Suppression)
+    async function saveRoom(e) {
+        e.preventDefault();
+        const name = document.getElementById('newRoomName').value.trim();
+        const capacity = parseInt(document.getElementById('newRoomCapacity').value, 10) || 24;
+        const profile = document.getElementById('newRoomProfile').value;
+        const teacher = document.getElementById('newRoomTeacher').value.trim();
+        if (!name || !currentBuildingId) return;
 
-            try {
-                await fetch(`${API_BASE}/api/v1/machines/${hostname}`, { method: 'DELETE' });
-                showToast(`Machine ${hostname} retirée`);
-                await loadData();
-            } catch (err) {
-                console.error(err);
-                showToast("Erreur suppression machine");
-            }
+        try {
+            const res = await fetch(`${API_BASE}/api/v1/rooms`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name,
+                    building_id: currentBuildingId,
+                    capacity,
+                    profile,
+                    teacher
+                })
+            });
+            const data = await res.json();
+            closeModal('modalRoom');
+            document.getElementById('newRoomName').value = "";
+            document.getElementById('newRoomTeacher').value = "";
+            showToast(`Salle "${name}" créée`);
+            currentRoomId = data.room.id;
+            await loadData();
+        } catch (err) {
+            console.error(err);
+            showToast("Erreur lors de la création de la salle");
         }
+    }
 
-        async function wakeMachine(hostname, mac) {
-            showToast(`Signal Wake-on-LAN (WOL) émis vers ${hostname} (${mac || 'Broadcast'})`);
-        }
+    async function deleteCurrentRoom() {
+        if (!currentRoomId) return;
+        const r = rooms.find(x => x.id === currentRoomId);
+        if (!confirm(`Supprimer la salle "${r ? r.name : currentRoomId}" ?`)) return;
 
-        async function wakeAllRoom() {
-            if (!currentRoomId) return;
-            const r = rooms.find(x => x.id === currentRoomId);
-            showToast(`Signal Wake-on-LAN groupé émis à tous les postes de la salle ${r ? r.name : ''}`);
+        try {
+            await fetch(`${API_BASE}/api/v1/rooms/${currentRoomId}`, { method: 'DELETE' });
+            showToast("Salle supprimée");
+            currentRoomId = null;
+            await loadData();
+        } catch (err) {
+            console.error(err);
+            showToast("Erreur lors de la suppression de la salle");
         }
+    }
 
-        // Utilitaires Modals & Toast
-        function openModal(id) {
-            const modal = document.getElementById(id);
-            if (!modal) return;
-            if (id === 'modalRoom') {
-                const b = buildings.find(x => x.id === currentBuildingId);
-                document.getElementById('newRoomBuildingName').value = b ? b.name : currentBuildingId;
-            }
-            modal.classList.remove('hidden');
-        }
+    // 10. Machine (Déplacement / Réveil / Suppression)
+    function openMoveModal(hostname) {
+        document.getElementById('moveTargetHostname').value = hostname;
+        document.getElementById('moveMachineLabel').textContent = `Poste : ${hostname}`;
+        
+        const select = document.getElementById('moveTargetRoomSelect');
+        select.innerHTML = "";
+        rooms.forEach(r => {
+            const b = buildings.find(x => x.id === r.building_id);
+            const bName = b ? b.name : r.building_id;
+            const opt = document.createElement('option');
+            opt.value = r.id;
+            opt.textContent = `${r.name} (${bName})`;
+            if (r.id === currentRoomId) opt.selected = true;
+            select.appendChild(opt);
+        });
 
-        function closeModal(id) {
-            const modal = document.getElementById(id);
-            if (modal) modal.classList.add('hidden');
-        }
+        openModal('modalMoveMachine');
+    }
 
-        let toastTimer = null;
-        function showToast(msg) {
-            const toast = document.getElementById('toastNotification');
-            const toastMsg = document.getElementById('toastMessage');
-            toastMsg.textContent = msg;
-            toast.classList.remove('opacity-0', 'pointer-events-none');
-            toast.classList.add('opacity-100');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0', 'pointer-events-none');
-            }, 3000);
+    async function confirmMoveMachine(e) {
+        e.preventDefault();
+        const hostname = document.getElementById('moveTargetHostname').value;
+        const targetRoomId = document.getElementById('moveTargetRoomSelect').value;
+        if (!hostname || !targetRoomId) return;
+
+        try {
+            await fetch(`${API_BASE}/api/v1/machines/${hostname}/move`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ new_room_id: targetRoomId })
+            });
+            closeModal('modalMoveMachine');
+            showToast(`Poste ${hostname} déplacé avec succès`);
+            await loadData();
+        } catch (err) {
+            console.error(err);
+            showToast("Erreur lors du déplacement");
         }
-    </script>
+    }
+
+    async function deleteMachine(hostname) {
+        if (!confirm(`Retirer le poste "${hostname}" du parc informatique ?`)) return;
+
+        try {
+            await fetch(`${API_BASE}/api/v1/machines/${hostname}`, { method: 'DELETE' });
+            showToast(`Poste ${hostname} retiré`);
+            await loadData();
+        } catch (err) {
+            console.error(err);
+            showToast("Erreur lors du retrait du poste");
+        }
+    }
+
+    async function wakeMachine(hostname, mac) {
+        showToast(`Signal Wake-on-LAN émis vers ${hostname} (${mac || 'Broadcast'})`);
+    }
+
+    async function wakeAllRoom() {
+        if (!currentRoomId) return;
+        const r = rooms.find(x => x.id === currentRoomId);
+        showToast(`Signal Wake-on-LAN émis à tous les postes de la salle ${r ? r.name : ''}`);
+    }
+
+    // Utilitaires Modals & Toasts
+    function openModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        if (id === 'modalRoom') {
+            const b = buildings.find(x => x.id === currentBuildingId);
+            document.getElementById('newRoomBuildingName').value = b ? b.name : currentBuildingId;
+        }
+        modal.classList.remove('is-hidden');
+    }
+
+    function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) modal.classList.add('is-hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+        const toast = document.getElementById('toastNotification');
+        const toastMsg = document.getElementById('toastMessage');
+        toastMsg.textContent = msg;
+        toast.classList.remove('is-hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.classList.add('is-hidden');
+        }, 3000);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+</script>
 </body>
 </html>
