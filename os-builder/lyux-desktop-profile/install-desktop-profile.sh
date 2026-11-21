@@ -12,7 +12,7 @@ echo "======================================================"
 
 # 1. Dépendances requises
 apt-get update -qq
-apt-get install -y git curl libglib2.0-bin || true
+apt-get install -y git curl libglib2.0-bin fonts-inter || true
 
 # 2. Installation du thème Orchis KDE
 if [ ! -d "/usr/share/plasma/look-and-feel/com.github.vinceliuice.Orchis" ]; then
@@ -70,9 +70,25 @@ if [ -f "${SCRIPT_DIR}/99-lyux-silent-boot.cfg" ]; then
     cp "${SCRIPT_DIR}/99-lyux-silent-boot.cfg" /etc/default/grub.d/99-lyux-silent-boot.cfg
     chmod 644 /etc/default/grub.d/99-lyux-silent-boot.cfg
 fi
+echo "kernel.printk = 0 0 0 0" > /etc/sysctl.d/20-quiet-boot.conf
+chmod 644 /etc/sysctl.d/20-quiet-boot.conf
+sysctl -p /etc/sysctl.d/20-quiet-boot.conf 2>/dev/null || true
 apt-get install -y plymouth plymouth-theme-breeze 2>/dev/null || true
 plymouth-set-default-theme -R breeze 2>/dev/null || true
 update-grub 2>/dev/null || true
+
+# 9. Écran de Connexion SDDM Moderne LyuX
+echo "🖥️ Déploiement du thème SDDM LyuX..."
+if [ -d "${SCRIPT_DIR}/sddm/lyux-sddm" ]; then
+    mkdir -p /usr/share/sddm/themes/lyux-sddm
+    cp -r "${SCRIPT_DIR}/sddm/lyux-sddm/"* /usr/share/sddm/themes/lyux-sddm/
+    chmod -R 755 /usr/share/sddm/themes/lyux-sddm
+fi
+if [ -f "${SCRIPT_DIR}/sddm/99-lyux-theme.conf" ]; then
+    mkdir -p /etc/sddm.conf.d
+    cp "${SCRIPT_DIR}/sddm/99-lyux-theme.conf" /etc/sddm.conf.d/99-lyux-theme.conf
+    chmod 644 /etc/sddm.conf.d/99-lyux-theme.conf
+fi
 
 # 9. Modèle par défaut /etc/skel
 echo "📁 Déploiement du modèle utilisateur dans /etc/skel..."
