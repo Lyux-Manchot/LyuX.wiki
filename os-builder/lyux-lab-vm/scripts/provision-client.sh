@@ -61,5 +61,10 @@ if [ -d "/vagrant/projects" ]; then
     cp /opt/lyux/apps/lyux-welcome/lyux-welcome.desktop /etc/xdg/autostart/
 fi
 
+# 5. Déploiement du Profil Graphique officiel LyuX (Thème, Kiosk, Bureau)
+if [ -f "/vagrant/os-builder/lyux-desktop-profile/install-desktop-profile.sh" ]; then
+    bash /vagrant/os-builder/lyux-desktop-profile/install-desktop-profile.sh || true
+fi
+
 systemctl set-default graphical.target
 echo "✅ Client LyuX ($HOSTNAME) prêt !"

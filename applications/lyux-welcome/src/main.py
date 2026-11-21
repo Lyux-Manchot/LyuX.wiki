@@ -1,61 +1,164 @@
 #!/usr/bin/env python3
+"""
+LyuX Welcome — Assistant de premier démarrage et guide utilisateur (KDE Light Theme)
+Opération Manchot — Établissements Scolaires
+"""
 import sys
 import os
 from pathlib import Path
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QPushButton, QStackedWidget, QFrame, QCheckBox
+    QLabel, QPushButton, QStackedWidget, QFrame, QCheckBox, QScrollArea
 )
 from PyQt6.QtCore import Qt, QSize
-from PyQt6.QtGui import QFont, QIcon, QColor
+from PyQt6.QtGui import QFont, QIcon, QPixmap
 
 from role_detector import get_current_user_info
+
+
+def make_card(icon_name: str, title: str, description: str, badge_text: str = None, accent_color: str = "#2563EB") -> QFrame:
+    """Crée une carte visuelle claire et moderne avec une icône Breeze."""
+    card = QFrame()
+    card.setStyleSheet(f"""
+        QFrame {{
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+        }}
+    """)
+    layout = QHBoxLayout(card)
+    layout.setContentsMargins(16, 14, 16, 14)
+    layout.setSpacing(16)
+
+    # Icône
+    icon_label = QLabel()
+    icon = QIcon.fromTheme(icon_name)
+    if not icon.isNull():
+        icon_label.setPixmap(icon.pixmap(QSize(36, 36)))
+    else:
+        # Fallback icône standard
+        icon_label.setPixmap(QIcon.fromTheme("dialog-information").pixmap(QSize(36, 36)))
+    icon_label.setFixedSize(40, 40)
+    icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    layout.addWidget(icon_label)
+
+    # Textes
+    text_layout = QVBoxLayout()
+    text_layout.setSpacing(3)
+    text_layout.setContentsMargins(0, 0, 0, 0)
+
+    title_box = QHBoxLayout()
+    title_box.setSpacing(8)
+    title_lbl = QLabel(title)
+    title_lbl.setStyleSheet(f"font-size: 14px; font-weight: bold; color: #0F172A; border: none;")
+    title_box.addWidget(title_lbl)
+
+    if badge_text:
+        badge = QLabel(badge_text)
+        badge.setStyleSheet(f"""
+            background-color: #EFF6FF;
+            color: {accent_color};
+            border: 1px solid #BFDBFE;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: 600;
+        """)
+        title_box.addWidget(badge)
+    title_box.addStretch()
+
+    desc_lbl = QLabel(description)
+    desc_lbl.setWordWrap(True)
+    desc_lbl.setStyleSheet("font-size: 12px; color: #475569; border: none; line-height: 1.4;")
+
+    text_layout.addLayout(title_box)
+    text_layout.addWidget(desc_lbl)
+    layout.addLayout(text_layout)
+
+    return card
+
 
 class LyuxWelcomeWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.user_info = get_current_user_info()
         self.setWindowTitle("Bienvenue sur LyuX — Opération Manchot")
-        self.resize(780, 520)
-        self.setMinimumSize(700, 480)
+        self.resize(820, 560)
+        self.setMinimumSize(780, 520)
 
-        # Style sombre moderne
+        # Thème Clair (Light Theme) Moderne & Pro
         self.setStyleSheet("""
             QMainWindow {
-                background-color: #1E1E2E;
+                background-color: #F8FAFC;
             }
-            QLabel {
-                color: #CDD6F4;
+            QWidget {
                 font-family: 'Segoe UI', 'Ubuntu', 'Noto Sans', sans-serif;
             }
-            QPushButton {
-                background-color: #313244;
-                color: #CDD6F4;
-                border: 1px solid #45475A;
-                border-radius: 8px;
-                padding: 10px 20px;
-                font-size: 14px;
-                font-weight: bold;
+            QFrame#Sidebar {
+                background-color: #FFFFFF;
+                border-right: 1px solid #E2E8F0;
             }
-            QPushButton:hover {
-                background-color: #45475A;
-                border-color: #89B4FA;
+            QFrame#BottomBar {
+                background-color: #FFFFFF;
+                border-top: 1px solid #E2E8F0;
+            }
+            QPushButton#NavBtn {
+                background-color: transparent;
+                color: #475569;
+                border: none;
+                border-radius: 8px;
+                padding: 10px 14px;
+                font-size: 13px;
+                font-weight: 500;
+                text-align: left;
+            }
+            QPushButton#NavBtn:hover {
+                background-color: #F1F5F9;
+                color: #0F172A;
+            }
+            QPushButton#NavBtn[active="true"] {
+                background-color: #EFF6FF;
+                color: #2563EB;
+                font-weight: bold;
+                border-left: 3px solid #2563EB;
             }
             QPushButton#PrimaryBtn {
-                background-color: #89B4FA;
-                color: #11111B;
+                background-color: #2563EB;
+                color: #FFFFFF;
                 border: none;
+                border-radius: 8px;
+                padding: 9px 20px;
+                font-size: 13px;
+                font-weight: 600;
             }
             QPushButton#PrimaryBtn:hover {
-                background-color: #B4BEFE;
+                background-color: #1D4ED8;
             }
-            QFrame#Sidebar {
-                background-color: #181825;
-                border-right: 1px solid #313244;
+            QPushButton#PrimaryBtn:disabled {
+                background-color: #CBD5E1;
+                color: #94A3B8;
+            }
+            QPushButton#SecondaryBtn {
+                background-color: #FFFFFF;
+                color: #334155;
+                border: 1px solid #CBD5E1;
+                border-radius: 8px;
+                padding: 9px 18px;
+                font-size: 13px;
+                font-weight: 500;
+            }
+            QPushButton#SecondaryBtn:hover {
+                background-color: #F8FAFC;
+                border-color: #94A3B8;
+            }
+            QPushButton#SecondaryBtn:disabled {
+                color: #CBD5E1;
+                border-color: #E2E8F0;
             }
             QCheckBox {
-                color: #A6ADC8;
+                color: #475569;
                 font-size: 13px;
+                spacing: 8px;
             }
         """)
 
@@ -68,27 +171,58 @@ class LyuxWelcomeWindow(QMainWindow):
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # --- Barre Latérale (Sidebar) ---
+        # ======================================================================
+        # 1. Barre Latérale (Sidebar)
+        # ======================================================================
         sidebar = QFrame()
         sidebar.setObjectName("Sidebar")
-        sidebar.setFixedWidth(230)
+        sidebar.setFixedWidth(240)
         sidebar_layout = QVBoxLayout(sidebar)
-        sidebar_layout.setContentsMargins(20, 30, 20, 20)
+        sidebar_layout.setContentsMargins(18, 24, 18, 20)
+        sidebar_layout.setSpacing(8)
 
-        logo_label = QLabel("🐧 LyuX")
-        logo_label.setStyleSheet("font-size: 26px; font-weight: bold; color: #89B4FA;")
-        subtitle_label = QLabel("Opération Manchot")
-        subtitle_label.setStyleSheet("font-size: 12px; color: #A6ADC8; margin-bottom: 25px;")
+        # En-tête de la marque
+        brand_box = QHBoxLayout()
+        brand_box.setSpacing(12)
+        brand_icon = QLabel()
+        app_icon = QIcon.fromTheme("distributor-logo-debian")
+        if app_icon.isNull():
+            app_icon = QIcon.fromTheme("computer")
+        brand_icon.setPixmap(app_icon.pixmap(QSize(32, 32)))
+        brand_icon.setFixedSize(36, 36)
 
-        sidebar_layout.addWidget(logo_label)
-        sidebar_layout.addWidget(subtitle_label)
+        brand_text_box = QVBoxLayout()
+        brand_text_box.setSpacing(0)
+        brand_title = QLabel("LyuX OS")
+        brand_title.setStyleSheet("font-size: 18px; font-weight: 800; color: #0F172A;")
+        brand_sub = QLabel("Opération Manchot")
+        brand_sub.setStyleSheet("font-size: 11px; color: #64748B; font-weight: 500;")
+        brand_text_box.addWidget(brand_title)
+        brand_text_box.addWidget(brand_sub)
 
-        # Boutons d'étapes dans la sidebar
+        brand_box.addWidget(brand_icon)
+        brand_box.addLayout(brand_text_box)
+        brand_box.addStretch()
+        sidebar_layout.addLayout(brand_box)
+        sidebar_layout.addSpacing(16)
+
+        # Boutons de navigation
         self.step_buttons = []
-        steps = ["1. Bienvenue", "2. Vos Fichiers", "3. Vos Outils", "4. Assistance"]
-        for i, step in enumerate(steps):
-            btn = QPushButton(step)
-            btn.setStyleSheet("text-align: left; padding: 8px 12px; font-size: 13px; font-weight: normal;")
+        nav_items = [
+            ("user-home", "1. Bienvenue"),
+            ("folder-cloud", "2. Vos Fichiers"),
+            ("applications-education", "3. Vos Outils"),
+            ("security-high", "4. Charte & Règles"),
+            ("system-help", "5. Assistance")
+        ]
+
+        for i, (icon_name, text) in enumerate(nav_items):
+            btn = QPushButton(text)
+            btn.setObjectName("NavBtn")
+            icon = QIcon.fromTheme(icon_name)
+            if not icon.isNull():
+                btn.setIcon(icon)
+                btn.setIconSize(QSize(18, 18))
             btn.clicked.connect(lambda checked, idx=i: self.stacked_widget.setCurrentIndex(idx))
             self.step_buttons.append(btn)
             sidebar_layout.addWidget(btn)
@@ -96,149 +230,349 @@ class LyuxWelcomeWindow(QMainWindow):
         sidebar_layout.addStretch()
 
         # Profil utilisateur en bas de sidebar
-        user_badge = QLabel(f"👤 {self.user_info['display_name']}\n🏷️ {self.user_info['role_label']}")
-        user_badge.setStyleSheet("font-size: 12px; color: #BAC2DE; background: #313244; padding: 8px; border-radius: 6px;")
-        sidebar_layout.addWidget(user_badge)
+        user_card = QFrame()
+        user_card.setStyleSheet("""
+            QFrame {
+                background-color: #F8FAFC;
+                border: 1px solid #E2E8F0;
+                border-radius: 8px;
+            }
+        """)
+        user_layout = QHBoxLayout(user_card)
+        user_layout.setContentsMargins(10, 10, 10, 10)
+        user_layout.setSpacing(10)
+
+        user_icon = QLabel()
+        u_ico = QIcon.fromTheme("user-identity")
+        if u_ico.isNull():
+            u_ico = QIcon.fromTheme("preferences-desktop-user")
+        user_icon.setPixmap(u_ico.pixmap(QSize(28, 28)))
+        user_icon.setFixedSize(30, 30)
+
+        user_info_layout = QVBoxLayout()
+        user_info_layout.setSpacing(2)
+        user_info_layout.setContentsMargins(0, 0, 0, 0)
+
+        user_name_lbl = QLabel(self.user_info['display_name'])
+        user_name_lbl.setStyleSheet("font-size: 13px; font-weight: bold; color: #0F172A; border: none;")
+        user_role_lbl = QLabel(self.user_info['role_label'])
+        user_role_lbl.setStyleSheet("font-size: 11px; color: #2563EB; font-weight: 600; border: none;")
+
+        user_info_layout.addWidget(user_name_lbl)
+        user_info_layout.addWidget(user_role_lbl)
+
+        user_layout.addWidget(user_icon)
+        user_layout.addLayout(user_info_layout)
+        sidebar_layout.addWidget(user_card)
 
         main_layout.addWidget(sidebar)
 
-        # --- Contenu Principal (StackedWidget) ---
+        # ======================================================================
+        # 2. Zone de Contenu Principal (Pages)
+        # ======================================================================
         content_container = QWidget()
         content_layout = QVBoxLayout(content_container)
-        content_layout.setContentsMargins(35, 30, 35, 25)
+        content_layout.setContentsMargins(35, 30, 35, 20)
+        content_layout.setSpacing(15)
 
         self.stacked_widget = QStackedWidget()
         self.stacked_widget.addWidget(self.create_welcome_page())
         self.stacked_widget.addWidget(self.create_files_page())
         self.stacked_widget.addWidget(self.create_tools_page())
+        self.stacked_widget.addWidget(self.create_rules_page())
         self.stacked_widget.addWidget(self.create_help_page())
         self.stacked_widget.currentChanged.connect(self.update_nav_buttons)
 
         content_layout.addWidget(self.stacked_widget)
 
-        # --- Barre de navigation inférieure ---
-        bottom_bar = QHBoxLayout()
+        # ======================================================================
+        # 3. Barre Inférieure de Navigation
+        # ======================================================================
+        bottom_bar = QFrame()
+        bottom_bar.setObjectName("BottomBar")
+        bottom_layout = QHBoxLayout(bottom_bar)
+        bottom_layout.setContentsMargins(20, 14, 20, 14)
+
         self.dont_show_again = QCheckBox("Ne plus afficher au démarrage")
         self.dont_show_again.setChecked(True)
-        bottom_bar.addWidget(self.dont_show_again)
-        bottom_bar.addStretch()
+        bottom_layout.addWidget(self.dont_show_again)
+        bottom_layout.addStretch()
 
         self.prev_btn = QPushButton("Précédent")
+        self.prev_btn.setObjectName("SecondaryBtn")
+        icon_prev = QIcon.fromTheme("go-previous")
+        if not icon_prev.isNull():
+            self.prev_btn.setIcon(icon_prev)
         self.prev_btn.clicked.connect(self.go_prev)
-        bottom_bar.addWidget(self.prev_btn)
+        bottom_layout.addWidget(self.prev_btn)
 
         self.next_btn = QPushButton("Suivant")
         self.next_btn.setObjectName("PrimaryBtn")
+        icon_next = QIcon.fromTheme("go-next")
+        if not icon_next.isNull():
+            self.next_btn.setIcon(icon_next)
         self.next_btn.clicked.connect(self.go_next)
-        bottom_bar.addWidget(self.next_btn)
+        bottom_layout.addWidget(self.next_btn)
 
-        content_layout.addLayout(bottom_bar)
+        content_layout.addWidget(bottom_bar)
         main_layout.addWidget(content_container)
 
         self.update_nav_buttons(0)
 
+    # --------------------------------------------------------------------------
+    # Pages de Contenu
+    # --------------------------------------------------------------------------
     def create_welcome_page(self):
         page = QWidget()
         layout = QVBoxLayout(page)
-        title = QLabel(f"Bienvenue, {self.user_info['display_name']} !")
-        title.setStyleSheet("font-size: 22px; font-weight: bold; color: #89B4FA; margin-bottom: 10px;")
-        
-        desc = QLabel(
-            "Vous utilisez le nouveau système d'exploitation libre **LyuX** déployé dans tout l'établissement.\n\n"
-            "• **Libre et Performant** : Conçu pour votre réussite scolaire et professionnelle.\n"
-            "• **Vos données partout** : Vous pouvez vous asseoir à n'importe quel poste du lycée et retrouver vos fichiers intacts.\n"
-            "• **Protection de la vie privée** : Système sécurisé et conforme aux normes RGPD de l'Éducation Nationale."
-        )
-        desc.setWordWrap(True)
-        desc.setStyleSheet("font-size: 14px; line-height: 1.5; color: #CDD6F4;")
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
 
-        layout.addWidget(title)
-        layout.addWidget(desc)
+        header = QLabel(f"Bienvenue, {self.user_info['display_name']} !")
+        header.setStyleSheet("font-size: 24px; font-weight: 800; color: #0F172A;")
+        sub = QLabel("Votre session sur le système d'exploitation libre LyuX est configurée et prête pour le travail.")
+        sub.setWordWrap(True)
+        sub.setStyleSheet("font-size: 13px; color: #64748B; margin-bottom: 8px;")
+
+        layout.addWidget(header)
+        layout.addWidget(sub)
+
+        # Cartes visuelles
+        layout.addWidget(make_card(
+            "utilities-system-monitor",
+            "Environnement Rapide & Moderne",
+            "LyuX s'appuie sur Debian et KDE Plasma pour offrir un bureau stable, léger et fluide pour toutes vos activités scolaires."
+        ))
+
+        layout.addWidget(make_card(
+            "folder-cloud",
+            "Votre Session Partout au Lycée",
+            "Installez-vous sur n'importe quel ordinateur d'une salle de cours, connectez-vous avec votre identifiant et retrouvez vos fichiers intacts."
+        ))
+
+        layout.addWidget(make_card(
+            "security-high",
+            "Sécurité & Protection des Données (RGPD)",
+            "Vos informations restent hébergées localement au sein de l'établissement dans le strict respect des normes de l'Éducation Nationale."
+        ))
+
         layout.addStretch()
         return page
 
     def create_files_page(self):
         page = QWidget()
         layout = QVBoxLayout(page)
-        title = QLabel("📁 Où sont stockés vos documents ?")
-        title.setStyleSheet("font-size: 20px; font-weight: bold; color: #89B4FA; margin-bottom: 10px;")
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
 
-        desc = QLabel(
-            "⚠️ **Règle essentielle :** Vos fichiers ne doivent pas être enregistrés sur le disque local du PC, "
-            "car le poste peut être réinstallé à tout moment.\n\n"
-            "Vos dossiers sont automatiquement synchronisés avec le serveur central :\n"
-            "• 📂 **Espace Personnel** (`~/Espace_Personnel`) : Vos documents privés accessibles sur tous les PC du lycée.\n"
-            "• 📚 **Partages Classes** (`~/Partages_Classes`) : Les cours mis à disposition par vos enseignants et les boîtes de dépôt de devoirs."
-        )
-        desc.setWordWrap(True)
-        desc.setStyleSheet("font-size: 14px; line-height: 1.5; color: #CDD6F4;")
+        header = QLabel("Où sont enregistrés vos fichiers ?")
+        header.setStyleSheet("font-size: 24px; font-weight: 800; color: #0F172A;")
+        sub = QLabel("Toute votre session personnelle est synchronisée et sauvegardée en continu.")
+        sub.setWordWrap(True)
+        sub.setStyleSheet("font-size: 13px; color: #64748B; margin-bottom: 8px;")
 
-        layout.addWidget(title)
-        layout.addWidget(desc)
+        layout.addWidget(header)
+        layout.addWidget(sub)
+
+        # Carte 1 : Sauvegarde automatique
+        layout.addWidget(make_card(
+            "folder-network",
+            "Sauvegarde Automatique sur le Serveur Central",
+            "Tous vos dossiers personnels (Bureau, Documents, Téléchargements...) sont enregistrés directement sur le serveur du lycée. "
+            "Même si un ordinateur physique est réinitialisé, vous ne perdez aucun document.",
+            badge_text="Actif & Protégé",
+            accent_color="#15803D"
+        ))
+
+        # Carte 2 : Distribution & Devoirs
+        layout.addWidget(make_card(
+            "document-send",
+            "Échange de Documents & Devoirs",
+            "Un module direct sera activé très prochainement pour permettre aux enseignants de distribuer les supports de cours "
+            "et aux élèves de rendre leurs travaux en toute confidentialité.",
+            badge_text="Bientôt Disponible",
+            accent_color="#B45309"
+        ))
+
         layout.addStretch()
         return page
 
     def create_tools_page(self):
         page = QWidget()
         layout = QVBoxLayout(page)
-        title = QLabel("🛠️ Vos Outils de Travail")
-        title.setStyleSheet("font-size: 20px; font-weight: bold; color: #89B4FA; margin-bottom: 10px;")
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
+
+        header = QLabel("Vos Outils de Travail")
+        header.setStyleSheet("font-size: 24px; font-weight: 800; color: #0F172A;")
+        sub = QLabel(f"Applications préconfigurées pour votre profil ({self.user_info['role_label']}) :")
+        sub.setWordWrap(True)
+        sub.setStyleSheet("font-size: 13px; color: #64748B; margin-bottom: 8px;")
+
+        layout.addWidget(header)
+        layout.addWidget(sub)
 
         if self.user_info['role'] == 'enseignant':
-            role_text = (
-                "En tant qu'**Enseignant**, vous disposez d'outils dédiés :\n\n"
-                "• 🖥️ **Veyon Master** : Supervision des écrans des élèves, verrouillage et projection de votre cours.\n"
-                "• 🔑 **Réinitialisation Express** : Débloquez le mot de passe d'un élève en 1 clic via le raccourci sur le bureau.\n"
-                "• 📝 **Dépôts de devoirs** : Accédez directement aux dossiers de devoirs de vos classes."
-            )
-        else:
-            role_text = (
-                "En tant qu'**Élève**, vous disposez de tous les logiciels nécessaires pour vos cours :\n\n"
-                "• 📝 **Bureautique** : LibreOffice (Writer, Calc, Impress) pour tous vos rapports et présentations.\n"
-                "• 🐍 **Programmation (SNT/NSI)** : Thonny, Python 3, GeoGebra, VS Code.\n"
-                "• 🌐 **Navigateur & ENT** : Firefox préconfiguré avec vos favoris lycée et Pronote."
-            )
+            layout.addWidget(make_card(
+                "preferences-desktop-display",
+                "Supervision de Classe (Veyon Master)",
+                "Visualisez les écrans des élèves en direct, verrouillez la classe pour capter l'attention ou projetez votre démonstration.",
+                badge_text="Pédagogie"
+            ))
+            layout.addWidget(make_card(
+                "dialog-password",
+                "Réinitialisation Rapide des Mots de Passe",
+                "Débloquez un élève qui a oublié son mot de passe en quelques secondes via le raccourci dédié sur votre bureau.",
+                badge_text="Gestion"
+            ))
+            layout.addWidget(make_card(
+                "libreoffice-writer",
+                "Bureautique & Pronote",
+                "Suite LibreOffice complète (Writer, Calc, Impress) et accès direct aux portails de notes et de compétences de l'établissement."
+            ))
+        elif self.user_info['role'] in ['viesco', 'technicien']:
+            layout.addWidget(make_card(
+                "system-software-install",
+                "Administration & Gestion du Parc",
+                "Surveillance des postes, remontée d'incidents GLPI et synchronisation automatique des logiciels via Cockpit.",
+                badge_text="Technique"
+            ))
+            layout.addWidget(make_card(
+                "libreoffice-calc",
+                "Bureautique & Outils Administratifs",
+                "Outils complets de traitement de données, feuilles de calcul et communication interne de l'établissement."
+            ))
+        else: # Élève
+            layout.addWidget(make_card(
+                "libreoffice-writer",
+                "Bureautique Complète (LibreOffice)",
+                "Tous les outils pour rédiger des comptes rendus, faire des calculs et préparer vos exposés (Writer, Calc, Impress)."
+            ))
+            layout.addWidget(make_card(
+                "applications-development",
+                "Sciences & Programmation (SNT / NSI)",
+                "Python 3, Thonny, Visual Studio Code, GeoGebra, Tracker et logiciels scientifiques prêts à l'emploi."
+            ))
+            layout.addWidget(make_card(
+                "firefox",
+                "Internet & Espace Numérique (ENT)",
+                "Navigateur Firefox configuré avec vos favoris lycée, l'accès direct à Pronote et aux manuels scolaires."
+            ))
 
-        desc = QLabel(role_text)
-        desc.setWordWrap(True)
-        desc.setStyleSheet("font-size: 14px; line-height: 1.5; color: #CDD6F4;")
+        layout.addStretch()
+        return page
 
-        layout.addWidget(title)
-        layout.addWidget(desc)
+    def create_rules_page(self):
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
+
+        header = QLabel("Charte Informatique & Bonnes Pratiques")
+        header.setStyleSheet("font-size: 24px; font-weight: 800; color: #0F172A;")
+        sub = QLabel("Le respect de quelques règles simples garantit un environnement de travail de qualité pour tous :")
+        sub.setWordWrap(True)
+        sub.setStyleSheet("font-size: 13px; color: #64748B; margin-bottom: 8px;")
+
+        layout.addWidget(header)
+        layout.addWidget(sub)
+
+        layout.addWidget(make_card(
+            "dialog-password",
+            "Compte Strictement Personnel",
+            "Ne donnez jamais votre mot de passe à un camarade et pensez à vous déconnecter avant de quitter la salle."
+        ))
+
+        layout.addWidget(make_card(
+            "computer",
+            "Respect des Équipements",
+            "Prenez soin du matériel informatique (souris, claviers, écrans, câbles). Ne branchez pas d'appareils non autorisés."
+        ))
+
+        layout.addWidget(make_card(
+            "security-high",
+            "Usage Pédagogique & Filtrage",
+            "L'accès au réseau est destiné aux activités scolaires. Les connexions font l'objet d'un filtrage et d'un journal réglementaire."
+        ))
+
+        # Case de validation charte
+        ack_box = QFrame()
+        ack_box.setStyleSheet("""
+            QFrame {
+                background-color: #F1F5F9;
+                border: 1px solid #CBD5E1;
+                border-radius: 8px;
+            }
+        """)
+        ack_layout = QHBoxLayout(ack_box)
+        ack_layout.setContentsMargins(14, 10, 14, 10)
+
+        self.rules_checkbox = QCheckBox("J'ai pris connaissance de la charte informatique de l'établissement")
+        self.rules_checkbox.setStyleSheet("font-size: 13px; font-weight: 600; color: #0F172A;")
+        self.rules_checkbox.stateChanged.connect(lambda: self.update_nav_buttons(self.stacked_widget.currentIndex()))
+        ack_layout.addWidget(self.rules_checkbox)
+
+        layout.addWidget(ack_box)
         layout.addStretch()
         return page
 
     def create_help_page(self):
         page = QWidget()
         layout = QVBoxLayout(page)
-        title = QLabel("🆘 Un problème ou une question ?")
-        title.setStyleSheet("font-size: 20px; font-weight: bold; color: #89B4FA; margin-bottom: 10px;")
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
 
-        desc = QLabel(
-            "Si vous rencontrez un dysfonctionnement (logiciel manquant, problème d'écran, impression bloquée) :\n\n"
-            "• Cliquez sur le bouton **« Signaler un problème »** situé dans votre menu ou la barre des tâches.\n"
-            "• Le ticket sera automatiquement envoyé aux administrateurs réseau avec les détails techniques du poste."
-        )
-        desc.setWordWrap(True)
-        desc.setStyleSheet("font-size: 14px; line-height: 1.5; color: #CDD6F4;")
+        header = QLabel("Besoin d'aide ?")
+        header.setStyleSheet("font-size: 24px; font-weight: 800; color: #0F172A;")
+        sub = QLabel("L'équipe informatique est à votre disposition en cas d'incident.")
+        sub.setWordWrap(True)
+        sub.setStyleSheet("font-size: 13px; color: #64748B; margin-bottom: 8px;")
 
-        layout.addWidget(title)
-        layout.addWidget(desc)
+        layout.addWidget(header)
+        layout.addWidget(sub)
+
+        layout.addWidget(make_card(
+            "help-browser",
+            "Signaler un Problème en 1 Clic",
+            "Une panne matérielle (souris, écran, clavier) ou un logiciel manquant ? "
+            "Cliquez sur « Signaler un problème » sur le bureau pour envoyer un ticket automatique avec la référence de la salle et du PC."
+        ))
+
+        layout.addWidget(make_card(
+            "dialog-information",
+            "Tout est prêt !",
+            "Vous pouvez dès maintenant commencer à travailler. Cliquez sur le bouton ci-dessous pour ouvrir votre session."
+        ))
+
         layout.addStretch()
         return page
 
+    # --------------------------------------------------------------------------
+    # Navigation & Actions
+    # --------------------------------------------------------------------------
     def update_nav_buttons(self, index):
         self.prev_btn.setEnabled(index > 0)
-        if index == self.stacked_widget.count() - 1:
-            self.next_btn.setText("Terminer")
+        is_last = (index == self.stacked_widget.count() - 1)
+
+        if is_last:
+            self.next_btn.setText("Commencer à travailler 🚀")
+            self.next_btn.setIcon(QIcon())
+            # Requiert que la charte soit acceptée
+            self.next_btn.setEnabled(self.rules_checkbox.isChecked())
         else:
             self.next_btn.setText("Suivant")
+            icon_next = QIcon.fromTheme("go-next")
+            if not icon_next.isNull():
+                self.next_btn.setIcon(icon_next)
+            self.next_btn.setEnabled(True)
 
         for i, btn in enumerate(self.step_buttons):
             if i == index:
-                btn.setStyleSheet("text-align: left; padding: 8px 12px; font-size: 13px; font-weight: bold; background-color: #45475A; color: #89B4FA; border-left: 3px solid #89B4FA;")
+                btn.setProperty("active", "true")
             else:
-                btn.setStyleSheet("text-align: left; padding: 8px 12px; font-size: 13px; font-weight: normal; background-color: transparent; color: #CDD6F4; border: none;")
+                btn.setProperty("active", "false")
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
 
     def go_prev(self):
         current = self.stacked_widget.currentIndex()
@@ -260,11 +594,13 @@ class LyuxWelcomeWindow(QMainWindow):
             marker.write_text("1")
         self.close()
 
+
 def main():
     app = QApplication(sys.argv)
     window = LyuxWelcomeWindow()
     window.show()
     sys.exit(app.exec())
+
 
 if __name__ == "__main__":
     main()
