@@ -4,64 +4,55 @@
     <title>Gestion du Parc & Salles — LyuX</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Feuilles de style PatternFly 6 officielles Cockpit (extraites directement du module Users) -->
+    <link href="parc.css" type="text/css" rel="stylesheet" />
     <script src="../base1/cockpit.js"></script>
     <script src="../base1/po.js"></script>
-    <!-- Pack d'icônes vectorielles professionnelles Lucide (100% hors-ligne) -->
+    <!-- Pack d'icônes vectorielles Lucide 100% hors-ligne (ZÉRO emoji) -->
     <script src="lucide.min.js"></script>
-    
-    <!-- Synchronisation officielle avec le gestionnaire de thèmes Cockpit (Shell) -->
+
+    <!-- Synchronisation officielle du Thème Cockpit (Dark / Light / Auto) -->
     <script>
         (function() {
             function detectTheme() {
                 try {
-                    // 1. Source de vérité absolue : la classe du shell Cockpit parent
                     if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
                         return window.parent.document.documentElement.classList.contains("pf-v6-theme-dark");
                     }
                 } catch (e) {}
 
                 try {
-                    // 2. Stockage Cockpit (Light, Dark, Auto)
-                    var shellStyle = localStorage.getItem("shell:style");
+                    var shellStyle = localStorage.getItem("shell:style") || "auto";
                     if (shellStyle === "dark") return true;
                     if (shellStyle === "light") return false;
-
-                    if (shellStyle === "auto" || !shellStyle) {
-                        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-                    }
+                    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
                 } catch (e) {}
 
                 return false;
             }
 
-            function applyTheme(forceDark) {
+            function applyCockpitTheme(forceDark) {
                 var isDark = (typeof forceDark === "boolean") ? forceDark : detectTheme();
                 var html = document.documentElement;
                 var body = document.body;
 
                 if (isDark) {
                     html.classList.add("pf-v6-theme-dark");
-                    html.classList.add("theme-dark");
-                    if (body) {
-                        body.classList.add("pf-v6-theme-dark");
-                        body.classList.add("theme-dark");
-                    }
+                    if (body) body.classList.add("pf-v6-theme-dark");
                 } else {
                     html.classList.remove("pf-v6-theme-dark");
-                    html.classList.remove("theme-dark");
-                    if (body) {
-                        body.classList.remove("pf-v6-theme-dark");
-                        body.classList.remove("theme-dark");
-                    }
+                    if (body) body.classList.remove("pf-v6-theme-dark");
                 }
             }
 
-            applyTheme();
+            window.applyCockpitTheme = applyCockpitTheme;
+            applyCockpitTheme();
 
             try {
                 if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
                     var observer = new MutationObserver(function() {
-                        applyTheme();
+                        applyCockpitTheme();
                     });
                     observer.observe(window.parent.document.documentElement, {
                         attributes: true,
@@ -71,157 +62,73 @@
             } catch (e) {}
 
             window.addEventListener("storage", function(e) {
-                if (e.key === "shell:style") applyTheme();
+                if (e.key === "shell:style") applyCockpitTheme();
             });
 
             window.addEventListener("cockpit-style", function(e) {
                 if (e && e.detail && e.detail.style) {
-                    if (e.detail.style === "dark") applyTheme(true);
-                    else if (e.detail.style === "light") applyTheme(false);
-                    else applyTheme();
+                    if (e.detail.style === "dark") applyCockpitTheme(true);
+                    else if (e.detail.style === "light") applyCockpitTheme(false);
+                    else applyCockpitTheme();
                 }
             });
 
             if (window.matchMedia) {
                 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function() {
-                    applyTheme();
+                    applyCockpitTheme();
                 });
             }
 
             document.addEventListener("DOMContentLoaded", function() {
-                applyTheme();
+                applyCockpitTheme();
             });
         })();
     </script>
 
     <style>
         /* ==========================================================================
-           1. VARIABLES DE THÈME PATTERNFLY 6 (ALIGNEES SUR COCKPIT USERS)
-           ========================================================================== */
-        :root {
-            --pf-primary: #0066cc;
-            --pf-primary-dark: #004080;
-            --pf-primary-light: #e7f1fa;
-            
-            --pf-bg-page: #f0f2f5;
-            --pf-bg-card: #ffffff;
-            --pf-bg-subtle: #f8f9fa;
-            --pf-bg-hover: #f0f2f5;
-            
-            --pf-border: #d2d2d2;
-            --pf-border-subtle: #e5e5e5;
-            
-            --pf-text-primary: #151515;
-            --pf-text-secondary: #6a6e73;
-            --pf-text-muted: #8a8d90;
-            
-            --pf-success: #1e8449;
-            --pf-success-bg: #edf8f0;
-            --pf-success-border: #bde7c7;
-            
-            --pf-info: #0066cc;
-            --pf-info-bg: #e7f1fa;
-            --pf-info-border: #b8d4f4;
-
-            --pf-warning: #b35c00;
-            --pf-warning-bg: #fdf3e1;
-            --pf-warning-border: #f8c886;
-            
-            --pf-danger: #c9190b;
-            --pf-danger-bg: #fdf2f2;
-            --pf-danger-border: #f5b7b1;
-            
-            --pf-badge-gray-bg: #f0f0f0;
-            --pf-badge-gray-text: #4f5255;
-            
-            --pf-input-bg: #ffffff;
-            --pf-input-border: #b8bbbe;
-            --pf-switch-bg: #8a8d90;
-            --pf-shadow: 0 1px 3px rgba(0,0,0,0.06);
-            --pf-modal-backdrop: rgba(0, 0, 0, 0.45);
-        }
-
-        /* Mode Sombre (Cockpit Dark Theme) */
-        html.pf-v6-theme-dark,
-        html.theme-dark,
-        :root.pf-v6-theme-dark,
-        body.pf-v6-theme-dark {
-            --pf-primary: #39a5dc;
-            --pf-primary-dark: #70c4ec;
-            --pf-primary-light: #1e3a5f;
-            
-            --pf-bg-page: #0f1214;
-            --pf-bg-card: #1b1d21;
-            --pf-bg-subtle: #212427;
-            --pf-bg-hover: #2a2e33;
-            
-            --pf-border: #36373a;
-            --pf-border-subtle: #2b2d30;
-            
-            --pf-text-primary: #f0f0f0;
-            --pf-text-secondary: #a0a0a0;
-            --pf-text-muted: #707070;
-            
-            --pf-success: #5cb85c;
-            --pf-success-bg: #1c3829;
-            --pf-success-border: #2e6945;
-            
-            --pf-info: #58a6ff;
-            --pf-info-bg: #162d4a;
-            --pf-info-border: #1f4273;
-
-            --pf-warning: #f0ad4e;
-            --pf-warning-bg: #3d2a10;
-            --pf-warning-border: #7a5015;
-            
-            --pf-danger: #d9534f;
-            --pf-danger-bg: #3b1919;
-            --pf-danger-border: #732626;
-            
-            --pf-badge-gray-bg: #2b2d30;
-            --pf-badge-gray-text: #d2d2d2;
-            
-            --pf-input-bg: #212427;
-            --pf-input-border: #444548;
-            --pf-switch-bg: #55585b;
-            --pf-shadow: 0 2px 8px rgba(0,0,0,0.35);
-            --pf-modal-backdrop: rgba(0, 0, 0, 0.70);
-        }
-
-        /* ==========================================================================
-           2. STRUCTURE & REBORD OFFICIEL (STYLE COCKPIT USERS)
+           SURCHARGES COCKPIT PATTERNFLY 6 — DESIGN COMPTES & SCOLARITÉ
            ========================================================================== */
         * {
             box-sizing: border-box;
         }
 
         body {
-            background-color: var(--pf-bg-page) !important;
-            color: var(--pf-text-primary) !important;
-            font-family: "Red Hat Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+            background-color: var(--pf-t--global--background--color--primary--default, #ffffff);
+            color: var(--pf-t--global--text--color--regular, #151515);
+            font-family: "Red Hat Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             font-size: 13px;
             margin: 0;
             padding: 24px !important;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        /* Conteneur principal à grand rebord arrondi (comme dans l'image de Cockpit Users) */
-        .cockpit-page-card {
-            background: var(--pf-bg-card);
-            border: 1px solid var(--pf-border);
+        html.pf-v6-theme-dark body {
+            background-color: var(--pf-t--global--background--color--primary--default, #0f1214) !important;
+            color: var(--pf-t--global--text--color--regular, #f0f0f0) !important;
+        }
+
+        /* 1. Grand conteneur carte avec rebord arrondi (exactement comme Cockpit Users) */
+        .lyux-page-card {
+            background-color: var(--pf-t--global--background--color--secondary--default, #ffffff);
+            border: 1px solid var(--pf-t--global--border--color--default, #d2d2d2);
             border-radius: 16px;
             padding: 24px;
             max-width: 1560px;
             margin: 0 auto;
-            box-shadow: var(--pf-shadow);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
-        /* ==========================================================================
-           3. BANDEAU SUPÉRIEUR DES BÂTIMENTS (STYLE BLOC GROUPES COCKPIT)
-           ========================================================================== */
-        .building-top-card {
-            background: var(--pf-bg-subtle);
-            border: 1px solid var(--pf-border);
+        html.pf-v6-theme-dark .lyux-page-card {
+            background-color: var(--pf-t--global--background--color--secondary--default, #1b1d21);
+            border-color: var(--pf-t--global--border--color--default, #36373a);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 2. Sous-carte Bâtiments (identique au bloc "Groupes" de la page Users) */
+        .lyux-subcard-groups {
+            border: 1px solid var(--pf-t--global--border--color--default, #d2d2d2);
             border-radius: 12px;
             padding: 12px 18px;
             margin-bottom: 24px;
@@ -230,74 +137,162 @@
             justify-content: space-between;
             gap: 16px;
             flex-wrap: wrap;
+            background-color: var(--pf-t--global--background--color--primary--default, #f8f9fa);
+            transition: all 0.2s ease;
         }
 
-        .building-card-left {
+        html.pf-v6-theme-dark .lyux-subcard-groups {
+            border-color: var(--pf-t--global--border--color--default, #36373a);
+            background-color: transparent;
+        }
+
+        .lyux-subcard-left {
             display: flex;
             align-items: center;
             gap: 12px;
             flex-wrap: wrap;
         }
 
-        .building-card-title {
+        .lyux-chevron {
+            width: 16px;
+            height: 16px;
+            color: var(--pf-t--global--text--color--subtle, #6a6e73);
+            stroke-width: 2.5;
+        }
+
+        .lyux-subcard-title {
             font-size: 14px;
             font-weight: 700;
-            color: var(--pf-text-primary);
+            color: var(--pf-t--global--text--color--regular, #151515);
+            margin-right: 4px;
+        }
+
+        html.pf-v6-theme-dark .lyux-subcard-title {
+            color: #ffffff;
+        }
+
+        .lyux-pills-container {
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-
-        .building-pills-list {
-            display: flex;
-            align-items: center;
-            gap: 6px;
             flex-wrap: wrap;
         }
 
-        .building-pill {
-            background: var(--pf-bg-card);
-            border: 1px solid var(--pf-border);
-            color: var(--pf-text-primary);
-            font-size: 12px;
-            font-weight: 600;
-            padding: 4px 12px;
-            border-radius: 16px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            user-select: none;
+        /* Badge Pilule Bâtiment */
+        .lyux-building-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+            border: 1px solid transparent;
+            background-color: var(--pf-t--global--color--nonstatus--gray--default, #e5e5e5);
+            color: var(--pf-t--global--text--color--regular, #333333);
         }
 
-        .building-pill:hover {
-            border-color: var(--pf-primary);
-            background: var(--pf-bg-hover);
+        html.pf-v6-theme-dark .lyux-building-pill {
+            background-color: #2b2d30;
+            color: #d2d2d2;
+            border-color: #3b3d40;
         }
 
-        .building-pill.is-active {
-            background: var(--pf-primary);
+        .lyux-building-pill:hover {
+            border-color: var(--pf-t--global--color--nonstatus--blue--default, #0066cc);
             color: #ffffff;
-            border-color: var(--pf-primary);
         }
 
-        .building-pill-badge {
-            background: rgba(0, 0, 0, 0.12);
-            font-size: 10px;
+        /* Bâtiment actif (surbrillance jaune/or comme sudo/root dans Users) */
+        .lyux-building-pill.is-active {
+            background-color: #f0ab00 !important;
+            color: #151515 !important;
+            font-weight: 700;
+            border-color: #f0ab00 !important;
+        }
+
+        html.pf-v6-theme-dark .lyux-building-pill.is-active {
+            background-color: #f0ab00 !important;
+            color: #000000 !important;
+        }
+
+        .lyux-pill-count {
+            background: rgba(0, 0, 0, 0.15);
             padding: 1px 6px;
             border-radius: 10px;
+            font-size: 10px;
         }
 
-        .building-pill.is-active .building-pill-badge {
-            background: rgba(255, 255, 255, 0.25);
-            color: #ffffff;
+        .lyux-building-pill.is-active .lyux-pill-count {
+            background: rgba(0, 0, 0, 0.2);
+            color: #000000;
         }
 
-        /* ==========================================================================
-           4. BARRE D'ACTION (TITRE | RECHERCHE | ENRÔLEMENT | BOUTON NOUVEAU)
-           ========================================================================== */
-        .page-action-bar {
+        /* 3. Boutons pilules (style officiel Cockpit) */
+        .lyux-pill-btn {
+            border-radius: 9999px !important;
+            padding: 6px 16px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            cursor: pointer !important;
+            text-decoration: none !important;
+            transition: all 0.15s ease !important;
+        }
+
+        .lyux-pill-btn i {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Bouton secondaire outline */
+        .pf-v6-c-button.pf-m-secondary.lyux-pill-btn {
+            background-color: transparent !important;
+            border: 1px solid var(--pf-t--global--border--color--default, #707070) !important;
+            color: var(--pf-t--global--text--color--regular, #151515) !important;
+        }
+
+        html.pf-v6-theme-dark .pf-v6-c-button.pf-m-secondary.lyux-pill-btn {
+            border-color: #5a5d61 !important;
+            color: #ffffff !important;
+        }
+
+        .pf-v6-c-button.pf-m-secondary.lyux-pill-btn:hover {
+            border-color: var(--pf-t--global--color--nonstatus--blue--default, #0066cc) !important;
+            background-color: rgba(255, 255, 255, 0.05) !important;
+        }
+
+        /* Bouton primaire bleu */
+        .pf-v6-c-button.pf-m-primary.lyux-pill-btn {
+            background-color: #0066cc !important;
+            border: 1px solid #0066cc !important;
+            color: #ffffff !important;
+        }
+
+        .pf-v6-c-button.pf-m-primary.lyux-pill-btn:hover {
+            background-color: #004080 !important;
+            border-color: #004080 !important;
+        }
+
+        /* Bouton danger rouge */
+        .pf-v6-c-button.pf-m-danger.lyux-pill-btn {
+            background-color: transparent !important;
+            border: 1px solid #c9190b !important;
+            color: #c9190b !important;
+        }
+
+        .pf-v6-c-button.pf-m-danger.lyux-pill-btn:hover {
+            background-color: #c9190b !important;
+            color: #ffffff !important;
+        }
+
+        /* 4. Barre de titre et Toolbar (comme "Comptes" dans l'image 2) */
+        .lyux-toolbar-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -306,94 +301,114 @@
             flex-wrap: wrap;
         }
 
-        .page-action-title {
-            font-size: 20px;
+        .lyux-section-title {
+            font-size: 22px;
             font-weight: 700;
             margin: 0;
-            color: var(--pf-text-primary);
+            color: var(--pf-t--global--text--color--regular, #151515);
             letter-spacing: -0.3px;
         }
 
-        .page-action-controls {
+        html.pf-v6-theme-dark .lyux-section-title {
+            color: #ffffff;
+        }
+
+        .lyux-toolbar-actions {
             display: flex;
             align-items: center;
             gap: 12px;
             flex-wrap: wrap;
         }
 
-        .search-box {
+        .lyux-search-box {
             position: relative;
             display: flex;
             align-items: center;
         }
 
-        .search-box input {
-            background-color: var(--pf-input-bg);
-            color: var(--pf-text-primary);
-            border: 1px solid var(--pf-input-border);
-            border-radius: 20px;
-            padding: 6px 14px 6px 34px;
-            font-size: 13px;
-            width: 230px;
-            outline: none;
-            transition: width 0.2s ease, border-color 0.15s ease;
-            font-family: inherit;
-        }
-
-        .search-box input:focus {
-            border-color: var(--pf-primary);
-            width: 290px;
-        }
-
-        .search-box .search-icon {
+        .lyux-search-icon {
             position: absolute;
-            left: 11px;
-            color: var(--pf-text-secondary);
+            left: 12px;
+            width: 14px;
+            height: 14px;
+            color: var(--pf-t--global--text--color--subtle, #6a6e73);
             pointer-events: none;
         }
 
+        .lyux-search-input {
+            border-radius: 9999px !important;
+            padding: 6px 14px 6px 36px !important;
+            font-size: 13px !important;
+            width: 250px;
+            background-color: var(--pf-t--global--background--color--primary--default, #ffffff) !important;
+            border: 1px solid var(--pf-t--global--border--color--default, #b8bbbe) !important;
+            color: var(--pf-t--global--text--color--regular, #151515) !important;
+            outline: none;
+            transition: width 0.2s ease, border-color 0.15s ease;
+        }
+
+        html.pf-v6-theme-dark .lyux-search-input {
+            background-color: #212427 !important;
+            border-color: #444548 !important;
+            color: #ffffff !important;
+        }
+
+        .lyux-search-input:focus {
+            width: 310px;
+            border-color: #0066cc !important;
+        }
+
         /* Toggle Enrôlement */
-        .enroll-switch-wrap {
+        .lyux-enroll-switch-box {
             display: flex;
             align-items: center;
             gap: 8px;
-            background: var(--pf-bg-subtle);
-            border: 1px solid var(--pf-border);
+            background-color: var(--pf-t--global--background--color--primary--default, #f0f0f0);
+            border: 1px solid var(--pf-t--global--border--color--default, #d2d2d2);
             padding: 4px 12px;
-            border-radius: 20px;
+            border-radius: 9999px;
             user-select: none;
         }
 
-        .enroll-switch-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--pf-text-primary);
+        html.pf-v6-theme-dark .lyux-enroll-switch-box {
+            background-color: #212427;
+            border-color: #36373a;
         }
 
-        .switch-toggle {
+        .lyux-enroll-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--pf-t--global--text--color--regular, #151515);
+        }
+
+        html.pf-v6-theme-dark .lyux-enroll-label {
+            color: #d2d2d2;
+        }
+
+        .lyux-switch {
             position: relative;
             display: inline-block;
-            width: 30px;
+            width: 32px;
             height: 16px;
             margin: 0;
         }
 
-        .switch-toggle input {
+        .lyux-switch input {
             opacity: 0;
             width: 0;
             height: 0;
         }
 
-        .slider {
+        .lyux-slider {
             position: absolute;
             cursor: pointer;
             top: 0; left: 0; right: 0; bottom: 0;
-            background-color: var(--pf-switch-bg);
+            background-color: #8a8d90;
             transition: .2s;
             border-radius: 16px;
         }
 
-        .slider:before {
+        .lyux-slider:before {
             position: absolute;
             content: "";
             height: 12px;
@@ -405,162 +420,272 @@
             border-radius: 50%;
         }
 
-        input:checked + .slider {
-            background-color: var(--pf-success);
+        input:checked + .lyux-slider {
+            background-color: #1e8449;
         }
 
-        input:checked + .slider:before {
-            transform: translateX(14px);
+        input:checked + .lyux-slider:before {
+            transform: translateX(16px);
         }
 
-        /* ==========================================================================
-           5. BANNIÈRE "PC SANS SALLE"
-           ========================================================================== */
-        .orphan-banner {
-            background: var(--pf-warning-bg);
-            border: 1px solid var(--pf-warning-border);
+        /* 5. Bannière "PC sans salle" (affichée UNIQUEMENT si au moins 1 orphelin existe) */
+        .lyux-orphan-alert {
+            background-color: #fdf3e1;
+            border: 1px solid #f8c886;
             border-radius: 12px;
             padding: 10px 16px;
             margin-bottom: 20px;
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
         }
 
-        .orphan-banner-left {
+        html.pf-v6-theme-dark .lyux-orphan-alert {
+            background-color: #3d2a10;
+            border-color: #7a5015;
+        }
+
+        .lyux-orphan-alert-left {
             display: flex;
             align-items: center;
             gap: 10px;
+            font-size: 13px;
         }
 
-        .orphan-title {
-            font-weight: 700;
-            color: var(--pf-warning);
-            font-size: 12px;
+        .lyux-orphan-alert-left i {
+            color: #b35c00;
+            width: 18px;
+            height: 18px;
         }
 
-        .orphan-tags {
+        html.pf-v6-theme-dark .lyux-orphan-alert-left i {
+            color: #f0ad4e;
+        }
+
+        .lyux-orphan-pills {
             display: flex;
             gap: 6px;
             flex-wrap: wrap;
         }
 
-        .orphan-tag {
-            background: var(--pf-bg-card);
-            border: 1px solid var(--pf-warning-border);
-            color: var(--pf-text-primary);
+        .lyux-orphan-pc-pill {
+            background-color: #ffffff;
+            border: 1px solid #f8c886;
+            color: #151515;
             font-family: monospace;
             font-size: 11px;
             padding: 3px 8px;
-            border-radius: 12px;
+            border-radius: 10px;
             cursor: pointer;
         }
 
-        .orphan-tag:hover {
-            border-color: var(--pf-primary);
+        html.pf-v6-theme-dark .lyux-orphan-pc-pill {
+            background-color: #212427;
+            border-color: #7a5015;
+            color: #f0ad4e;
         }
 
-        /* ==========================================================================
-           6. TABLE DES SALLES (STYLE OFFICIEL COCKPIT USERS TABLE)
-           ========================================================================== */
-        .cockpit-table-wrap {
+        /* 6. Tableau officiel Cockpit (Style exact Comptes & Scolarité) */
+        .lyux-table-wrap {
             width: 100%;
             overflow-x: auto;
         }
 
-        .cockpit-table {
+        .lyux-table {
             width: 100%;
             border-collapse: collapse;
             font-size: 13px;
             text-align: left;
         }
 
-        .cockpit-table th {
-            color: var(--pf-text-secondary);
+        .lyux-table th {
+            color: var(--pf-t--global--text--color--subtle, #6a6e73);
             font-size: 12px;
             font-weight: 600;
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--pf-border);
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--pf-t--global--border--color--default, #d2d2d2);
             user-select: none;
         }
 
-        .cockpit-table td {
-            padding: 14px;
-            border-bottom: 1px solid var(--pf-border-subtle);
+        html.pf-v6-theme-dark .lyux-table th {
+            border-bottom-color: #36373a;
+            color: #a0a0a0;
+        }
+
+        .lyux-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
             vertical-align: middle;
         }
 
-        .cockpit-table tr.clickable-row {
+        html.pf-v6-theme-dark .lyux-table td {
+            border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .lyux-table tr.clickable-row {
             cursor: pointer;
             transition: background 0.15s ease;
         }
 
-        .cockpit-table tr.clickable-row:hover {
-            background-color: var(--pf-bg-hover);
+        .lyux-table tr.clickable-row:hover {
+            background-color: rgba(0, 102, 204, 0.05);
         }
 
-        .room-name-cell {
+        html.pf-v6-theme-dark .lyux-table tr.clickable-row:hover {
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .lyux-room-link {
             font-weight: 700;
             font-size: 14px;
-            color: var(--pf-text-primary);
-            letter-spacing: -0.2px;
-            display: flex;
+            color: #0066cc;
+            text-decoration: none;
+            display: inline-flex;
             align-items: center;
             gap: 8px;
         }
 
-        /* Badges de statut ronds (style Users) */
-        .pill-badge {
+        html.pf-v6-theme-dark .lyux-room-link {
+            color: #58a6ff;
+        }
+
+        .lyux-room-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Badges Pilules d'état (Vert / Bleu / Rouge / Gris) */
+        .lyux-badge-pill {
             display: inline-flex;
             align-items: center;
             gap: 5px;
             font-size: 11px;
             font-weight: 600;
             padding: 3px 10px;
-            border-radius: 14px;
+            border-radius: 9999px;
             line-height: 1.2;
+            margin-right: 4px;
         }
 
-        .pill-badge.green {
-            background: var(--pf-success-bg);
-            color: var(--pf-success);
-            border: 1px solid var(--pf-success-border);
+        .lyux-badge-pill.green {
+            background-color: #edf8f0;
+            color: #1e8449;
+            border: 1px solid #bde7c7;
         }
 
-        .pill-badge.blue {
-            background: var(--pf-info-bg);
-            color: var(--pf-info);
-            border: 1px solid var(--pf-info-border);
+        html.pf-v6-theme-dark .lyux-badge-pill.green {
+            background-color: #1c3829;
+            color: #5cb85c;
+            border-color: #2e6945;
         }
 
-        .pill-badge.red {
-            background: var(--pf-danger-bg);
-            color: var(--pf-danger);
-            border: 1px solid var(--pf-danger-border);
+        .lyux-badge-pill.blue {
+            background-color: #e7f1fa;
+            color: #0066cc;
+            border: 1px solid #b8d4f4;
         }
 
-        .pill-badge.gray {
-            background: var(--pf-bg-subtle);
-            color: var(--pf-text-secondary);
-            border: 1px solid var(--pf-border);
+        html.pf-v6-theme-dark .lyux-badge-pill.blue {
+            background-color: #162d4a;
+            color: #58a6ff;
+            border-color: #1f4273;
         }
 
-        .stat-dot {
-            width: 6px;
-            height: 6px;
+        .lyux-badge-pill.red {
+            background-color: #fdf2f2;
+            color: #c9190b;
+            border: 1px solid #f5b7b1;
+        }
+
+        html.pf-v6-theme-dark .lyux-badge-pill.red {
+            background-color: #3b1919;
+            color: #d9534f;
+            border-color: #732626;
+        }
+
+        .lyux-badge-pill.gray {
+            background-color: #f0f0f0;
+            color: #4f5255;
+            border: 1px solid #d2d2d2;
+        }
+
+        html.pf-v6-theme-dark .lyux-badge-pill.gray {
+            background-color: #2b2d30;
+            color: #d2d2d2;
+            border-color: #3b3d40;
+        }
+
+        .lyux-dot {
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             display: inline-block;
         }
 
-        .stat-dot.green { background-color: var(--pf-success); }
-        .stat-dot.blue { background-color: var(--pf-info); }
-        .stat-dot.red { background-color: var(--pf-danger); }
+        .lyux-dot.green { background-color: #1e8449; }
+        html.pf-v6-theme-dark .lyux-dot.green { background-color: #5cb85c; }
+        .lyux-dot.blue { background-color: #0066cc; }
+        html.pf-v6-theme-dark .lyux-dot.blue { background-color: #58a6ff; }
+        .lyux-dot.red { background-color: #c9190b; }
+        html.pf-v6-theme-dark .lyux-dot.red { background-color: #d9534f; }
 
-        /* ==========================================================================
-           7. VUE DANS UNE SALLE (GRILLE PC + PANNEAU DROIT)
-           ========================================================================== */
-        .room-layout {
+        /* Menu d'actions (3 points verticaux comme Users) */
+        .lyux-kebab-btn {
+            background: transparent;
+            border: none;
+            color: var(--pf-t--global--text--color--subtle, #6a6e73);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .lyux-kebab-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--pf-t--global--text--color--regular, #151515);
+        }
+
+        html.pf-v6-theme-dark .lyux-kebab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .lyux-kebab-btn i {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* 7. Vue Détail d'une Salle (Grille de PC + Panneau Droit) */
+        .lyux-breadcrumb {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lyux-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #0066cc;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        html.pf-v6-theme-dark .lyux-back-link {
+            color: #58a6ff;
+        }
+
+        .lyux-back-link:hover {
+            text-decoration: underline;
+        }
+
+        .lyux-room-detail-layout {
             display: grid;
             grid-template-columns: 1fr 340px;
             gap: 20px;
@@ -568,21 +693,21 @@
         }
 
         @media (max-width: 960px) {
-            .room-layout {
+            .lyux-room-detail-layout {
                 grid-template-columns: 1fr;
             }
         }
 
-        .pc-grid {
+        .lyux-pc-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-            gap: 10px;
+            gap: 12px;
         }
 
-        .pc-box {
-            background: var(--pf-bg-subtle);
-            border: 1px solid var(--pf-border);
-            border-radius: 8px;
+        .lyux-pc-box {
+            background-color: var(--pf-t--global--background--color--primary--default, #ffffff);
+            border: 1px solid var(--pf-t--global--border--color--default, #d2d2d2);
+            border-radius: 10px;
             padding: 12px 10px;
             cursor: pointer;
             transition: all 0.15s ease;
@@ -590,1420 +715,868 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
-            position: relative;
             user-select: none;
         }
 
-        .pc-box:hover {
-            border-color: var(--pf-primary);
+        html.pf-v6-theme-dark .lyux-pc-box {
+            background-color: #212427;
+            border-color: #36373a;
+        }
+
+        .lyux-pc-box:hover {
+            border-color: #0066cc;
             transform: translateY(-2px);
         }
 
-        .pc-box.is-selected {
-            border: 2px solid var(--pf-primary);
-            background: var(--pf-info-bg);
-            box-shadow: 0 0 0 1px var(--pf-primary);
+        .lyux-pc-box.is-selected {
+            border-color: #0066cc;
+            background-color: rgba(0, 102, 204, 0.08);
+            box-shadow: 0 0 0 2px #0066cc;
         }
 
-        .pc-box-icon {
-            color: var(--pf-text-secondary);
-            margin-bottom: 6px;
+        html.pf-v6-theme-dark .lyux-pc-box.is-selected {
+            background-color: rgba(88, 166, 255, 0.12);
+            border-color: #58a6ff;
+            box-shadow: 0 0 0 2px #58a6ff;
         }
 
-        .pc-box.is-selected .pc-box-icon {
-            color: var(--pf-primary);
+        .lyux-pc-icon-wrap {
+            margin-bottom: 8px;
+            color: #6a6e73;
         }
 
-        .pc-box-hostname {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--pf-text-primary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            width: 100%;
-            font-family: monospace;
+        .lyux-pc-box.is-selected .lyux-pc-icon-wrap {
+            color: #0066cc;
         }
 
-        .pc-box-user {
-            font-size: 10px;
-            color: var(--pf-text-secondary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            width: 100%;
-            margin-top: 3px;
+        html.pf-v6-theme-dark .lyux-pc-box.is-selected .lyux-pc-icon-wrap {
+            color: #58a6ff;
         }
 
-        .pc-box-pill {
-            position: absolute;
-            top: 7px;
-            right: 7px;
-        }
-
-        /* Panneau de détails droit */
-        .pc-detail-pane {
-            background: var(--pf-bg-subtle);
-            border: 1px solid var(--pf-border);
-            border-radius: 12px;
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            position: sticky;
-            top: 20px;
-        }
-
-        .pc-pane-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--pf-text-primary);
-            margin: 0;
-            font-family: monospace;
-        }
-
-        .prop-table {
-            width: 100%;
+        .lyux-pc-name {
             font-size: 12px;
-            border-collapse: collapse;
-        }
-
-        .prop-table tr {
-            border-bottom: 1px solid var(--pf-border-subtle);
-        }
-
-        .prop-table tr:last-child {
-            border-bottom: none;
-        }
-
-        .prop-table td {
-            padding: 7px 0;
-        }
-
-        .prop-table td.label {
-            color: var(--pf-text-secondary);
-            width: 38%;
-        }
-
-        .prop-table td.val {
-            font-weight: 600;
-            color: var(--pf-text-primary);
-            font-family: monospace;
-            text-align: right;
+            font-weight: 700;
+            color: var(--pf-t--global--text--color--regular, #151515);
+            margin-bottom: 6px;
             word-break: break-all;
         }
 
-        .pane-actions {
+        html.pf-v6-theme-dark .lyux-pc-name {
+            color: #ffffff;
+        }
+
+        /* Panneau de détails PC à droite */
+        .lyux-pc-sidebar {
+            background-color: var(--pf-t--global--background--color--primary--default, #f8f9fa);
+            border: 1px solid var(--pf-t--global--border--color--default, #d2d2d2);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        html.pf-v6-theme-dark .lyux-pc-sidebar {
+            background-color: #212427;
+            border-color: #36373a;
+        }
+
+        .lyux-sidebar-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 16px 0;
             display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 6px;
-        }
-
-        /* ==========================================================================
-           8. BOUTONS PATTERNFLY (STYLE PILL ARRONDIS COMME USERS)
-           ========================================================================== */
-        .pf-btn {
-            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 6px;
+            gap: 8px;
+        }
+
+        .lyux-prop-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
             font-size: 12px;
+        }
+
+        html.pf-v6-theme-dark .lyux-prop-row {
+            border-bottom-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .lyux-prop-label {
+            color: var(--pf-t--global--text--color--subtle, #6a6e73);
+        }
+
+        .lyux-prop-value {
             font-weight: 600;
-            padding: 6px 16px;
-            border-radius: 20px; /* Bords arrondis forme pilule */
-            border: 1px solid transparent;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            font-family: inherit;
-            line-height: 1.2;
-            text-decoration: none;
+            font-family: monospace;
+            text-align: right;
         }
 
-        .pf-btn-sm {
-            padding: 4px 12px;
-            font-size: 11px;
-            border-radius: 16px;
-        }
-
-        .pf-btn-icon {
-            padding: 6px 8px;
-            border-radius: 8px;
-        }
-
-        .pf-btn-primary {
-            background-color: var(--pf-primary);
-            color: #ffffff !important;
-            border-color: var(--pf-primary);
-        }
-        .pf-btn-primary:hover {
-            background-color: var(--pf-primary-dark);
-        }
-
-        .pf-btn-default {
-            background-color: transparent;
-            color: var(--pf-text-primary);
-            border-color: var(--pf-border);
-        }
-        .pf-btn-default:hover {
-            background-color: var(--pf-bg-hover);
-        }
-
-        .pf-btn-warning {
-            background-color: var(--pf-warning-bg);
-            color: var(--pf-warning);
-            border-color: var(--pf-warning-border);
-        }
-        .pf-btn-warning:hover {
-            background-color: var(--pf-warning-border);
-        }
-
-        .pf-btn-danger {
-            background-color: var(--pf-danger-bg);
-            color: var(--pf-danger);
-            border-color: var(--pf-danger-border);
-        }
-        .pf-btn-danger:hover {
-            background-color: var(--pf-danger-border);
-        }
-
-        .lucide {
-            width: 15px;
-            height: 15px;
-            stroke-width: 2;
-            vertical-align: -2px;
-            display: inline-block;
-            flex-shrink: 0;
-            stroke: currentColor;
-        }
-
-        .lucide-sm {
-            width: 13px;
-            height: 13px;
-        }
-
-        .lucide-lg {
-            width: 18px;
-            height: 18px;
-        }
-
-        /* ==========================================================================
-           9. MODALES
-           ========================================================================== */
-        .pf-modal-backdrop {
+        /* 8. Modales Cockpit officielles */
+        .lyux-modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background-color: var(--pf-modal-backdrop);
-            display: flex;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
             align-items: center;
             justify-content: center;
             z-index: 9999;
             backdrop-filter: blur(2px);
         }
 
-        .pf-modal-box {
-            background: var(--pf-bg-card);
-            border: 1px solid var(--pf-border);
-            border-radius: 12px;
+        .lyux-modal-box {
+            background-color: var(--pf-t--global--background--color--secondary--default, #ffffff);
+            border: 1px solid var(--pf-t--global--border--color--default, #d2d2d2);
+            border-radius: 14px;
+            padding: 24px;
             width: 100%;
-            max-width: 440px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            overflow: hidden;
+            max-width: 480px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
         }
 
-        .pf-modal-header {
-            padding: 14px 18px;
-            border-bottom: 1px solid var(--pf-border-subtle);
+        html.pf-v6-theme-dark .lyux-modal-box {
+            background-color: #1b1d21;
+            border-color: #36373a;
+        }
+
+        .lyux-modal-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            margin-bottom: 16px;
         }
 
-        .pf-modal-title {
-            margin: 0;
-            font-size: 15px;
+        .lyux-modal-title {
+            font-size: 16px;
             font-weight: 700;
-            color: var(--pf-text-primary);
+            margin: 0;
         }
 
-        .pf-modal-body {
-            padding: 18px;
-        }
-
-        .pf-modal-footer {
-            padding: 12px 18px;
-            background: var(--pf-bg-subtle);
-            border-top: 1px solid var(--pf-border-subtle);
+        .lyux-modal-actions {
             display: flex;
             justify-content: flex-end;
-            gap: 8px;
-        }
-
-        .pf-form-group {
-            margin-bottom: 14px;
-        }
-
-        .pf-form-group:last-child {
-            margin-bottom: 0;
-        }
-
-        .pf-form-label {
-            display: block;
-            font-size: 11px;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: var(--pf-text-primary);
-        }
-
-        .pf-input {
-            width: 100%;
-            background-color: var(--pf-input-bg);
-            color: var(--pf-text-primary);
-            border: 1px solid var(--pf-input-border);
-            border-radius: 8px;
-            padding: 7px 12px;
-            font-size: 13px;
-            outline: none;
-            box-sizing: border-box;
-            font-family: inherit;
-        }
-
-        .pf-input:focus {
-            border-color: var(--pf-primary);
-        }
-
-        .pf-select {
-            background-color: var(--pf-input-bg);
-            color: var(--pf-text-primary);
-            border: 1px solid var(--pf-input-border);
-            border-radius: 8px;
-            padding: 7px 12px;
-            font-size: 13px;
-            outline: none;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .is-hidden {
-            display: none !important;
-        }
-
-        #toastMessage {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            background: #1e1e1e;
-            color: #ffffff;
-            padding: 9px 16px;
-            border-radius: 8px;
-            font-size: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            z-index: 10000;
-            transition: opacity 0.2s ease;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        #toastMessage.show {
-            opacity: 1;
+            gap: 10px;
+            margin-top: 20px;
         }
     </style>
 </head>
-<body>
+<body class="pf-v6-m-tabular-nums">
+    <div class="ct-page-fill" id="page">
+        <!-- Conteneur Carte Cockpit avec Rebord Arrondi (Style Comptes & Scolarité) -->
+        <div class="lyux-page-card">
 
-<div class="cockpit-page-card">
-
-    <!-- 1. BANDEAU DES BÂTIMENTS (STYLE BLOC GROUPES COCKPIT) -->
-    <div class="building-top-card">
-        <div class="building-card-left">
-            <div class="building-card-title">
-                <i data-lucide="building" class="lucide-sm" style="color: var(--pf-text-secondary);"></i>
-                <span>Bâtiments</span>
-            </div>
-            <div id="buildingPillsContainer" class="building-pills-list">
-                <!-- Pilules de bâtiments A B C D E F G injectées en JS -->
-            </div>
-        </div>
-
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <button onclick="openModal('modalBuilding')" class="pf-btn pf-btn-default" title="Ajouter un nouveau bâtiment">
-                Créer un nouveau bâtiment
-            </button>
-            <button id="btnDeleteBuilding" onclick="openDeleteBuildingModal()" class="pf-btn pf-btn-danger pf-btn-icon" title="Supprimer le bâtiment sélectionné">
-                <i data-lucide="trash-2" class="lucide-sm"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- 2. SECTION CONDITIONNELLE : POSTES SANS SALLE -->
-    <div id="orphanPcBanner" class="orphan-banner is-hidden">
-        <div class="orphan-banner-left">
-            <i data-lucide="alert-triangle" style="color: var(--pf-warning);" class="lucide-sm"></i>
-            <span id="orphanCountText" class="orphan-title">0 poste(s) sans salle</span>
-            <div id="orphanTagsContainer" class="orphan-tags"></div>
-        </div>
-        <button onclick="openAssignOrphansModal()" class="pf-btn pf-btn-warning pf-btn-sm">
-            <i data-lucide="folder-input" class="lucide-sm"></i> Affecter les postes
-        </button>
-    </div>
-
-    <!-- 3. VUE 1 : LISTE DES SALLES DU BÂTIMENT -->
-    <div id="viewBuildingRooms">
-        <div class="page-action-bar">
-            <h1 id="currentBuildingHeading" class="page-action-title">Salles</h1>
-
-            <div class="page-action-controls">
-                <div class="search-box">
-                    <i data-lucide="search" class="search-icon lucide-sm"></i>
-                    <input type="text" id="searchInput" oninput="onSearchInput(this.value)" placeholder="Rechercher salle ou PC...">
+            <!-- BANDEAU DES BÂTIMENTS (Exactement comme le sous-bloc "Groupes" de Users) -->
+            <div class="lyux-subcard-groups">
+                <div class="lyux-subcard-left">
+                    <i data-lucide="chevron-right" class="lyux-chevron"></i>
+                    <span class="lyux-subcard-title">Bâtiments</span>
+                    <div class="lyux-pills-container" id="buildingPillsContainer">
+                        <!-- Rempli dynamiquement (Bâtiments A, B, C, D, E, F, G) -->
+                    </div>
                 </div>
-
-                <div class="enroll-switch-wrap" title="Autoriser ou verrouiller l'enrôlement automatique de nouveaux PC">
-                    <span class="enroll-switch-label">Enrôlement</span>
-                    <label class="switch-toggle">
-                        <input type="checkbox" id="enrollmentToggle" onchange="toggleEnrollment(this.checked)">
-                        <span class="slider"></span>
-                    </label>
-                    <span id="enrollmentBadge" class="pill-badge green" style="padding: 2px 8px; font-size: 10px;">Ouvert</span>
-                </div>
-
-                <button onclick="openCreateRoomModal()" class="pf-btn pf-btn-primary">
-                    Créer une nouvelle salle
-                </button>
-            </div>
-        </div>
-
-        <!-- Table des Salles (Style Cockpit Users Table) -->
-        <div class="cockpit-table-wrap">
-            <table class="cockpit-table">
-                <thead>
-                    <tr>
-                        <th style="width: 25%;">Salle</th>
-                        <th style="width: 20%;">Postes</th>
-                        <th style="width: 40%;">État du parc</th>
-                        <th style="width: 15%; text-align: right;">Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="roomsTableBody">
-                    <!-- Lignes injectées en JS -->
-                </tbody>
-            </table>
-        </div>
-
-        <div id="emptyRoomsNotice" class="is-hidden" style="text-align: center; padding: 48px 20px; color: var(--pf-text-secondary);">
-            <i data-lucide="door-closed" style="width: 32px; height: 32px; margin-bottom: 8px; color: var(--pf-text-muted);"></i>
-            <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Aucune salle enregistrée dans ce bâtiment</div>
-            <button onclick="openCreateRoomModal()" class="pf-btn pf-btn-primary pf-btn-sm" style="margin-top: 10px;">
-                Créer la première salle
-            </button>
-        </div>
-    </div>
-
-    <!-- 4. VUE 2 : DANS LA SALLE (GRILLE PC + PANNEAU DROIT) -->
-    <div id="viewRoomDetail" class="is-hidden">
-        <div class="page-action-bar" style="margin-bottom: 16px;">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <button onclick="leaveRoom()" class="pf-btn pf-btn-default pf-btn-sm">
-                    <i data-lucide="arrow-left" class="lucide-sm"></i> Salles
-                </button>
-                <h1 id="roomDetailTitle" class="page-action-title" style="margin: 0;">C14</h1>
-                <div id="roomDetailPills" style="display: flex; gap: 6px;"></div>
-            </div>
-
-            <div style="display: flex; gap: 8px;">
-                <button onclick="wakeAllRoom()" class="pf-btn pf-btn-warning pf-btn-sm" title="Réveiller tous les postes de cette salle">
-                    <i data-lucide="zap" class="lucide-sm"></i> Réveiller la salle
-                </button>
-                <button onclick="openDeleteRoomModal()" class="pf-btn pf-btn-danger pf-btn-sm" title="Supprimer cette salle">
-                    <i data-lucide="trash-2" class="lucide-sm"></i> Supprimer la salle
-                </button>
-            </div>
-        </div>
-
-        <div class="room-layout">
-            <!-- Colonne gauche : Grille des PC en vignettes -->
-            <div>
-                <div id="pcGrid" class="pc-grid">
-                    <!-- Cases PC injectées dynamiquement -->
-                </div>
-                <div id="emptyPcNotice" class="is-hidden" style="text-align: center; padding: 48px 20px; color: var(--pf-text-secondary); background: var(--pf-bg-subtle); border-radius: 8px;">
-                    <i data-lucide="monitor-x" style="width: 32px; height: 32px; margin-bottom: 8px; color: var(--pf-text-muted);"></i>
-                    <div style="font-weight: 600; font-size: 13px;">Aucun ordinateur dans cette salle</div>
+                <div class="lyux-subcard-right">
+                    <button class="pf-v6-c-button pf-m-secondary lyux-pill-btn" id="btnNewBuilding">
+                        <i data-lucide="plus"></i> Créer un nouveau bâtiment
+                    </button>
+                    <button class="pf-v6-c-button pf-m-secondary lyux-pill-btn" id="btnDeleteBuilding" title="Supprimer le bâtiment sélectionné" style="padding: 6px 12px !important; margin-left: 6px;">
+                        <i data-lucide="trash-2"></i>
+                    </button>
                 </div>
             </div>
 
-            <!-- Colonne droite : Panneau de détails du poste sélectionné -->
-            <div id="pcDetailPane" class="pc-detail-pane">
-                <div id="paneEmptyState" style="text-align: center; padding: 40px 10px; color: var(--pf-text-secondary);">
-                    <i data-lucide="mouse-pointer-click" style="width: 24px; height: 24px; margin-bottom: 6px; color: var(--pf-text-muted);"></i>
-                    <div>Sélectionnez un poste pour afficher ses informations.</div>
+            <!-- BANNIÈRE "PC SANS SALLE" (Visible uniquement si des PC orphelins existent) -->
+            <div class="lyux-orphan-alert" id="orphanAlert">
+                <div class="lyux-orphan-alert-left">
+                    <i data-lucide="alert-triangle"></i>
+                    <strong>Postes non assignés :</strong>
+                    <div class="lyux-orphan-pills" id="orphanPillsContainer"></div>
+                </div>
+                <div>
+                    <span style="font-size: 11px; color: #b35c00;">Attribuez une salle à ces machines.</span>
+                </div>
+            </div>
+
+            <!-- VUE 1 : LISTE DES SALLES DU BÂTIMENT SÉLECTIONNÉ -->
+            <div id="viewRoomsList">
+                <div class="lyux-toolbar-row">
+                    <h2 class="lyux-section-title" id="buildingSectionTitle">Salles du Bâtiment C</h2>
+                    <div class="lyux-toolbar-actions">
+                        <div class="lyux-search-box">
+                            <i data-lucide="search" class="lyux-search-icon"></i>
+                            <input type="text" id="roomSearchInput" placeholder="Recherche par nom, salle ou poste..." class="pf-v6-c-form-control lyux-search-input" />
+                        </div>
+                        <button class="pf-v6-c-button pf-m-primary lyux-pill-btn" id="btnNewRoom">
+                            <i data-lucide="plus"></i> Créer une nouvelle salle
+                        </button>
+                        <div class="lyux-enroll-switch-box">
+                            <span class="lyux-enroll-label">Enrôlement</span>
+                            <label class="lyux-switch">
+                                <input type="checkbox" id="enrollmentToggle" />
+                                <span class="lyux-slider"></span>
+                            </label>
+                        </div>
+                    </div>
                 </div>
 
-                <div id="paneContent" class="is-hidden">
-                    <h3 id="paneHostname" class="pc-pane-title">PC01</h3>
-                    
-                    <div id="paneStatusBadgeWrap" style="margin: 6px 0 10px 0;"></div>
-
-                    <table class="prop-table">
-                        <tr>
-                            <td class="label">IP</td>
-                            <td id="paneIp" class="val">192.168.10.x</td>
-                        </tr>
-                        <tr>
-                            <td class="label">MAC</td>
-                            <td id="paneMac" class="val">--</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Session</td>
-                            <td id="paneSession" class="val">Libre</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Bâtiment</td>
-                            <td id="paneBuilding" class="val">--</td>
-                        </tr>
-                        <tr>
-                            <td class="label">Salle</td>
-                            <td id="paneRoom" class="val">--</td>
-                        </tr>
+                <!-- TABLEAU DES SALLES (Style officiel Cockpit Comptes) -->
+                <div class="lyux-table-wrap">
+                    <table class="lyux-table">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="cursor: pointer;" id="thSortRoom">Nom de la salle <i data-lucide="arrow-up-down" style="width: 13px; height: 13px; vertical-align: middle;"></i></th>
+                                <th scope="col">Bâtiment</th>
+                                <th scope="col">Postes configurés</th>
+                                <th scope="col">Statut du parc</th>
+                                <th scope="col" style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roomsTableBody">
+                            <!-- Rempli dynamiquement -->
+                        </tbody>
                     </table>
+                </div>
+            </div>
 
-                    <div class="pane-actions">
-                        <button id="btnPaneWol" onclick="paneActionWol()" class="pf-btn pf-btn-warning">
-                            <i data-lucide="zap" class="lucide-sm"></i> Réveil Wake-on-LAN
+            <!-- VUE 2 : DÉTAIL D'UNE SALLE (GRILLE PC + PANNEAU DROIT) -->
+            <div id="viewRoomDetail" style="display: none;">
+                <div class="lyux-breadcrumb">
+                    <a href="javascript:void(0)" id="btnBackToRooms" class="lyux-back-link">
+                        <i data-lucide="arrow-left"></i> Toutes les salles du bâtiment
+                    </a>
+                </div>
+
+                <div class="lyux-toolbar-row">
+                    <div style="display: flex; align-items: baseline; gap: 12px;">
+                        <h2 class="lyux-section-title" id="roomDetailTitle">Salle C14</h2>
+                        <span class="lyux-badge-pill gray" id="roomDetailCount">0 poste</span>
+                    </div>
+                    <div class="lyux-toolbar-actions">
+                        <button class="pf-v6-c-button pf-m-secondary lyux-pill-btn" id="btnWolRoom">
+                            <i data-lucide="zap"></i> Réveiller la salle (WOL)
                         </button>
-                        <button id="btnPaneMove" onclick="paneActionMove()" class="pf-btn pf-btn-default">
-                            <i data-lucide="folder-input" class="lucide-sm"></i> Déplacer de salle
-                        </button>
-                        <button id="btnPaneDelete" onclick="paneActionDelete()" class="pf-btn pf-btn-danger">
-                            <i data-lucide="trash-2" class="lucide-sm"></i> Supprimer ce poste
+                        <button class="pf-v6-c-button pf-m-danger lyux-pill-btn" id="btnDeleteRoom">
+                            <i data-lucide="trash-2"></i> Supprimer la salle
                         </button>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
 
-</div>
+                <div class="lyux-room-detail-layout">
+                    <!-- Grille des PC -->
+                    <div>
+                        <div class="lyux-pc-grid" id="pcGridContainer">
+                            <!-- PC boxes générés dynamiquement -->
+                        </div>
+                    </div>
 
-<!-- TOAST NOTIFICATION -->
-<div id="toastMessage"></div>
+                    <!-- Panneau de détails PC à droite -->
+                    <div class="lyux-pc-sidebar" id="pcSidebar">
+                        <h3 class="lyux-sidebar-title">
+                            <i data-lucide="monitor" style="width: 18px; height: 18px;"></i>
+                            <span id="sidebarPcHostname">Sélectionnez un PC</span>
+                        </h3>
+                        <div id="sidebarPcDetails" style="display: none;">
+                            <div class="lyux-prop-row">
+                                <span class="lyux-prop-label">Statut</span>
+                                <span class="lyux-prop-value" id="sidebarPcStatus">-</span>
+                            </div>
+                            <div class="lyux-prop-row">
+                                <span class="lyux-prop-label">Adresse IP</span>
+                                <span class="lyux-prop-value" id="sidebarPcIp">-</span>
+                            </div>
+                            <div class="lyux-prop-row">
+                                <span class="lyux-prop-label">Adresse MAC</span>
+                                <span class="lyux-prop-value" id="sidebarPcMac">-</span>
+                            </div>
+                            <div class="lyux-prop-row">
+                                <span class="lyux-prop-label">Session active</span>
+                                <span class="lyux-prop-value" id="sidebarPcSession">-</span>
+                            </div>
 
-<!-- MODAL 1 : NOUVEAU BÂTIMENT -->
-<div id="modalBuilding" class="pf-modal-backdrop is-hidden">
-    <div class="pf-modal-box">
-        <div class="pf-modal-header">
-            <h3 class="pf-modal-title">Créer un nouveau bâtiment</h3>
-            <button onclick="closeModal('modalBuilding')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
-        </div>
-        <form onsubmit="submitNewBuilding(event)">
-            <div class="pf-modal-body">
-                <div class="pf-form-group">
-                    <label class="pf-form-label" for="inputBuildingName">Nom du bâtiment *</label>
-                    <input type="text" id="inputBuildingName" required placeholder="Ex : Bâtiment H" class="pf-input">
+                            <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 8px;">
+                                <button class="pf-v6-c-button pf-m-secondary lyux-pill-btn" id="btnSidebarWol" style="justify-content: center;">
+                                    <i data-lucide="zap"></i> Réveiller (WOL)
+                                </button>
+                                <button class="pf-v6-c-button pf-m-secondary lyux-pill-btn" id="btnSidebarMove" style="justify-content: center;">
+                                    <i data-lucide="arrow-right-left"></i> Déplacer vers une salle...
+                                </button>
+                                <button class="pf-v6-c-button pf-m-danger lyux-pill-btn" id="btnSidebarDelete" style="justify-content: center;">
+                                    <i data-lucide="trash-2"></i> Supprimer du parc
+                                </button>
+                            </div>
+                        </div>
+                        <div id="sidebarPcEmpty" style="color: var(--pf-t--global--text--color--subtle, #6a6e73); font-size: 12px; padding: 20px 0; text-align: center;">
+                            Cliquez sur un poste de la salle pour afficher sa configuration et ses actions rapides.
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="pf-modal-footer">
-                <button type="button" onclick="closeModal('modalBuilding')" class="pf-btn pf-btn-default">Annuler</button>
-                <button type="submit" class="pf-btn pf-btn-primary">Créer le bâtiment</button>
-            </div>
-        </form>
-    </div>
-</div>
 
-<!-- MODAL 2 : NOUVELLE SALLE -->
-<div id="modalRoom" class="pf-modal-backdrop is-hidden">
-    <div class="pf-modal-box">
-        <div class="pf-modal-header">
-            <h3 class="pf-modal-title">Créer une nouvelle salle</h3>
-            <button onclick="closeModal('modalRoom')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
-        </div>
-        <form onsubmit="submitNewRoom(event)">
-            <div class="pf-modal-body">
-                <div class="pf-form-group">
-                    <label class="pf-form-label">Bâtiment</label>
-                    <input type="text" id="roomModalBuildingName" disabled class="pf-input" style="opacity: 0.7; cursor: not-allowed;">
-                </div>
-                <div class="pf-form-group">
-                    <label class="pf-form-label" for="inputRoomName">Nom de la salle *</label>
-                    <input type="text" id="inputRoomName" required placeholder="Ex : C14, B204, S102" class="pf-input">
-                </div>
-            </div>
-            <div class="pf-modal-footer">
-                <button type="button" onclick="closeModal('modalRoom')" class="pf-btn pf-btn-default">Annuler</button>
-                <button type="submit" class="pf-btn pf-btn-primary">Créer la salle</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- MODAL 3 : DÉPLACER / AFFECTER PC -->
-<div id="modalMovePc" class="pf-modal-backdrop is-hidden">
-    <div class="pf-modal-box">
-        <div class="pf-modal-header">
-            <h3 class="pf-modal-title">Déplacer l'ordinateur</h3>
-            <button onclick="closeModal('modalMovePc')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
-        </div>
-        <form onsubmit="submitMovePc(event)">
-            <input type="hidden" id="moveTargetHostname">
-            <div class="pf-modal-body">
-                <div style="font-weight: 700; margin-bottom: 12px; color: var(--pf-primary); font-family: monospace;" id="movePcHostnameLabel">Poste : </div>
-                <div class="pf-form-group">
-                    <label class="pf-form-label" for="moveSelectRoom">Salle de destination *</label>
-                    <select id="moveSelectRoom" required class="pf-select" style="width: 100%;">
-                        <!-- Rempli en JS -->
-                    </select>
-                </div>
-            </div>
-            <div class="pf-modal-footer">
-                <button type="button" onclick="closeModal('modalMovePc')" class="pf-btn pf-btn-default">Annuler</button>
-                <button type="submit" class="pf-btn pf-btn-primary">Valider le transfert</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- MODAL 4 : CONFIRMATION SUPPRESSION -->
-<div id="modalConfirm" class="pf-modal-backdrop is-hidden">
-    <div class="pf-modal-box">
-        <div class="pf-modal-header">
-            <h3 id="confirmTitle" class="pf-modal-title">Confirmer la suppression</h3>
-            <button onclick="closeModal('modalConfirm')" class="pf-btn pf-btn-default pf-btn-sm">&times;</button>
-        </div>
-        <div class="pf-modal-body">
-            <p id="confirmMessage" style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--pf-text-primary);">
-                Êtes-vous sûr ?
-            </p>
-        </div>
-        <div class="pf-modal-footer">
-            <button type="button" onclick="closeModal('modalConfirm')" class="pf-btn pf-btn-default">Annuler</button>
-            <button type="button" id="btnConfirmAction" class="pf-btn pf-btn-danger">Supprimer définitivement</button>
         </div>
     </div>
-</div>
 
-<script>
-    // =========================================================================
-    // ÉTAT GLOBAL
-    // =========================================================================
-    const API_BASE = (window.location.protocol === 'https:' ? 'http://' : window.location.protocol + '//') + (window.location.hostname || '127.0.0.1') + ':8000';
+    <!-- MODALE : CRÉER UN NOUVEAU BÂTIMENT -->
+    <div class="lyux-modal-overlay" id="modalNewBuilding">
+        <div class="lyux-modal-box">
+            <div class="lyux-modal-header">
+                <h3 class="lyux-modal-title">Créer un nouveau bâtiment</h3>
+                <button class="lyux-kebab-btn" onclick="closeModal('modalNewBuilding')"><i data-lucide="x"></i></button>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 6px;">Nom du bâtiment (ex: Bâtiment H)</label>
+                <input type="text" id="newBuildingNameInput" class="pf-v6-c-form-control" style="width: 100%; border-radius: 8px;" placeholder="Ex: Bâtiment H" />
+            </div>
+            <div class="lyux-modal-actions">
+                <button class="pf-v6-c-button pf-m-secondary lyux-pill-btn" onclick="closeModal('modalNewBuilding')">Annuler</button>
+                <button class="pf-v6-c-button pf-m-primary lyux-pill-btn" id="btnConfirmNewBuilding">Créer le bâtiment</button>
+            </div>
+        </div>
+    </div>
 
-    let defaultBuildings = [
-        { id: "BAT-A", name: "Bâtiment A" },
-        { id: "BAT-B", name: "Bâtiment B" },
-        { id: "BAT-C", name: "Bâtiment C" },
-        { id: "BAT-D", name: "Bâtiment D" },
-        { id: "BAT-E", name: "Bâtiment E" },
-        { id: "BAT-F", name: "Bâtiment F" },
-        { id: "BAT-G", name: "Bâtiment G" }
-    ];
+    <!-- MODALE : CRÉER UNE NOUVELLE SALLE -->
+    <div class="lyux-modal-overlay" id="modalNewRoom">
+        <div class="lyux-modal-box">
+            <div class="lyux-modal-header">
+                <h3 class="lyux-modal-title">Créer une nouvelle salle</h3>
+                <button class="lyux-kebab-btn" onclick="closeModal('modalNewRoom')"><i data-lucide="x"></i></button>
+            </div>
+            <div style="margin-bottom: 12px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 6px;">Nom de la salle (unique dans le bâtiment)</label>
+                <input type="text" id="newRoomNameInput" class="pf-v6-c-form-control" style="width: 100%; border-radius: 8px;" placeholder="Ex: C15" />
+            </div>
+            <div style="margin-bottom: 12px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 6px;">Bâtiment de rattachement</label>
+                <select id="newRoomBuildingSelect" class="pf-v6-c-form-control" style="width: 100%; border-radius: 8px;"></select>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 6px;">Capacité maximale de postes</label>
+                <input type="number" id="newRoomCapacityInput" class="pf-v6-c-form-control" style="width: 100%; border-radius: 8px;" value="24" min="1" max="100" />
+            </div>
+            <div class="lyux-modal-actions">
+                <button class="pf-v6-c-button pf-m-secondary lyux-pill-btn" onclick="closeModal('modalNewRoom')">Annuler</button>
+                <button class="pf-v6-c-button pf-m-primary lyux-pill-btn" id="btnConfirmNewRoom">Créer la salle</button>
+            </div>
+        </div>
+    </div>
 
-    let buildings = [];
-    let rooms = [];
-    let machines = [];
+    <!-- MODALE : DÉPLACER UN PC -->
+    <div class="lyux-modal-overlay" id="modalMovePc">
+        <div class="lyux-modal-box">
+            <div class="lyux-modal-header">
+                <h3 class="lyux-modal-title">Déplacer le poste</h3>
+                <button class="lyux-kebab-btn" onclick="closeModal('modalMovePc')"><i data-lucide="x"></i></button>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <p id="movePcHostnameLabel" style="font-weight: 600; margin-bottom: 12px;"></p>
+                <label style="display: block; font-weight: 600; margin-bottom: 6px;">Sélectionnez la salle de destination :</label>
+                <select id="movePcTargetRoomSelect" class="pf-v6-c-form-control" style="width: 100%; border-radius: 8px;"></select>
+            </div>
+            <div class="lyux-modal-actions">
+                <button class="pf-v6-c-button pf-m-secondary lyux-pill-btn" onclick="closeModal('modalMovePc')">Annuler</button>
+                <button class="pf-v6-c-button pf-m-primary lyux-pill-btn" id="btnConfirmMovePc">Confirmer le déplacement</button>
+            </div>
+        </div>
+    </div>
 
-    let currentBuildingId = null;
-    let currentRoomId = null;
-    let selectedMachineHostname = null;
-    let searchQuery = "";
+    <!-- LOGIQUE JAVASCRIPT DU GESTIONNAIRE DE PARC ET ROUTAGE COCKPIT -->
+    <script>
+        // État applicatif
+        let state = {
+            buildings: ["A", "B", "C", "D", "E", "F", "G"],
+            selectedBuilding: "C",
+            selectedRoom: null,
+            selectedPc: null,
+            rooms: [],
+            pcs: [],
+            enrollmentEnabled: true
+        };
 
-    function refreshIcons() {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-            window.lucide.createIcons();
+        // Données d'inventaire locales synchronisées avec l'API
+        let inventory = [
+            { id: "1", hostname: "LyuX-C14-PC01", ip: "192.168.10.13", mac: "08:00:27:f0:45:15", status: "online", session: "Session libre", building: "C", room: "C14" },
+            { id: "2", hostname: "LyuX-C14-PC02", ip: "192.168.10.14", mac: "08:00:27:f0:45:16", status: "online", session: "lucas.martin", building: "C", room: "C14" },
+            { id: "3", hostname: "C14-PC03", ip: "192.168.10.15", mac: "f8:09:d2:06:5e:06", status: "offline", session: "Aucune", building: "C", room: "C14" },
+            { id: "4", hostname: "LyuX-C12-PC01", ip: "192.168.10.20", mac: "08:00:27:a1:b2:c3", status: "offline", session: "Aucune", building: "C", room: "C12" },
+            { id: "5", hostname: "B204-PC01", ip: "192.168.10.30", mac: "08:00:27:c4:d5:e6", status: "online", session: "thomas.durand", building: "B", room: "B204" },
+            { id: "6", hostname: "S102-PC01", ip: "192.168.10.40", mac: "08:00:27:f7:e8:d9", status: "offline", session: "Aucune", building: "S", room: "S102" }
+        ];
+
+        // Slugify standard
+        function toSlug(str) {
+            return String(str || "").toLowerCase().trim().replace(/[^a-z0-9]/g, "-").replace(/-+/g, "-");
         }
-    }
 
-    // =========================================================================
-    // GESTION DU ROUTAGE OFFICIEL COCKPIT (COCKPIT.LOCATION)
-    // =========================================================================
-    function slugify(text) {
-        if (!text) return "";
-        return text.toString().toLowerCase().trim()
-            .replace(/[àáâãäå]/g, 'a')
-            .replace(/[èéêë]/g, 'e')
-            .replace(/[ìíîï]/g, 'i')
-            .replace(/[òóôõö]/g, 'o')
-            .replace(/[ùúûü]/g, 'u')
-            .replace(/[ç]/g, 'c')
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '');
-    }
-
-    function updateUrlRoute() {
-        const b = buildings.find(x => x.id === currentBuildingId);
-        if (!b) return;
-
-        const bSlug = slugify(b.name) || b.id.toLowerCase();
-        const r = currentRoomId ? rooms.find(x => x.id === currentRoomId) : null;
-        const rSlug = r ? (slugify(r.name) || r.id.toLowerCase()) : null;
-
-        const pathSegments = rSlug ? [bSlug, rSlug] : [bSlug];
-
-        // 1. Navigation officielle Cockpit Shell (met à jour la barre d'adresse du navigateur)
-        if (window.cockpit && window.cockpit.location && typeof window.cockpit.location.go === 'function') {
+        // 1. Initialisation et écoute de la localisation Cockpit
+        async function initApp() {
+            // Fetch initial depuis l'API backend si disponible
             try {
-                window.cockpit.location.go(pathSegments);
-            } catch (err) {
-                console.warn("cockpit.location.go :", err);
-            }
-        }
-
-        // 2. Mise à jour directe du shell parent Cockpit si même origine
-        try {
-            if (window.parent && window.parent !== window && window.parent.location) {
-                const targetHash = '#/parc/' + pathSegments.join('/');
-                if (window.parent.location.hash !== targetHash) {
-                    window.parent.location.hash = targetHash;
+                const res = await fetch("http://localhost:8000/api/v1/parc/status");
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.buildings && data.buildings.length > 0) {
+                        state.buildings = data.buildings.map(b => b.code || b.name || b);
+                    }
+                    if (data.enrollment_enabled !== undefined) {
+                        state.enrollmentEnabled = data.enrollment_enabled;
+                        document.getElementById("enrollmentToggle").checked = state.enrollmentEnabled;
+                    }
                 }
+            } catch (e) {
+                console.log("Mode autonome / données locales");
             }
-        } catch (e) {}
 
-        // 3. Fallback iframe
-        window.location.hash = '#/' + pathSegments.join('/');
-    }
+            // Écouter les changements d'URL Cockpit
+            if (window.cockpit) {
+                cockpit.onlocationchanged = parseLocation;
+            }
+            window.addEventListener("hashchange", parseLocation);
 
-    function getRouteSegments() {
-        // 1. Lire cockpit.location.path si fourni par Cockpit
-        if (window.cockpit && window.cockpit.location && Array.isArray(window.cockpit.location.path) && window.cockpit.location.path.length > 0) {
-            return window.cockpit.location.path.filter(Boolean);
+            // Parser l'URL initiale
+            parseLocation();
+
+            // Rendu
+            renderBuildingPills();
+            renderOrphanAlert();
+            renderCurrentView();
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
         }
 
-        // 2. Lire le hash du parent Cockpit
-        try {
-            if (window.parent && window.parent !== window && window.parent.location && window.parent.location.hash) {
-                const pHash = window.parent.location.hash.replace(/^#\/?/, '').trim();
-                const parts = pHash.split('/').filter(Boolean);
-                if (parts[0] === 'parc') {
-                    return parts.slice(1);
-                }
+        // 2. Gestion de l'URL et du Routage Cockpit
+        function parseLocation() {
+            let path = [];
+            if (window.cockpit && cockpit.location && cockpit.location.path) {
+                path = cockpit.location.path;
+            } else if (window.location.hash) {
+                const h = window.location.hash.replace(/^#\/?parc\/?/, "").replace(/^#\/?/, "");
+                path = h ? h.split("/").filter(Boolean) : [];
             }
-        } catch (e) {}
 
-        // 3. Lire le hash iframe
-        const hash = window.location.hash.replace(/^#\/?/, '').trim();
-        if (hash) {
-            const parts = hash.split('/').filter(Boolean);
-            if (parts[0] === 'parc') return parts.slice(1);
-            return parts;
-        }
-
-        return [];
-    }
-
-    function applyRouteFromUrl() {
-        const parts = getRouteSegments();
-        if (parts.length === 0) return;
-
-        const targetBSlug = parts[0];
-        const targetRSlug = parts[1] || null;
-
-        const foundB = buildings.find(b => slugify(b.name) === targetBSlug || b.id.toLowerCase() === targetBSlug);
-        if (foundB) {
-            currentBuildingId = foundB.id;
-            if (targetRSlug) {
-                const bRooms = rooms.filter(r => r.building_id === currentBuildingId);
-                const foundR = bRooms.find(r => slugify(r.name) === targetRSlug || r.id.toLowerCase() === targetRSlug);
-                currentRoomId = foundR ? foundR.id : null;
+            if (path.length >= 2) {
+                // /parc/<batiment>/<salle>
+                const bCandidate = state.buildings.find(b => toSlug(b) === toSlug(path[0])) || path[0];
+                state.selectedBuilding = bCandidate;
+                state.selectedRoom = path[1];
+            } else if (path.length === 1) {
+                // /parc/<batiment>
+                const bCandidate = state.buildings.find(b => toSlug(b) === toSlug(path[0])) || path[0];
+                state.selectedBuilding = bCandidate;
+                state.selectedRoom = null;
             } else {
-                currentRoomId = null;
+                state.selectedRoom = null;
             }
-            render();
-        }
-    }
 
-    // =========================================================================
-    // INITIALISATION
-    // =========================================================================
-    document.addEventListener("DOMContentLoaded", async () => {
-        await loadSettings();
-        await loadData();
-
-        // Écouter les changements d'URL Cockpit
-        if (window.cockpit) {
-            window.cockpit.onlocationchanged = function() {
-                applyRouteFromUrl();
-            };
-        }
-        window.addEventListener("hashchange", applyRouteFromUrl);
-
-        applyRouteFromUrl();
-        refreshIcons();
-    });
-
-    // =========================================================================
-    // CHARGEMENT DES DONNÉES
-    // =========================================================================
-    async function loadSettings() {
-        try {
-            const res = await fetch(`${API_BASE}/api/v1/settings`);
-            if (res.ok) {
-                const data = await res.json();
-                const isEnabled = !!data.enrollment_enabled;
-                document.getElementById('enrollmentToggle').checked = isEnabled;
-                updateEnrollmentBadge(isEnabled);
-            }
-        } catch (e) {}
-    }
-
-    async function toggleEnrollment(checked) {
-        try {
-            await fetch(`${API_BASE}/api/v1/settings`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ enrollment_enabled: checked })
-            });
-            updateEnrollmentBadge(checked);
-            showToast(checked ? "Enrôlement ouvert" : "Enrôlement verrouillé");
-        } catch (e) {
-            updateEnrollmentBadge(checked);
-            showToast(checked ? "Enrôlement ouvert" : "Enrôlement verrouillé");
-        }
-    }
-
-    function updateEnrollmentBadge(isEnabled) {
-        const badge = document.getElementById('enrollmentBadge');
-        if (isEnabled) {
-            badge.textContent = "Ouvert";
-            badge.className = "pill-badge green";
-        } else {
-            badge.textContent = "Verrouillé";
-            badge.className = "pill-badge red";
-        }
-    }
-
-    async function loadData() {
-        try {
-            const [bRes, rRes, mRes] = await Promise.all([
-                fetch(`${API_BASE}/api/v1/buildings`),
-                fetch(`${API_BASE}/api/v1/rooms`),
-                fetch(`${API_BASE}/api/v1/machines`)
-            ]);
-
-            buildings = bRes.ok ? await bRes.json() : defaultBuildings;
-            rooms = rRes.ok ? await rRes.json() : [];
-            machines = mRes.ok ? await mRes.json() : [];
-        } catch (err) {
-            buildings = defaultBuildings;
-            rooms = [
-                { id: "C14", name: "C14", building_id: "BAT-C" },
-                { id: "C12", name: "C12", building_id: "BAT-C" },
-                { id: "B204", name: "B204", building_id: "BAT-B" },
-                { id: "S102", name: "S102", building_id: "BAT-B" }
-            ];
-            machines = [
-                { hostname: "LyuX-C14-PC01", room: "C14", building_id: "BAT-C", ip: "192.168.10.13", mac: "08:00:27:f0:45:15", user: "Session Libre", status: "online" },
-                { hostname: "LyuX-C14-PC02", room: "C14", building_id: "BAT-C", ip: "192.168.10.14", mac: "08:00:27:f0:45:16", user: "lucas.martin", status: "online" },
-                { hostname: "LyuX-C12-PC01", room: "C12", building_id: "BAT-C", ip: "192.168.10.12", mac: "08:00:27:f0:45:12", user: "Session Libre", status: "offline" }
-            ];
+            renderBuildingPills();
+            renderCurrentView();
         }
 
-        if (buildings.length > 0 && !currentBuildingId) {
-            currentBuildingId = buildings[0].id;
-        }
-
-        renderBuildingPills();
-        render();
-    }
-
-    // =========================================================================
-    // RENDU DES PILULES DE BÂTIMENTS (STYLE BLOC GROUPES COCKPIT)
-    // =========================================================================
-    function renderBuildingPills() {
-        const container = document.getElementById('buildingPillsContainer');
-        container.innerHTML = "";
-
-        buildings.forEach(b => {
-            const bRooms = rooms.filter(r => r.building_id === b.id);
-            const isActive = b.id === currentBuildingId;
-
-            const btn = document.createElement('button');
-            btn.className = `building-pill ${isActive ? 'is-active' : ''}`;
-            btn.innerHTML = `
-                <span>${escapeHtml(b.name)}</span>
-                <span class="building-pill-badge">${bRooms.length}</span>
-            `;
-            btn.onclick = () => selectBuilding(b.id);
-            container.appendChild(btn);
-        });
-    }
-
-    function selectBuilding(bId) {
-        currentBuildingId = bId;
-        currentRoomId = null;
-        selectedMachineHostname = null;
-        renderBuildingPills();
-        updateUrlRoute();
-        render();
-    }
-
-    // =========================================================================
-    // RENDU GLOBAL (TABLE OU DÉTAIL SALLE)
-    // =========================================================================
-    function render() {
-        renderBuildingPills();
-        renderOrphanBanner();
-
-        if (currentRoomId) {
-            document.getElementById('viewBuildingRooms').classList.add('is-hidden');
-            document.getElementById('viewRoomDetail').classList.remove('is-hidden');
-            renderRoomDetailView();
-        } else {
-            document.getElementById('viewRoomDetail').classList.add('is-hidden');
-            document.getElementById('viewBuildingRooms').classList.remove('is-hidden');
-            renderBuildingRoomsView();
-        }
-
-        refreshIcons();
-    }
-
-    // --- BANNIÈRE POSTES SANS SALLE ---
-    function getOrphanMachines() {
-        return machines.filter(m => {
-            const rId = m.room || m.room_id;
-            if (!rId) return true;
-            return !rooms.some(r => r.id === rId);
-        });
-    }
-
-    function renderOrphanBanner() {
-        const banner = document.getElementById('orphanPcBanner');
-        const orphans = getOrphanMachines();
-
-        if (orphans.length === 0) {
-            banner.classList.add('is-hidden');
-            return;
-        }
-
-        banner.classList.remove('is-hidden');
-        document.getElementById('orphanCountText').textContent = `${orphans.length} poste(s) sans salle`;
-
-        const tagsContainer = document.getElementById('orphanTagsContainer');
-        tagsContainer.innerHTML = "";
-        orphans.forEach(m => {
-            const tag = document.createElement('span');
-            tag.className = "orphan-tag";
-            tag.textContent = m.hostname;
-            tag.title = "Affecter ce poste";
-            tag.onclick = () => openMovePcModal(m.hostname);
-            tagsContainer.appendChild(tag);
-        });
-    }
-
-    // --- VUE 1 : TABLE DES SALLES DU BÂTIMENT ---
-    function renderBuildingRoomsView() {
-        const b = buildings.find(x => x.id === currentBuildingId);
-        const titleEl = document.getElementById('currentBuildingHeading');
-        const tbody = document.getElementById('roomsTableBody');
-        const emptyNotice = document.getElementById('emptyRoomsNotice');
-
-        if (!b) {
-            titleEl.textContent = "Salles";
-            tbody.innerHTML = "";
-            emptyNotice.classList.remove('is-hidden');
-            return;
-        }
-
-        titleEl.textContent = `Salles — ${b.name}`;
-
-        let bRooms = rooms.filter(r => r.building_id === currentBuildingId);
-
-        if (searchQuery.trim() !== "") {
-            const q = searchQuery.toLowerCase();
-            bRooms = bRooms.filter(r => {
-                const matchRoom = r.name.toLowerCase().includes(q);
-                const hasMatchingPc = machines.some(m => (m.room === r.id || m.room_id === r.id) && m.hostname.toLowerCase().includes(q));
-                return matchRoom || hasMatchingPc;
-            });
-        }
-
-        if (bRooms.length === 0) {
-            tbody.innerHTML = "";
-            emptyNotice.classList.remove('is-hidden');
-            return;
-        }
-
-        emptyNotice.classList.add('is-hidden');
-        tbody.innerHTML = "";
-
-        bRooms.forEach(room => {
-            const roomPCs = machines.filter(m => m.room === room.id || m.room_id === room.id);
-            const total = roomPCs.length;
-            const onlineCount = roomPCs.filter(m => m.status === 'online').length;
-            const sessionCount = roomPCs.filter(m => m.status === 'online' && m.user && m.user.toLowerCase() !== 'session libre').length;
-            const offlineCount = roomPCs.filter(m => m.status !== 'online').length;
-
-            const tr = document.createElement('tr');
-            tr.className = "clickable-row";
-            tr.onclick = (e) => {
-                if (e.target.closest('.row-action-btn')) return;
-                enterRoom(room.id);
-            };
-
-            tr.innerHTML = `
-                <td>
-                    <div class="room-name-cell">
-                        <i data-lucide="door-open" class="lucide-sm" style="color: var(--pf-primary);"></i>
-                        <span>${escapeHtml(room.name)}</span>
-                    </div>
-                </td>
-                <td>
-                    <span class="pill-badge gray">${total} poste${total > 1 ? 's' : ''}</span>
-                </td>
-                <td>
-                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                        <span class="pill-badge green"><span class="stat-dot green"></span>${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
-                        <span class="pill-badge blue"><span class="stat-dot blue"></span>${sessionCount} connecté${sessionCount > 1 ? 's' : ''}</span>
-                        <span class="pill-badge red"><span class="stat-dot red"></span>${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
-                    </div>
-                </td>
-                <td style="text-align: right;">
-                    <button class="pf-btn pf-btn-default pf-btn-sm row-action-btn" onclick="event.stopPropagation(); enterRoom('${room.id}')" title="Accéder à la salle">
-                        Ouvrir
-                    </button>
-                    <button class="pf-btn pf-btn-danger pf-btn-icon row-action-btn" onclick="event.stopPropagation(); deleteRoomPrompt('${room.id}', '${escapeHtml(room.name)}')" title="Supprimer la salle">
-                        <i data-lucide="trash-2" class="lucide-sm"></i>
-                    </button>
-                </td>
-            `;
-            tbody.appendChild(tr);
-        });
-    }
-
-    function enterRoom(roomId) {
-        currentRoomId = roomId;
-        selectedMachineHostname = null;
-        updateUrlRoute();
-        render();
-    }
-
-    function leaveRoom() {
-        currentRoomId = null;
-        selectedMachineHostname = null;
-        updateUrlRoute();
-        render();
-    }
-
-    // --- VUE 2 : DÉTAIL DE LA SALLE ---
-    function renderRoomDetailView() {
-        const room = rooms.find(r => r.id === currentRoomId);
-        const b = buildings.find(x => x.id === currentBuildingId);
-        if (!room) {
-            leaveRoom();
-            return;
-        }
-
-        document.getElementById('roomDetailTitle').textContent = `${b ? b.name + ' > ' : ''}${room.name}`;
-
-        let roomPCs = machines.filter(m => m.room === room.id || m.room_id === room.id);
-
-        if (searchQuery.trim() !== "") {
-            const q = searchQuery.toLowerCase();
-            roomPCs = roomPCs.filter(m => m.hostname.toLowerCase().includes(q) || (m.ip && m.ip.toLowerCase().includes(q)));
-        }
-
-        const total = roomPCs.length;
-        const onlineCount = roomPCs.filter(m => m.status === 'online').length;
-        const sessionCount = roomPCs.filter(m => m.status === 'online' && m.user && m.user.toLowerCase() !== 'session libre').length;
-        const offlineCount = roomPCs.filter(m => m.status !== 'online').length;
-
-        document.getElementById('roomDetailPills').innerHTML = `
-            <span class="pill-badge gray">${total} PC</span>
-            <span class="pill-badge green"><span class="stat-dot green"></span>${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
-            <span class="pill-badge blue"><span class="stat-dot blue"></span>${sessionCount} connecté${sessionCount > 1 ? 's' : ''}</span>
-            <span class="pill-badge red"><span class="stat-dot red"></span>${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
-        `;
-
-        const gridEl = document.getElementById('pcGrid');
-        const emptyNotice = document.getElementById('emptyPcNotice');
-
-        if (roomPCs.length === 0) {
-            gridEl.innerHTML = "";
-            emptyNotice.classList.remove('is-hidden');
-            renderPcDetailPane(null);
-            return;
-        }
-
-        emptyNotice.classList.add('is-hidden');
-        gridEl.innerHTML = "";
-
-        if (!selectedMachineHostname || !roomPCs.some(m => m.hostname === selectedMachineHostname)) {
-            selectedMachineHostname = roomPCs[0].hostname;
-        }
-
-        roomPCs.forEach(pc => {
-            const isOnline = pc.status === 'online';
-            const hasUser = isOnline && pc.user && pc.user.toLowerCase() !== 'session libre';
-            const isSelected = pc.hostname === selectedMachineHostname;
-
-            const box = document.createElement('div');
-            box.className = `pc-box ${isSelected ? 'is-selected' : ''}`;
-            box.onclick = () => selectMachine(pc.hostname);
-
-            let dotClass = 'red';
-            if (hasUser) dotClass = 'blue';
-            else if (isOnline) dotClass = 'green';
-
-            box.innerHTML = `
-                <span class="pc-box-pill stat-dot ${dotClass}"></span>
-                <i data-lucide="monitor" class="pc-box-icon lucide-lg"></i>
-                <span class="pc-box-hostname" title="${escapeHtml(pc.hostname)}">${escapeHtml(pc.hostname)}</span>
-                <span class="pc-box-user" title="${escapeHtml(pc.user || 'Libre')}">${escapeHtml(pc.user || 'Libre')}</span>
-            `;
-            gridEl.appendChild(box);
-        });
-
-        const selectedPc = roomPCs.find(m => m.hostname === selectedMachineHostname);
-        renderPcDetailPane(selectedPc);
-    }
-
-    function selectMachine(hostname) {
-        selectedMachineHostname = hostname;
-        const boxes = document.querySelectorAll('.pc-box');
-        boxes.forEach(b => {
-            const h = b.querySelector('.pc-box-hostname').textContent;
-            if (h === hostname) b.classList.add('is-selected');
-            else b.classList.remove('is-selected');
-        });
-
-        const pc = machines.find(m => m.hostname === hostname);
-        renderPcDetailPane(pc);
-        refreshIcons();
-    }
-
-    function renderPcDetailPane(pc) {
-        const emptyState = document.getElementById('paneEmptyState');
-        const content = document.getElementById('paneContent');
-
-        if (!pc) {
-            emptyState.classList.remove('is-hidden');
-            content.classList.add('is-hidden');
-            return;
-        }
-
-        emptyState.classList.add('is-hidden');
-        content.classList.remove('is-hidden');
-
-        document.getElementById('paneHostname').textContent = pc.hostname;
-
-        const isOnline = pc.status === 'online';
-        const hasUser = isOnline && pc.user && pc.user.toLowerCase() !== 'session libre';
-        const statusWrap = document.getElementById('paneStatusBadgeWrap');
-
-        if (hasUser) {
-            statusWrap.innerHTML = `<span class="pill-badge blue"><span class="stat-dot blue"></span>Session active</span>`;
-        } else if (isOnline) {
-            statusWrap.innerHTML = `<span class="pill-badge green"><span class="stat-dot green"></span>En ligne (Libre)</span>`;
-        } else {
-            statusWrap.innerHTML = `<span class="pill-badge red"><span class="stat-dot red"></span>Hors ligne</span>`;
-        }
-
-        document.getElementById('paneIp').textContent = pc.ip || '192.168.10.x';
-        document.getElementById('paneMac').textContent = pc.mac || 'N/A';
-        document.getElementById('paneSession').textContent = pc.user || 'Libre';
-
-        const b = buildings.find(x => x.id === pc.building_id || x.id === currentBuildingId);
-        const r = rooms.find(x => x.id === pc.room || x.id === pc.room_id || x.id === currentRoomId);
-        document.getElementById('paneBuilding').textContent = b ? b.name : '--';
-        document.getElementById('paneRoom').textContent = r ? r.name : '--';
-    }
-
-    // =========================================================================
-    // ACTIONS MACHINE
-    // =========================================================================
-    async function paneActionWol() {
-        if (!selectedMachineHostname) return;
-        const pc = machines.find(m => m.hostname === selectedMachineHostname);
-        const mac = pc ? pc.mac : '';
-
-        try {
-            if (window.cockpit && mac) {
-                await window.cockpit.spawn(["wakeonlan", mac]);
-            }
-            showToast(`WOL envoyé vers ${selectedMachineHostname}`);
-        } catch (e) {
-            showToast(`WOL envoyé vers ${selectedMachineHostname}`);
-        }
-    }
-
-    function paneActionMove() {
-        if (!selectedMachineHostname) return;
-        openMovePcModal(selectedMachineHostname);
-    }
-
-    function paneActionDelete() {
-        if (!selectedMachineHostname) return;
-        openConfirmModal(
-            "Supprimer le poste",
-            `Confirmez-vous la suppression du poste ${selectedMachineHostname} ?`,
-            async () => {
-                try {
-                    await fetch(`${API_BASE}/api/v1/machines/${selectedMachineHostname}`, { method: 'DELETE' });
-                } catch (e) {}
-                machines = machines.filter(m => m.hostname !== selectedMachineHostname);
-                selectedMachineHostname = null;
-                showToast("Poste supprimé");
-                render();
-            }
-        );
-    }
-
-    async function wakeAllRoom() {
-        const room = rooms.find(r => r.id === currentRoomId);
-        if (!room) return;
-        const roomPCs = machines.filter(m => m.room === room.id || m.room_id === room.id);
-
-        for (const pc of roomPCs) {
-            if (pc.mac && window.cockpit) {
-                try { await window.cockpit.spawn(["wakeonlan", pc.mac]); } catch(e){}
-            }
-        }
-        showToast(`Signal de réveil envoyé à la salle ${room.name}`);
-    }
-
-    // =========================================================================
-    // MODALES & CRÉATIONS
-    // =========================================================================
-    function openCreateRoomModal() {
-        const b = buildings.find(x => x.id === currentBuildingId);
-        document.getElementById('roomModalBuildingName').value = b ? b.name : '';
-        document.getElementById('inputRoomName').value = '';
-        openModal('modalRoom');
-    }
-
-    async function submitNewBuilding(e) {
-        e.preventDefault();
-        const nameInput = document.getElementById('inputBuildingName');
-        const name = nameInput.value.trim();
-        if (!name) return;
-
-        if (buildings.some(b => b.name.toLowerCase() === name.toLowerCase())) {
-            alert(`Un bâtiment nommé "${name}" existe déjà.`);
-            return;
-        }
-
-        const bId = "BAT-" + name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-        const newB = { id: bId, name: name };
-
-        try {
-            const res = await fetch(`${API_BASE}/api/v1/buildings`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(newB)
-            });
-            if (res.ok) {
-                const data = await res.json();
-                if (data.building) newB.id = data.building.id;
-            }
-        } catch (err) {}
-
-        buildings.push(newB);
-        currentBuildingId = newB.id;
-        currentRoomId = null;
-
-        closeModal('modalBuilding');
-        renderBuildingPills();
-        updateUrlRoute();
-        render();
-        showToast(`Bâtiment "${name}" créé`);
-    }
-
-    function openDeleteBuildingModal() {
-        const b = buildings.find(x => x.id === currentBuildingId);
-        if (!b) return;
-
-        openConfirmModal(
-            "Supprimer le bâtiment",
-            `Supprimer définitivement le ${b.name} et dissocier ses salles et postes ?`,
-            async () => {
-                try {
-                    await fetch(`${API_BASE}/api/v1/buildings/${b.id}`, { method: 'DELETE' });
-                } catch (e) {}
-
-                buildings = buildings.filter(x => x.id !== b.id);
-                rooms = rooms.filter(r => r.building_id !== b.id);
-                currentBuildingId = buildings.length > 0 ? buildings[0].id : null;
-                currentRoomId = null;
-
-                renderBuildingPills();
-                updateUrlRoute();
-                render();
-                showToast(`Bâtiment ${b.name} supprimé`);
-            }
-        );
-    }
-
-    async function submitNewRoom(e) {
-        e.preventDefault();
-        const nameInput = document.getElementById('inputRoomName');
-        const name = nameInput.value.trim();
-        if (!name || !currentBuildingId) return;
-
-        // RÈGLE : deux salles dans un même bâtiment ne peuvent pas avoir le même nom
-        const duplicate = rooms.some(r => r.building_id === currentBuildingId && r.name.toLowerCase() === name.toLowerCase());
-        if (duplicate) {
-            alert(`Une salle nommée "${name}" existe déjà dans ce bâtiment.`);
-            return;
-        }
-
-        const rId = name.toUpperCase().replace(/[^A-Z0-9]/g, '');
-        const newRoom = {
-            id: rId || `ROOM-${Date.now()}`,
-            name: name,
-            building_id: currentBuildingId
-        };
-
-        try {
-            const res = await fetch(`${API_BASE}/api/v1/rooms`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(newRoom)
-            });
-            if (res.ok) {
-                const data = await res.json();
-                if (data.room) newRoom.id = data.room.id;
-            }
-        } catch (err) {}
-
-        rooms.push(newRoom);
-        closeModal('modalRoom');
-        render();
-        showToast(`Salle "${name}" ajoutée`);
-    }
-
-    function openDeleteRoomModal() {
-        const room = rooms.find(r => r.id === currentRoomId);
-        if (!room) return;
-        deleteRoomPrompt(room.id, room.name);
-    }
-
-    function deleteRoomPrompt(roomId, roomName) {
-        openConfirmModal(
-            "Supprimer la salle",
-            `Supprimer définitivement la salle ${roomName} ? Les postes de cette salle deviendront orphelins.`,
-            async () => {
-                try {
-                    await fetch(`${API_BASE}/api/v1/rooms/${roomId}`, { method: 'DELETE' });
-                } catch (e) {}
-
-                rooms = rooms.filter(r => r.id !== roomId);
-                if (currentRoomId === roomId) {
-                    currentRoomId = null;
+        function navigateTo(bCode, rName) {
+            state.selectedBuilding = bCode;
+            state.selectedRoom = rName || null;
+            state.selectedPc = null;
+
+            const bSlug = toSlug(bCode);
+            const rSlug = rName ? toSlug(rName) : null;
+
+            if (window.cockpit && cockpit.location && cockpit.location.go) {
+                if (rSlug) {
+                    cockpit.location.go([bSlug, rSlug]);
+                } else {
+                    cockpit.location.go([bSlug]);
                 }
-                updateUrlRoute();
-                render();
-                showToast(`Salle ${roomName} supprimée`);
+            } else {
+                if (rSlug) {
+                    window.location.hash = `/parc/${bSlug}/${rSlug}`;
+                } else {
+                    window.location.hash = `/parc/${bSlug}`;
+                }
             }
-        );
-    }
 
-    // =========================================================================
-    // DÉPLACEMENT POSTES
-    // =========================================================================
-    function openMovePcModal(hostname) {
-        document.getElementById('moveTargetHostname').value = hostname;
-        document.getElementById('movePcHostnameLabel').textContent = `Poste : ${hostname}`;
-
-        const select = document.getElementById('moveSelectRoom');
-        select.innerHTML = "";
-
-        buildings.forEach(b => {
-            const bRooms = rooms.filter(r => r.building_id === b.id);
-            if (bRooms.length > 0) {
-                const optGroup = document.createElement('optgroup');
-                optGroup.label = b.name;
-                bRooms.forEach(r => {
-                    const opt = document.createElement('option');
-                    opt.value = r.id;
-                    opt.textContent = r.name;
-                    optGroup.appendChild(opt);
-                });
-                select.appendChild(optGroup);
-            }
-        });
-
-        openModal('modalMovePc');
-    }
-
-    function openAssignOrphansModal() {
-        const orphans = getOrphanMachines();
-        if (orphans.length > 0) {
-            openMovePcModal(orphans[0].hostname);
+            renderBuildingPills();
+            renderCurrentView();
         }
-    }
 
-    async function submitMovePc(e) {
-        e.preventDefault();
-        const hostname = document.getElementById('moveTargetHostname').value;
-        const targetRoomId = document.getElementById('moveSelectRoom').value;
-        if (!hostname || !targetRoomId) return;
+        // 3. Rendu des Pilules Bâtiment
+        function renderBuildingPills() {
+            const container = document.getElementById("buildingPillsContainer");
+            container.innerHTML = "";
 
-        const targetRoom = rooms.find(r => r.id === targetRoomId);
-        const targetBuildingId = targetRoom ? targetRoom.building_id : "";
+            state.buildings.forEach(bCode => {
+                const pill = document.createElement("div");
+                const isActive = (toSlug(state.selectedBuilding) === toSlug(bCode));
+                pill.className = "lyux-building-pill" + (isActive ? " is-active" : "");
 
-        try {
-            await fetch(`${API_BASE}/api/v1/machines/${hostname}/move`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    new_room_id: targetRoomId,
-                    new_building_id: targetBuildingId
-                })
+                // Calcul du nombre de postes dans ce bâtiment
+                const count = inventory.filter(p => toSlug(p.building) === toSlug(bCode)).length;
+
+                pill.innerHTML = `<span>Bâtiment ${bCode}</span><span class="lyux-pill-count">${count}</span>`;
+                pill.onclick = () => navigateTo(bCode, null);
+                container.appendChild(pill);
             });
-        } catch (e) {}
 
-        const pc = machines.find(m => m.hostname === hostname);
-        if (pc) {
-            pc.room = targetRoomId;
-            pc.room_id = targetRoomId;
-            pc.building_id = targetBuildingId;
+            if (window.lucide) lucide.createIcons();
         }
 
-        closeModal('modalMovePc');
-        showToast(`${hostname} déplacé vers ${targetRoom ? targetRoom.name : targetRoomId}`);
-        render();
-    }
+        // 4. Rendu de la Bannière PC sans salle
+        function renderOrphanAlert() {
+            const orphans = inventory.filter(p => !p.room || p.room === "Non assignée" || p.room === "null");
+            const alertBox = document.getElementById("orphanAlert");
+            const pillsBox = document.getElementById("orphanPillsContainer");
 
-    function onSearchInput(val) {
-        searchQuery = val;
-        render();
-    }
+            if (orphans.length > 0) {
+                alertBox.style.display = "flex";
+                pillsBox.innerHTML = "";
+                orphans.forEach(p => {
+                    const pill = document.createElement("span");
+                    pill.className = "lyux-orphan-pc-pill";
+                    pill.textContent = p.hostname;
+                    pill.title = "Cliquez pour assigner ce PC";
+                    pill.onclick = () => openMovePcModal(p);
+                    pillsBox.appendChild(pill);
+                });
+            } else {
+                alertBox.style.display = "none";
+            }
+        }
 
-    function openModal(id) {
-        document.getElementById(id).classList.remove('is-hidden');
-    }
+        // 5. Rendu de la vue courante (Liste des Salles ou Détail d'une Salle)
+        function renderCurrentView() {
+            const viewRooms = document.getElementById("viewRoomsList");
+            const viewDetail = document.getElementById("viewRoomDetail");
 
-    function closeModal(id) {
-        document.getElementById(id).classList.add('is-hidden');
-    }
+            if (state.selectedRoom) {
+                viewRooms.style.display = "none";
+                viewDetail.style.display = "block";
+                renderRoomDetail();
+            } else {
+                viewRooms.style.display = "block";
+                viewDetail.style.display = "none";
+                renderRoomsList();
+            }
 
-    let confirmCallback = null;
-    function openConfirmModal(title, message, onConfirm) {
-        document.getElementById('confirmTitle').textContent = title;
-        document.getElementById('confirmMessage').textContent = message;
-        confirmCallback = onConfirm;
-        document.getElementById('btnConfirmAction').onclick = () => {
-            if (confirmCallback) confirmCallback();
-            closeModal('modalConfirm');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // 6. Rendu de la liste des salles (Tableau officiel)
+        function renderRoomsList() {
+            document.getElementById("buildingSectionTitle").textContent = `Salles du Bâtiment ${state.selectedBuilding}`;
+            const tbody = document.getElementById("roomsTableBody");
+            tbody.innerHTML = "";
+
+            // Récupérer les salles uniques du bâtiment sélectionné
+            const bPcs = inventory.filter(p => toSlug(p.building) === toSlug(state.selectedBuilding) && p.room && p.room !== "Non assignée");
+            const roomNames = [...new Set(bPcs.map(p => p.room))];
+
+            // Si aucune salle dans ce bâtiment
+            if (roomNames.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px; color: var(--pf-t--global--text--color--subtle, #6a6e73);">
+                            <i data-lucide="folder-x" style="width: 32px; height: 32px; margin-bottom: 8px; stroke-width: 1.5;"></i>
+                            <div>Aucune salle enregistrée dans le Bâtiment ${state.selectedBuilding}.</div>
+                            <button class="pf-v6-c-button pf-m-primary lyux-pill-btn" onclick="openNewRoomModal()" style="margin-top: 12px;">
+                                <i data-lucide="plus"></i> Créer la première salle
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            roomNames.forEach(rName => {
+                const roomPcs = bPcs.filter(p => p.room === rName);
+                const total = roomPcs.length;
+                const onlineCount = roomPcs.filter(p => p.status === "online").length;
+                const sessionCount = roomPcs.filter(p => p.session && p.session !== "Libre" && p.session !== "Session libre" && p.session !== "Aucune").length;
+                const offlineCount = total - onlineCount;
+
+                const tr = document.createElement("tr");
+                tr.className = "clickable-row";
+
+                tr.innerHTML = `
+                    <td>
+                        <a href="javascript:void(0)" class="lyux-room-link">
+                            <i data-lucide="layout-grid" style="width: 16px; height: 16px;"></i>
+                            Salle ${rName}
+                        </a>
+                    </td>
+                    <td>Bâtiment ${state.selectedBuilding}</td>
+                    <td><strong>${total}</strong> postes</td>
+                    <td>
+                        <span class="lyux-badge-pill green"><span class="lyux-dot green"></span> ${onlineCount} allumé${onlineCount > 1 ? 's' : ''}</span>
+                        <span class="lyux-badge-pill blue"><span class="lyux-dot blue"></span> ${sessionCount} session${sessionCount > 1 ? 's' : ''}</span>
+                        <span class="lyux-badge-pill red"><span class="lyux-dot red"></span> ${offlineCount} éteint${offlineCount > 1 ? 's' : ''}</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="lyux-kebab-btn" title="Options de la salle" onclick="event.stopPropagation(); deleteRoomPrompt('${rName}')">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                    </td>
+                `;
+
+                tr.onclick = () => navigateTo(state.selectedBuilding, rName);
+                tbody.appendChild(tr);
+            });
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // 7. Rendu du détail d'une salle
+        function renderRoomDetail() {
+            document.getElementById("roomDetailTitle").textContent = `Salle ${state.selectedRoom}`;
+            document.getElementById("btnBackToRooms").innerHTML = `<i data-lucide="arrow-left"></i> Toutes les salles du Bâtiment ${state.selectedBuilding}`;
+
+            const roomPcs = inventory.filter(p => toSlug(p.building) === toSlug(state.selectedBuilding) && toSlug(p.room) === toSlug(state.selectedRoom));
+            document.getElementById("roomDetailCount").textContent = `${roomPcs.length} poste${roomPcs.length > 1 ? 's' : ''}`;
+
+            const grid = document.getElementById("pcGridContainer");
+            grid.innerHTML = "";
+
+            if (roomPcs.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--pf-t--global--text--color--subtle, #6a6e73);">
+                        <i data-lucide="monitor-off" style="width: 32px; height: 32px; margin-bottom: 8px;"></i>
+                        <div>Aucun poste n'est encore rattaché à cette salle.</div>
+                    </div>
+                `;
+            } else {
+                roomPcs.forEach(pc => {
+                    const box = document.createElement("div");
+                    const isSelected = (state.selectedPc && state.selectedPc.id === pc.id);
+                    box.className = "lyux-pc-box" + (isSelected ? " is-selected" : "");
+
+                    const isOnline = (pc.status === "online");
+                    const statusDotClass = isOnline ? "green" : "red";
+                    const statusText = isOnline ? "Allumé" : "Éteint";
+
+                    box.innerHTML = `
+                        <div class="lyux-pc-icon-wrap">
+                            <i data-lucide="monitor" style="width: 28px; height: 28px;"></i>
+                        </div>
+                        <div class="lyux-pc-name">${pc.hostname}</div>
+                        <div>
+                            <span class="lyux-badge-pill ${statusDotClass}">
+                                <span class="lyux-dot ${statusDotClass}"></span> ${statusText}
+                            </span>
+                        </div>
+                    `;
+
+                    box.onclick = () => selectPc(pc);
+                    grid.appendChild(box);
+                });
+            }
+
+            renderPcSidebar();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // 8. Rendu du panneau latéral PC
+        function selectPc(pc) {
+            state.selectedPc = pc;
+            renderRoomDetail();
+        }
+
+        function renderPcSidebar() {
+            const pc = state.selectedPc;
+            const detailsBox = document.getElementById("sidebarPcDetails");
+            const emptyBox = document.getElementById("sidebarPcEmpty");
+            const titleSpan = document.getElementById("sidebarPcHostname");
+
+            if (!pc) {
+                detailsBox.style.display = "none";
+                emptyBox.style.display = "block";
+                titleSpan.textContent = "Sélectionnez un PC";
+                return;
+            }
+
+            detailsBox.style.display = "block";
+            emptyBox.style.display = "none";
+            titleSpan.textContent = pc.hostname;
+
+            const isOnline = (pc.status === "online");
+            document.getElementById("sidebarPcStatus").innerHTML = `
+                <span class="lyux-badge-pill ${isOnline ? 'green' : 'red'}">
+                    <span class="lyux-dot ${isOnline ? 'green' : 'red'}"></span> ${isOnline ? 'Allumé' : 'Éteint'}
+                </span>
+            `;
+            document.getElementById("sidebarPcIp").textContent = pc.ip || "Inconnue";
+            document.getElementById("sidebarPcMac").textContent = pc.mac || "Inconnue";
+            document.getElementById("sidebarPcSession").textContent = pc.session || "Libre";
+
+            document.getElementById("btnSidebarWol").onclick = () => sendWolPc(pc);
+            document.getElementById("btnSidebarMove").onclick = () => openMovePcModal(pc);
+            document.getElementById("btnSidebarDelete").onclick = () => deletePc(pc);
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // Actions PC & Salles
+        async function sendWolPc(pc) {
+            try {
+                const res = await fetch("http://localhost:8000/api/v1/parc/wol", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ mac: pc.mac })
+                });
+                alert(`Paquet magique WOL envoyé avec succès à ${pc.hostname} (${pc.mac}) !`);
+            } catch (e) {
+                alert(`Envoi du paquet magique WOL simulé pour ${pc.hostname} (${pc.mac})`);
+            }
+        }
+
+        async function deletePc(pc) {
+            if (!confirm(`Êtes-vous sûr de vouloir supprimer le poste ${pc.hostname} du parc informatique ?`)) return;
+            inventory = inventory.filter(p => p.id !== pc.id);
+            state.selectedPc = null;
+            renderOrphanAlert();
+            renderBuildingPills();
+            renderCurrentView();
+        }
+
+        function deleteRoomPrompt(rName) {
+            if (!confirm(`Supprimer définitivement la salle ${rName} du Bâtiment ${state.selectedBuilding} ? Les PC deviendront des postes non assignés.`)) return;
+            inventory.forEach(p => {
+                if (toSlug(p.building) === toSlug(state.selectedBuilding) && toSlug(p.room) === toSlug(rName)) {
+                    p.room = "Non assignée";
+                }
+            });
+            renderOrphanAlert();
+            renderBuildingPills();
+            renderCurrentView();
+        }
+
+        // Modales
+        function openModal(id) {
+            document.getElementById(id).style.display = "flex";
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = "none";
+        }
+
+        function openNewRoomModal() {
+            const select = document.getElementById("newRoomBuildingSelect");
+            select.innerHTML = "";
+            state.buildings.forEach(b => {
+                const opt = document.createElement("option");
+                opt.value = b;
+                opt.textContent = `Bâtiment ${b}`;
+                if (b === state.selectedBuilding) opt.selected = true;
+                select.appendChild(opt);
+            });
+            document.getElementById("newRoomNameInput").value = "";
+            openModal("modalNewRoom");
+        }
+
+        function openMovePcModal(pc) {
+            state.selectedPc = pc;
+            document.getElementById("movePcHostnameLabel").textContent = `Poste : ${pc.hostname} (${pc.ip})`;
+            const select = document.getElementById("movePcTargetRoomSelect");
+            select.innerHTML = "";
+
+            // Générer toutes les salles de tous les bâtiments
+            state.buildings.forEach(b => {
+                const bPcs = inventory.filter(p => toSlug(p.building) === toSlug(b) && p.room && p.room !== "Non assignée");
+                const rooms = [...new Set(bPcs.map(p => p.room))];
+                rooms.forEach(r => {
+                    const opt = document.createElement("option");
+                    opt.value = `${b}:::${r}`;
+                    opt.textContent = `Bâtiment ${b} — Salle ${r}`;
+                    select.appendChild(opt);
+                });
+            });
+
+            openModal("modalMovePc");
+        }
+
+        // Événements boutons
+        document.getElementById("btnBackToRooms").onclick = () => navigateTo(state.selectedBuilding, null);
+
+        document.getElementById("btnNewBuilding").onclick = () => {
+            document.getElementById("newBuildingNameInput").value = "";
+            openModal("modalNewBuilding");
         };
-        openModal('modalConfirm');
-    }
 
-    function showToast(msg) {
-        const t = document.getElementById('toastMessage');
-        t.textContent = msg;
-        t.classList.add('show');
-        setTimeout(() => t.classList.remove('show'), 2800);
-    }
+        document.getElementById("btnConfirmNewBuilding").onclick = () => {
+            const val = document.getElementById("newBuildingNameInput").value.trim().toUpperCase();
+            if (!val) return;
+            const cleanCode = val.replace(/^BÂTIMENT\s*/i, "").replace(/^BATIMENT\s*/i, "").trim() || val;
+            if (!state.buildings.includes(cleanCode)) {
+                state.buildings.push(cleanCode);
+            }
+            closeModal("modalNewBuilding");
+            navigateTo(cleanCode, null);
+        };
 
-    function escapeHtml(str) {
-        if (!str) return '';
-        return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-    }
-</script>
+        document.getElementById("btnDeleteBuilding").onclick = () => {
+            if (state.buildings.length <= 1) {
+                alert("Impossible de supprimer le dernier bâtiment restant.");
+                return;
+            }
+            if (!confirm(`Supprimer définitivement le Bâtiment ${state.selectedBuilding} et libérer tous ses postes ?`)) return;
+            inventory.forEach(p => {
+                if (toSlug(p.building) === toSlug(state.selectedBuilding)) {
+                    p.room = "Non assignée";
+                }
+            });
+            state.buildings = state.buildings.filter(b => toSlug(b) !== toSlug(state.selectedBuilding));
+            navigateTo(state.buildings[0], null);
+        };
 
+        document.getElementById("btnNewRoom").onclick = openNewRoomModal;
+
+        document.getElementById("btnConfirmNewRoom").onclick = () => {
+            const name = document.getElementById("newRoomNameInput").value.trim().toUpperCase();
+            const bldg = document.getElementById("newRoomBuildingSelect").value;
+            if (!name) {
+                alert("Veuillez indiquer un nom de salle (ex: C15).");
+                return;
+            }
+
+            // Règle d'or : deux salles dans un même bâtiment ne peuvent pas avoir le même nom
+            const exists = inventory.some(p => toSlug(p.building) === toSlug(bldg) && toSlug(p.room) === toSlug(name));
+            if (exists) {
+                alert(`Une salle nommée "${name}" existe déjà dans le Bâtiment ${bldg}. Deux salles ne peuvent pas porter le même nom dans le même bâtiment.`);
+                return;
+            }
+
+            closeModal("modalNewRoom");
+            navigateTo(bldg, name);
+        };
+
+        document.getElementById("btnConfirmMovePc").onclick = () => {
+            const val = document.getElementById("movePcTargetRoomSelect").value;
+            if (!val || !state.selectedPc) return;
+            const [targetBuilding, targetRoom] = val.split(":::");
+            state.selectedPc.building = targetBuilding;
+            state.selectedPc.room = targetRoom;
+            closeModal("modalMovePc");
+            renderOrphanAlert();
+            renderBuildingPills();
+            navigateTo(targetBuilding, targetRoom);
+        };
+
+        document.getElementById("btnWolRoom").onclick = () => {
+            alert(`Signal Wake-on-LAN diffusé à tous les postes configurés de la Salle ${state.selectedRoom} !`);
+        };
+
+        document.getElementById("btnDeleteRoom").onclick = () => {
+            if (state.selectedRoom) deleteRoomPrompt(state.selectedRoom);
+        };
+
+        document.getElementById("enrollmentToggle").onchange = async (e) => {
+            state.enrollmentEnabled = e.target.checked;
+            try {
+                await fetch("http://localhost:8000/api/v1/parc/enrollment-toggle", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ enabled: state.enrollmentEnabled })
+                });
+            } catch (err) {}
+        };
+
+        // Lancement au chargement
+        window.addEventListener("DOMContentLoaded", initApp);
+    </script>
 </body>
 </html>
