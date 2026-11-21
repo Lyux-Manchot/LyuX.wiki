@@ -123,10 +123,10 @@ Item {
             anchors.fill: clock
             source: clock
             visible: !softwareRendering
-            radius: 6
-            samples: 14
-            spread: 0.3
-            color : "black" // shadows should always be black
+            radius: 18
+            samples: 28
+            spread: 0.05
+            color : "#50000000"
             Behavior on opacity {
                 OpacityAnimator {
                     duration: Kirigami.Units.veryLongDuration * 2
@@ -135,12 +135,20 @@ Item {
             }
         }
 
-        Clock {
+        LyuxClock {
             id: clock
             property Item shadow: clockShadow
-            visible: y > 0
+            visible: true
             anchors.horizontalCenter: parent.horizontalCenter
-            y: (userListComponent.userList.y + mainStack.y)/2 - height/2
+            y: loginScreenRoot.uiVisible 
+                ? Math.max(64, (mainStack.y > 0 ? (mainStack.y - height) / 2 : root.height * 0.10))
+                : (root.height * 0.18)
+            Behavior on y {
+                NumberAnimation {
+                    duration: 350
+                    easing.type: Easing.OutCubic
+                }
+            }
             Layout.alignment: Qt.AlignBaseline
         }
 
