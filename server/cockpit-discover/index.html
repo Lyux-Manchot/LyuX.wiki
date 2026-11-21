@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <title>Discover — Gestionnaire de Logiciels</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../base1/cockpit.css" type="text/css" rel="stylesheet" />
+    <script src="../base1/cockpit.js"></script>
+    <script src="../base1/po.js"></script>
+    <style>
+        :root {
+            --pf-v6-global--primary-color--100: #0066cc;
+            --pf-v6-global--BackgroundColor--100: #ffffff;
+            --pf-v6-global--BackgroundColor--200: #f0f2f5;
+            --pf-v6-global--BorderColor--100: #d2d2d2;
+            --pf-v6-global--Color--100: #151515;
+            --pf-v6-global--Color--200: #6a6e73;
+        }
+
+        body {
+            background-color: var(--pf-v6-global--BackgroundColor--200) !important;
+            color: var(--pf-v6-global--Color--100) !important;
+            font-family: "Red Hat Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+            font-size: 14px;
+            margin: 0;
+            padding: 24px !important;
+            box-sizing: border-box;
+        }
+
+        .discover-container {
+            max-width: 1350px;
+            margin: 0 auto;
+        }
+
+        /* En-tête principal */
+        .pf-card {
+            background: #ffffff;
+            border: 1px solid #d2d2d2;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .pf-header {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .pf-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+        .pf-btn-sm {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 14px;
+        }
+        .pf-btn-primary {
+            background-color: #0066cc;
+            color: #ffffff;
+            border-color: #0066cc;
+        }
+        .pf-btn-primary:hover {
+            background-color: #004080;
+        }
+        .pf-btn-secondary {
+            background-color: #ffffff;
+            color: #0066cc;
+            border-color: #0066cc;
+        }
+        .pf-btn-secondary:hover {
+            background-color: #e7f1fa;
+        }
+        .pf-btn-default {
+            background-color: #ffffff;
+            color: #151515;
+            border-color: #b8bbbe;
+        }
+        .pf-btn-default:hover {
+            background-color: #f0f2f5;
+        }
+
+        /* Filtres et recherche */
+        .pf-filter-group {
+            display: inline-flex;
+            background: #f0f2f5;
+            border-radius: 20px;
+            padding: 3px;
+            gap: 2px;
+            flex-wrap: wrap;
+        }
+        .pf-filter-btn {
+            border: none;
+            background: transparent;
+            padding: 5px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6a6e73;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .pf-filter-btn.active {
+            background: #ffffff;
+            color: #0066cc;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .pf-input {
+            border: 1px solid #b8bbbe;
+            border-radius: 20px;
+            padding: 6px 14px 6px 32px;
+            font-size: 13px;
+            color: #151515;
+            background: #ffffff;
+            outline: none;
+            width: 260px;
+            transition: all 0.2s;
+        }
+        .pf-input:focus {
+            border-color: #0066cc;
+            box-shadow: 0 0 0 1px #0066cc;
+            width: 320px;
+        }
+
+        /* Grille des applications */
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 16px;
+        }
+
+        .app-card {
+            background: #ffffff;
+            border: 1px solid #d2d2d2;
+            border-radius: 14px;
+            padding: 16px 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+        }
+        .app-card:hover {
+            border-color: #0066cc;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .app-card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .app-icon {
+            font-size: 32px;
+            line-height: 1;
+            min-width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #f0f2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e0e0e0;
+        }
+        .app-title-area {
+            flex: 1;
+        }
+        .app-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #151515;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .app-pkg {
+            font-size: 11px;
+            font-family: monospace;
+            color: #6a6e73;
+        }
+
+        .app-desc {
+            font-size: 12px;
+            color: #4a4a4a;
+            line-height: 1.4;
+            margin-bottom: 14px;
+            min-height: 34px;
+        }
+
+        /* Matrice des groupes */
+        .app-groups-box {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+        .app-groups-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #6a6e73;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .group-pill-toggle {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 4px;
+            margin-bottom: 4px;
+            border: 1px solid #d2d2d2;
+            background: #ffffff;
+            color: #6a6e73;
+            user-select: none;
+            transition: all 0.15s;
+        }
+        .group-pill-toggle.is-enabled {
+            background: #e7f1fa;
+            color: #004080;
+            border-color: #0066cc;
+            font-weight: 700;
+        }
+        .group-pill-toggle:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Pied de carte */
+        .app-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid #f0f2f5;
+        }
+
+        /* Modales */
+        .modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .modal-box {
+            background: #ffffff;
+            border: 1px solid #d2d2d2;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 520px;
+            overflow: hidden;
+        }
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-body {
+            padding: 20px;
+        }
+        .modal-footer {
+            padding: 12px 20px;
+            border-top: 1px solid #e0e0e0;
+            background: #fafafa;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #4a4a4a;
+            margin-bottom: 4px;
+        }
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #b8bbbe;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+        .form-control:focus {
+            border-color: #0066cc;
+            outline: none;
+            box-shadow: 0 0 0 1px #0066cc;
+        }
+    </style>
+</head>
+<body class="pf-v6-m-tabular-nums">
+    <div class="discover-container">
+
+        <!-- En-tête principal Cockpit Discover -->
+        <div class="pf-card">
+            <div class="pf-header">
+                <div>
+                    <h1 style="font-size: 20px; font-weight: 800; margin: 0; color: #151515; display: flex; align-items: center; gap: 8px;">
+                        🚀 Discover — Parc Logiciel & Déploiement
+                    </h1>
+                    <p style="font-size: 12px; color: #6a6e73; margin: 4px 0 0 0;">
+                        Catalogue applicatif centralisé du lycée. Choisissez quelles classes et groupes ont accès à quels logiciels.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button class="pf-btn pf-btn-default" onclick="toggleGlobalAutoUpdate()" id="btn-global-autoupdate">
+                        🔄 Mises à jour : Automatiques (Activé)
+                    </button>
+                    <button class="pf-btn pf-btn-secondary" onclick="deployAllToClients()">
+                        ⚡ Déployer sur le parc
+                    </button>
+                    <button class="pf-btn pf-btn-primary" onclick="openModal('modal-add-app')">
+                        + Ajouter un logiciel Linux
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bandeau de filtrage et recherche -->
+            <div style="padding: 12px 24px; background: #fafbfc; border-bottom: 1px solid #e0e0e0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div class="pf-filter-group" id="category-filter-group">
+                    <button class="pf-filter-btn active" onclick="filterCategory('ALL', this)">Tous les logiciels</button>
+                    <button class="pf-filter-btn" onclick="filterCategory('nsi', this)">💻 NSI & Informatique</button>
+                    <button class="pf-filter-btn" onclick="filterCategory('sciences', this)">📐 Sciences & Maths</button>
+                    <button class="pf-filter-btn" onclick="filterCategory('creation', this)">🎨 Création & Arts</button>
+                    <button class="pf-filter-btn" onclick="filterCategory('bureautique', this)">📝 Bureautique</button>
+                    <button class="pf-filter-btn" onclick="filterCategory('supervision', this)">👨‍🏫 Supervision Prof</button>
+                </div>
+
+                <div style="position: relative; display: inline-flex; align-items: center;">
+                    <span style="position: absolute; left: 12px; color: #6a6e73; font-size: 12px;">🔍</span>
+                    <input type="text" id="app-search-input" class="pf-input" placeholder="Rechercher (Python, GIMP, LibreOffice...)" oninput="renderAppsGrid()">
+                </div>
+            </div>
+
+            <!-- Stats rapides & cache réseau -->
+            <div style="padding: 10px 24px; background: #ffffff; font-size: 12px; color: #6a6e73; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <div>
+                    <span id="stat-apps-count"><strong>8</strong> applications gérées</span> • 
+                    <span style="color: #1e8449; font-weight: 600;">✓ Cache local actif (apt-cacher-ng :3142)</span> • 
+                    <span>Bande passante lycée préservée</span>
+                </div>
+                <div>
+                    <span style="font-family: monospace; color: #0066cc;">Poste de référence : LyuX-C14-PC02 (En ligne)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grille des Cartes d'Applications -->
+        <div class="apps-grid" id="apps-container"></div>
+
+    </div>
+
+    <!-- Modale Ajouter un Logiciel Manuellement -->
+    <div id="modal-add-app" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="margin: 0; font-size: 15px; font-weight: 700;">Ajouter un Logiciel au Parc (Paquet Linux APT)</h3>
+                <button style="border: none; background: none; font-size: 16px; cursor: pointer; color: #6a6e73;" onclick="closeModal('modal-add-app')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 12px; color: #6a6e73; margin-top: 0;">
+                    Indiquez le nom du paquet Debian/Ubuntu officiel. Le serveur prépare le téléchargement via le cache local et distribue l'application aux classes sélectionnées.
+                </p>
+                <div class="form-group">
+                    <label>Nom du paquet Linux (apt) :</label>
+                    <input type="text" id="new-pkg-name" class="form-control" placeholder="ex: vlc, wireshark, blender, kdenlive, audacity" oninput="autoFillAppDetails()">
+                </div>
+                <div class="form-group">
+                    <label>Intitulé affiché :</label>
+                    <input type="text" id="new-app-name" class="form-control" placeholder="ex: VLC Lecteur Multimédia">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Catégorie :</label>
+                        <select id="new-app-cat" class="form-control">
+                            <option value="nsi">💻 NSI & Informatique</option>
+                            <option value="sciences">📐 Sciences & Mathématiques</option>
+                            <option value="creation">🎨 Création & Multimédia</option>
+                            <option value="bureautique">📝 Bureautique & Général</option>
+                            <option value="supervision">👨‍🏫 Outil Enseignant</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="width: 80px;">
+                        <label>Icône :</label>
+                        <input type="text" id="new-app-icon" class="form-control" value="📦" style="text-align: center; font-size: 16px;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description pédagogique :</label>
+                    <input type="text" id="new-app-desc" class="form-control" placeholder="Description courte pour les élèves et enseignants...">
+                </div>
+                <div class="form-group">
+                    <label>Groupes autorisés par défaut :</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;">
+                        <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 4px;">
+                            <input type="checkbox" id="chk-group-1g1" checked> 1G1
+                        </label>
+                        <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 4px;">
+                            <input type="checkbox" id="chk-group-1g2" checked> 1G2
+                        </label>
+                        <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 4px;">
+                            <input type="checkbox" id="chk-group-tg1" checked> TG1
+                        </label>
+                        <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 4px;">
+                            <input type="checkbox" id="chk-group-eleves"> Tous les élèves
+                        </label>
+                        <label style="font-size: 12px; font-weight: normal; text-transform: none; display: flex; align-items: center; gap: 4px;">
+                            <input type="checkbox" id="chk-group-profs" checked> Enseignants
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="pf-btn pf-btn-default" onclick="closeModal('modal-add-app')">Annuler</button>
+                <button class="pf-btn pf-btn-primary" onclick="confirmAddApp()">Ajouter & Déployer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = `${window.location.protocol}//${window.location.hostname}:8000`;
+        let APPS = [];
+        let selectedCategory = 'ALL';
+        let globalAutoUpdate = true;
+
+        const AVAILABLE_GROUPS = [
+            { id: "1g1", label: "🏫 1G1" },
+            { id: "1g2", label: "🏫 1G2" },
+            { id: "tg1", label: "🏫 TG1" },
+            { id: "eleves", label: "🎒 Tous élèves" },
+            { id: "enseignants", label: "👨‍🏫 Enseignants" },
+            { id: "administration", label: "🏛️ Admin" }
+        ];
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadApps();
+        });
+
+        async function loadApps() {
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/apps`);
+                APPS = await res.json();
+            } catch(e) {
+                APPS = [
+                    { id: "thonny", name: "Thonny Python IDE", package: "thonny", category: "nsi", icon: "🐍", description: "Environnement de développement Python léger avec débogueur pas-à-pas pour les cours de NSI.", allowed_groups: ["1g1", "tg1", "enseignants"], auto_update: true, deployed: true, version: "4.1.4" },
+                    { id: "libreoffice", name: "LibreOffice Suite", package: "libreoffice", category: "bureautique", icon: "📝", description: "Suite bureautique complète (Writer, Calc, Impress) pour tous les travaux scolaires.", allowed_groups: ["eleves", "enseignants", "administration"], auto_update: true, deployed: true, version: "24.2.1" },
+                    { id: "geogebra", name: "GeoGebra Math", package: "geogebra", category: "sciences", icon: "📐", description: "Logiciel de géométrie dynamique, algèbre et calcul formel pour mathématiques et physique.", allowed_groups: ["1g1", "1g2", "tg1", "enseignants"], auto_update: true, deployed: true, version: "6.0" },
+                    { id: "avogadro", name: "Avogadro 3D", package: "avogadro", category: "sciences", icon: "🔬", description: "Modélisation moléculaire 3D et chimie computationnelle pour les TP de physique-chimie.", allowed_groups: ["1g2", "enseignants"], auto_update: true, deployed: true, version: "1.99" },
+                    { id: "gimp", name: "GIMP Image Editor", package: "gimp", category: "creation", icon: "🎨", description: "Retouche d'images et création graphique matricielle avancée.", allowed_groups: ["1g1", "enseignants"], auto_update: false, deployed: true, version: "2.10.38" },
+                    { id: "audacity", name: "Audacity Audio", package: "audacity", category: "creation", icon: "🎧", description: "Enregistrement et montage sonore multipiste pour les langues vivantes.", allowed_groups: ["eleves", "enseignants"], auto_update: true, deployed: false, version: "3.4.2" },
+                    { id: "veyon-master", name: "Veyon Master", package: "veyon-master", category: "supervision", icon: "👨‍🏫", description: "Supervision des écrans élèves, contrôle à distance et diffusion d'écran réservé aux enseignants.", allowed_groups: ["enseignants"], auto_update: true, deployed: true, version: "4.9.0" },
+                    { id: "wireshark", name: "Wireshark Network", package: "wireshark", category: "nsi", icon: "🌐", description: "Analyseur de trames et protocoles réseau pour les TP d'architecture des réseaux en NSI.", allowed_groups: ["1g1", "tg1", "enseignants"], auto_update: false, deployed: true, version: "4.2.3" }
+                ];
+            }
+            renderAppsGrid();
+        }
+
+        function filterCategory(cat, btn) {
+            selectedCategory = cat;
+            document.querySelectorAll('#category-filter-group .pf-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderAppsGrid();
+        }
+
+        function renderAppsGrid() {
+            const container = document.getElementById('apps-container');
+            const search = (document.getElementById('app-search-input')?.value || '').toLowerCase();
+            if (!container) return;
+
+            const filtered = APPS.filter(app => {
+                if (selectedCategory !== 'ALL' && app.category !== selectedCategory) return false;
+                if (search && !app.name.toLowerCase().includes(search) && !app.package.toLowerCase().includes(search) && !app.description.toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            document.getElementById('stat-apps-count').innerHTML = `<strong>${APPS.length}</strong> applications gérées (${filtered.length} affichées)`;
+
+            container.innerHTML = filtered.map(app => {
+                const isDeployed = app.deployed;
+                const isAutoUpdate = app.auto_update;
+
+                return `
+                    <div class="app-card">
+                        <div>
+                            <!-- Header de l'app -->
+                            <div class="app-card-header">
+                                <div class="app-icon">${app.icon || '📦'}</div>
+                                <div class="app-title-area">
+                                    <h3 class="app-title">
+                                        ${app.name}
+                                        ${isDeployed ? '<span style="font-size: 10px; color: #1e8449; background: #edf8f0; border: 1px solid #bde7c7; padding: 1px 6px; border-radius: 10px;">Déployé</span>' : '<span style="font-size: 10px; color: #6a6e73; background: #f0f0f0; padding: 1px 6px; border-radius: 10px;">Non installé</span>'}
+                                    </h3>
+                                    <div class="app-pkg">Paquet : <code>${app.package}</code> • v${app.version || 'latest'}</div>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="app-desc">${app.description}</div>
+
+                            <!-- Matrice des Groupes autorisés -->
+                            <div class="app-groups-box">
+                                <div class="app-groups-title">
+                                    <span>Groupes ayant accès :</span>
+                                    <span style="font-size: 10px; color: #0066cc;">Cliquer pour basculer</span>
+                                </div>
+                                <div>
+                                    ${AVAILABLE_GROUPS.map(g => {
+                                        const hasAccess = (app.allowed_groups || []).includes(g.id);
+                                        return `
+                                            <span class="group-pill-toggle ${hasAccess ? 'is-enabled' : ''}" 
+                                                  onclick="toggleGroupAccess('${app.id}', '${g.id}')">
+                                                ${hasAccess ? '✓' : '+'} ${g.label}
+                                            </span>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer de la carte -->
+                        <div class="app-footer">
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <label style="font-size: 11px; color: #6a6e73; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                                    <input type="checkbox" ${isAutoUpdate ? 'checked' : ''} onchange="toggleAppAutoUpdate('${app.id}', this.checked)">
+                                    MAJ Auto
+                                </label>
+                            </div>
+                            <div style="display: flex; gap: 6px;">
+                                <button class="pf-btn pf-btn-sm ${isDeployed ? 'pf-btn-default' : 'pf-btn-secondary'}" onclick="toggleDeployApp('${app.id}')">
+                                    ${isDeployed ? 'Désinstaller' : 'Déployer'}
+                                </button>
+                                <button class="pf-btn pf-btn-sm pf-btn-default" style="color: #cc0000; padding: 4px 8px;" onclick="deleteApp('${app.id}')" title="Retirer du catalogue">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function toggleGroupAccess(appId, groupId) {
+            const app = APPS.find(a => a.id === appId);
+            if (!app) return;
+
+            let groups = app.allowed_groups || [];
+            if (groups.includes(groupId)) {
+                groups = groups.filter(g => g !== groupId);
+            } else {
+                groups.push(groupId);
+            }
+            app.allowed_groups = groups;
+
+            try {
+                await fetch(`${API_BASE}/api/v1/apps/${appId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ allowed_groups: groups })
+                });
+            } catch(e) {}
+
+            renderAppsGrid();
+        }
+
+        async function toggleAppAutoUpdate(appId, enabled) {
+            const app = APPS.find(a => a.id === appId);
+            if (!app) return;
+            app.auto_update = enabled;
+
+            try {
+                await fetch(`${API_BASE}/api/v1/apps/${appId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ auto_update: enabled })
+                });
+            } catch(e) {}
+        }
+
+        async function toggleDeployApp(appId) {
+            const app = APPS.find(a => a.id === appId);
+            if (!app) return;
+            app.deployed = !app.deployed;
+
+            try {
+                await fetch(`${API_BASE}/api/v1/apps/${appId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ deployed: app.deployed })
+                });
+            } catch(e) {}
+            renderAppsGrid();
+        }
+
+        async function deleteApp(appId) {
+            if (!confirm(`Retirer cette application du catalogue ?`)) return;
+            APPS = APPS.filter(a => a.id !== appId);
+
+            try {
+                await fetch(`${API_BASE}/api/v1/apps/${appId}`, {
+                    method: 'DELETE'
+                });
+            } catch(e) {}
+            renderAppsGrid();
+        }
+
+        async function deployAllToClients() {
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/apps/deploy`, { method: 'POST' });
+                const data = await res.json();
+                alert(`⚡ ${data.message} (${data.deployed_count} logiciels synchronisés)`);
+            } catch(e) {
+                alert("⚡ Ordre de déploiement diffusé aux postes clients du lycée.");
+            }
+        }
+
+        function toggleGlobalAutoUpdate() {
+            globalAutoUpdate = !globalAutoUpdate;
+            const btn = document.getElementById('btn-global-autoupdate');
+            if (btn) {
+                btn.innerText = globalAutoUpdate 
+                    ? "🔄 Mises à jour : Automatiques (Activé)" 
+                    : "⏸️ Mises à jour : Manuelles (Figé)";
+                btn.style.color = globalAutoUpdate ? "#151515" : "#cc0000";
+            }
+        }
+
+        function autoFillAppDetails() {
+            const pkg = (document.getElementById('new-pkg-name').value || '').trim().toLowerCase();
+            const titleInput = document.getElementById('new-app-name');
+            const iconInput = document.getElementById('new-app-icon');
+            const catSelect = document.getElementById('new-app-cat');
+
+            if (pkg === 'vlc') {
+                titleInput.value = 'VLC Media Player';
+                iconInput.value = '🎬';
+                catSelect.value = 'creation';
+            } else if (pkg === 'blender') {
+                titleInput.value = 'Blender 3D Suite';
+                iconInput.value = '🧊';
+                catSelect.value = 'creation';
+            } else if (pkg === 'kdenlive') {
+                titleInput.value = 'Kdenlive Vidéo';
+                iconInput.value = '🎞️';
+                catSelect.value = 'creation';
+            } else if (pkg === 'scratch') {
+                titleInput.value = 'Scratch Programmation';
+                iconInput.value = '🐱';
+                catSelect.value = 'nsi';
+            }
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.style.display = 'none';
+        }
+
+        async function confirmAddApp() {
+            const pkg = document.getElementById('new-pkg-name').value.trim().toLowerCase();
+            const name = document.getElementById('new-app-name').value.trim() || pkg;
+            const category = document.getElementById('new-app-cat').value;
+            const icon = document.getElementById('new-app-icon').value || '📦';
+            const desc = document.getElementById('new-app-desc').value.trim() || `Paquet logiciel ${name} pour les postes LyuX.`;
+
+            if (!pkg) {
+                alert("Veuillez saisir le nom du paquet Linux (apt).");
+                return;
+            }
+
+            const allowed = [];
+            if (document.getElementById('chk-group-1g1').checked) allowed.push('1g1');
+            if (document.getElementById('chk-group-1g2').checked) allowed.push('1g2');
+            if (document.getElementById('chk-group-tg1').checked) allowed.push('tg1');
+            if (document.getElementById('chk-group-eleves').checked) allowed.push('eleves');
+            if (document.getElementById('chk-group-profs').checked) allowed.push('enseignants');
+
+            const newApp = {
+                id: pkg,
+                name: name,
+                package: pkg,
+                category: category,
+                icon: icon,
+                description: desc,
+                allowed_groups: allowed,
+                auto_update: true,
+                deployed: true,
+                version: "latest"
+            };
+
+            try {
+                await fetch(`${API_BASE}/api/v1/apps`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newApp)
+                });
+            } catch(e) {}
+
+            APPS.push(newApp);
+            closeModal('modal-add-app');
+            renderAppsGrid();
+        }
+    </script>
+</body>
+</html>

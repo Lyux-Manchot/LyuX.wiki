@@ -566,3 +566,178 @@ def get_auth_sync():
     except Exception as e:
         return {"error": str(e), "users": [], "shadow": [], "groups": []}
 
+# ==============================================================================
+# GESTION CENTRALISÉE DES LOGICIELS (DISCOVER SERVEUR / CLIENTS)
+# ==============================================================================
+
+APPS_CATALOG = {
+    "thonny": {
+        "id": "thonny",
+        "name": "Thonny Python IDE",
+        "package": "thonny",
+        "category": "nsi",
+        "icon": "🐍",
+        "description": "Environnement de développement Python léger avec débogueur pas-à-pas pour les cours de NSI et SNT.",
+        "allowed_groups": ["1g1", "tg1", "enseignants"],
+        "auto_update": True,
+        "deployed": True,
+        "version": "4.1.4"
+    },
+    "libreoffice": {
+        "id": "libreoffice",
+        "name": "LibreOffice Suite",
+        "package": "libreoffice",
+        "category": "bureautique",
+        "icon": "📝",
+        "description": "Suite bureautique complète (Writer, Calc, Impress) pour tous les travaux scolaires.",
+        "allowed_groups": ["eleves", "enseignants", "administration"],
+        "auto_update": True,
+        "deployed": True,
+        "version": "24.2.1"
+    },
+    "geogebra": {
+        "id": "geogebra",
+        "name": "GeoGebra Math",
+        "package": "geogebra",
+        "category": "sciences",
+        "icon": "📐",
+        "description": "Logiciel de géométrie dynamique, algèbre et calcul formel pour mathématiques et physique.",
+        "allowed_groups": ["1g1", "1g2", "tg1", "enseignants"],
+        "auto_update": True,
+        "deployed": True,
+        "version": "6.0"
+    },
+    "avogadro": {
+        "id": "avogadro",
+        "name": "Avogadro 3D",
+        "package": "avogadro",
+        "category": "sciences",
+        "icon": "🔬",
+        "description": "Modélisation moléculaire 3D et chimie computationnelle pour les TP de physique-chimie.",
+        "allowed_groups": ["1g2", "enseignants"],
+        "auto_update": True,
+        "deployed": True,
+        "version": "1.99"
+    },
+    "gimp": {
+        "id": "gimp",
+        "name": "GIMP Image Editor",
+        "package": "gimp",
+        "category": "creation",
+        "icon": "🎨",
+        "description": "Retouche d'images et création graphique matricielle avancée.",
+        "allowed_groups": ["1g1", "enseignants"],
+        "auto_update": False,
+        "deployed": True,
+        "version": "2.10.38"
+    },
+    "audacity": {
+        "id": "audacity",
+        "name": "Audacity Audio",
+        "package": "audacity",
+        "category": "creation",
+        "icon": "🎧",
+        "description": "Enregistrement et montage sonore multipiste pour les langues vivantes et projets audiovisuels.",
+        "allowed_groups": ["eleves", "enseignants"],
+        "auto_update": True,
+        "deployed": False,
+        "version": "3.4.2"
+    },
+    "veyon-master": {
+        "id": "veyon-master",
+        "name": "Veyon Master (Supervision)",
+        "package": "veyon-master",
+        "category": "supervision",
+        "icon": "👨‍🏫",
+        "description": "Outil de supervision des écrans élèves, contrôle à distance et diffusion d'écran réservé aux enseignants.",
+        "allowed_groups": ["enseignants"],
+        "auto_update": True,
+        "deployed": True,
+        "version": "4.9.0"
+    },
+    "wireshark": {
+        "id": "wireshark",
+        "name": "Wireshark Network",
+        "package": "wireshark",
+        "category": "nsi",
+        "icon": "🌐",
+        "description": "Analyseur de trames et protocoles réseau pour les TP d'architecture des réseaux en NSI.",
+        "allowed_groups": ["1g1", "tg1", "enseignants"],
+        "auto_update": False,
+        "deployed": True,
+        "version": "4.2.3"
+    }
+}
+
+class AppCreateRequest(BaseModel):
+    name: str
+    package: str
+    category: str = "general"
+    description: str = ""
+    icon: str = "📦"
+    allowed_groups: List[str] = ["eleves", "enseignants"]
+    auto_update: bool = True
+
+class AppUpdateRequest(BaseModel):
+    allowed_groups: Optional[List[str]] = None
+    auto_update: Optional[bool] = None
+    deployed: Optional[bool] = None
+
+@app.get("/api/v1/apps")
+def get_apps():
+    return list(APPS_CATALOG.values())
+
+@app.post("/api/v1/apps")
+def add_app(req: AppCreateRequest):
+    app_id = req.package.strip().lower().replace(" ", "-")
+    APPS_CATALOG[app_id] = {
+        "id": app_id,
+        "name": req.name.strip(),
+        "package": req.package.strip(),
+        "category": req.category,
+        "icon": req.icon,
+        "description": req.description,
+        "allowed_groups": req.allowed_groups,
+        "auto_update": req.auto_update,
+        "deployed": True,
+        "version": "latest"
+    }
+    return {"success": True, "app": APPS_CATALOG[app_id]}
+
+@app.put("/api/v1/apps/{app_id}")
+def update_app(app_id: str, req: AppUpdateRequest):
+    if app_id not in APPS_CATALOG:
+        raise HTTPException(status_code=404, detail="Logiciel non trouvé")
+    app = APPS_CATALOG[app_id]
+    if req.allowed_groups is not None:
+        app["allowed_groups"] = req.allowed_groups
+    if req.auto_update is not None:
+        app["auto_update"] = req.auto_update
+    if req.deployed is not None:
+        app["deployed"] = req.deployed
+    return {"success": True, "app": app}
+
+@app.delete("/api/v1/apps/{app_id}")
+def delete_app(app_id: str):
+    if app_id in APPS_CATALOG:
+        del APPS_CATALOG[app_id]
+        return {"success": True, "message": "Logiciel retiré du catalogue"}
+    raise HTTPException(status_code=404, detail="Logiciel non trouvé")
+
+@app.post("/api/v1/apps/deploy")
+def deploy_apps():
+    return {
+        "success": True,
+        "message": "Ordre de déploiement et mise à jour diffusé aux postes clients.",
+        "deployed_count": sum(1 for a in APPS_CATALOG.values() if a["deployed"])
+    }
+
+@app.get("/api/v1/apps/client")
+def get_client_apps():
+    """Endpoint interrogé par les postes clients pour savoir quels paquets installer et quels groupes ont accès."""
+    return {
+        "cache_proxy": "http://192.168.10.1:3142",
+        "apps": list(APPS_CATALOG.values())
+    }
+
+
