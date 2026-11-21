@@ -4,56 +4,195 @@
     <title>Gestion du Parc & Salles — LyuX</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link href="../base1/cockpit.css" type="text/css" rel="stylesheet" />
     <script src="../base1/cockpit.js"></script>
     <script src="../base1/po.js"></script>
+    
+    <!-- Synchronisation officielle avec le gestionnaire de thèmes Cockpit (Shell) -->
+    <script>
+        (function() {
+            function detectTheme() {
+                try {
+                    // 1. Source de vérité absolue : la classe du shell Cockpit parent
+                    if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
+                        return window.parent.document.documentElement.classList.contains("pf-v6-theme-dark");
+                    }
+                } catch (e) {
+                    // Ignorer si sandbox / cross-origin
+                }
+
+                try {
+                    // 2. Lire le stockage Cockpit (Light, Dark, Auto)
+                    var shellStyle = localStorage.getItem("shell:style");
+                    if (shellStyle === "dark") return true;
+                    if (shellStyle === "light") return false;
+
+                    // 3. Mode auto ou indéfini -> aligné sur prefers-color-scheme
+                    if (shellStyle === "auto" || !shellStyle) {
+                        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+                    }
+                } catch (e) {}
+
+                return false;
+            }
+
+            function applyTheme(forceDark) {
+                var isDark = (typeof forceDark === "boolean") ? forceDark : detectTheme();
+                var html = document.documentElement;
+                var body = document.body;
+
+                if (isDark) {
+                    html.classList.add("pf-v6-theme-dark");
+                    html.classList.add("theme-dark");
+                    if (body) {
+                        body.classList.add("pf-v6-theme-dark");
+                        body.classList.add("theme-dark");
+                    }
+                } else {
+                    html.classList.remove("pf-v6-theme-dark");
+                    html.classList.remove("theme-dark");
+                    if (body) {
+                        body.classList.remove("pf-v6-theme-dark");
+                        body.classList.remove("theme-dark");
+                    }
+                }
+            }
+
+            // Application immédiate avant le rendu visuel
+            applyTheme();
+
+            // Observation en temps réel du shell Cockpit parent (changement Light/Dark instantané)
+            try {
+                if (window.parent && window.parent !== window && window.parent.document && window.parent.document.documentElement) {
+                    var observer = new MutationObserver(function() {
+                        applyTheme();
+                    });
+                    observer.observe(window.parent.document.documentElement, {
+                        attributes: true,
+                        attributeFilter: ["class"]
+                    });
+                }
+            } catch (e) {}
+
+            // Écouter les événements Cockpit
+            window.addEventListener("storage", function(e) {
+                if (e.key === "shell:style") applyTheme();
+            });
+
+            window.addEventListener("cockpit-style", function(e) {
+                if (e && e.detail && e.detail.style) {
+                    if (e.detail.style === "dark") applyTheme(true);
+                    else if (e.detail.style === "light") applyTheme(false);
+                    else applyTheme();
+                }
+            });
+
+            if (window.matchMedia) {
+                window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function() {
+                    applyTheme();
+                });
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+                applyTheme();
+            });
+        })();
+    </script>
+
     <style>
+        /* ==========================================================================
+           1. THÈME CLAIR (Défaut Cockpit PatternFly 6)
+           ========================================================================== */
         :root {
             --pf-primary: #0066cc;
             --pf-primary-dark: #004080;
+            --pf-primary-light: #e7f1fa;
+            
             --pf-bg-page: #f0f2f5;
             --pf-bg-card: #ffffff;
+            --pf-bg-subtle: #f8f9fa;
+            --pf-bg-hover: #f0f2f5;
+            
             --pf-border: #d2d2d2;
             --pf-border-subtle: #e0e0e0;
+            
             --pf-text-primary: #151515;
             --pf-text-secondary: #6a6e73;
+            --pf-text-muted: #8a8d90;
+            
             --pf-success-bg: #edf8f0;
             --pf-success-text: #1e8449;
             --pf-success-border: #bde7c7;
+            
             --pf-warning-bg: #fdf3e1;
             --pf-warning-text: #b35c00;
             --pf-warning-border: #f8c886;
+            
             --pf-danger-bg: #fdf2f2;
             --pf-danger-text: #c9190b;
             --pf-danger-border: #f5b7b1;
+            
             --pf-badge-bg: #e7f1fa;
             --pf-badge-text: #004080;
+            --pf-badge-gray-bg: #f0f0f0;
+            --pf-badge-gray-text: #4f5255;
+            
+            --pf-input-bg: #ffffff;
+            --pf-input-border: #b8bbbe;
+            --pf-switch-bg: #8a8d90;
+            --pf-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            --pf-modal-backdrop: rgba(0, 0, 0, 0.45);
         }
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --pf-primary: #39a5dc;
-                --pf-primary-dark: #70c4ec;
-                --pf-bg-page: #151515;
-                --pf-bg-card: #1f1f1f;
-                --pf-border: #3c3f42;
-                --pf-border-subtle: #2b2d30;
-                --pf-text-primary: #f0f0f0;
-                --pf-text-secondary: #a0a0a0;
-                --pf-success-bg: #1c3829;
-                --pf-success-text: #5cb85c;
-                --pf-success-border: #2e6945;
-                --pf-warning-bg: #3d2a10;
-                --pf-warning-text: #f0ad4e;
-                --pf-warning-border: #7a5015;
-                --pf-danger-bg: #3b1919;
-                --pf-danger-text: #d9534f;
-                --pf-danger-border: #732626;
-                --pf-badge-bg: #1e3a5f;
-                --pf-badge-text: #90c2f2;
-            }
+        /* ==========================================================================
+           2. THÈME SOMBRE (Cockpit Dark Mode : activé par .pf-v6-theme-dark)
+           ========================================================================== */
+        html.pf-v6-theme-dark,
+        html.theme-dark,
+        :root.pf-v6-theme-dark,
+        body.pf-v6-theme-dark {
+            --pf-primary: #39a5dc;
+            --pf-primary-dark: #70c4ec;
+            --pf-primary-light: #1e3a5f;
+            
+            --pf-bg-page: #0f1214;
+            --pf-bg-card: #1b1d21;
+            --pf-bg-subtle: #212427;
+            --pf-bg-hover: #292d32;
+            
+            --pf-border: #36373a;
+            --pf-border-subtle: #2b2d30;
+            
+            --pf-text-primary: #f0f0f0;
+            --pf-text-secondary: #a0a0a0;
+            --pf-text-muted: #707070;
+            
+            --pf-success-bg: #1c3829;
+            --pf-success-text: #5cb85c;
+            --pf-success-border: #2e6945;
+            
+            --pf-warning-bg: #3d2a10;
+            --pf-warning-text: #f0ad4e;
+            --pf-warning-border: #7a5015;
+            
+            --pf-danger-bg: #3b1919;
+            --pf-danger-text: #d9534f;
+            --pf-danger-border: #732626;
+            
+            --pf-badge-bg: #1e3a5f;
+            --pf-badge-text: #90c2f2;
+            --pf-badge-gray-bg: #2b2d30;
+            --pf-badge-gray-text: #d2d2d2;
+            
+            --pf-input-bg: #212427;
+            --pf-input-border: #444548;
+            --pf-switch-bg: #55585b;
+            --pf-shadow: 0 2px 8px rgba(0,0,0,0.35);
+            --pf-modal-backdrop: rgba(0, 0, 0, 0.70);
         }
 
+        /* ==========================================================================
+           3. BASE & STRUCTURE GLOBALE
+           ========================================================================== */
         body {
             background-color: var(--pf-bg-page) !important;
             color: var(--pf-text-primary) !important;
@@ -62,6 +201,7 @@
             margin: 0;
             padding: 24px !important;
             box-sizing: border-box;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         .parc-container {
@@ -81,7 +221,8 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 16px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            box-shadow: var(--pf-shadow);
+            transition: background 0.2s ease, border-color 0.2s ease;
         }
 
         .pf-title-group {
@@ -110,7 +251,6 @@
             background: var(--pf-border-subtle);
         }
 
-        /* Contrôles du haut */
         .pf-controls-group {
             display: flex;
             align-items: center;
@@ -151,7 +291,7 @@
             border-color: var(--pf-primary);
         }
         .pf-btn-secondary:hover {
-            background-color: var(--pf-badge-bg);
+            background-color: var(--pf-primary-light);
         }
 
         .pf-btn-default {
@@ -160,7 +300,7 @@
             border-color: var(--pf-border);
         }
         .pf-btn-default:hover {
-            background-color: var(--pf-border-subtle);
+            background-color: var(--pf-bg-hover);
         }
 
         .pf-btn-danger {
@@ -187,11 +327,11 @@
             font-size: 12px;
         }
 
-        /* Champs formulaire & Select */
+        /* Champs formulaire & Selects */
         .pf-select, .pf-input {
-            background-color: var(--pf-bg-card);
+            background-color: var(--pf-input-bg);
             color: var(--pf-text-primary);
-            border: 1px solid var(--pf-border);
+            border: 1px solid var(--pf-input-border);
             border-radius: 4px;
             padding: 7px 12px;
             font-size: 13px;
@@ -209,7 +349,7 @@
             min-width: 260px;
         }
 
-        /* Toggle Switch Enrôlement */
+        /* Interrupteur d'Enrôlement */
         .pf-switch-card {
             display: inline-flex;
             align-items: center;
@@ -259,7 +399,7 @@
             position: absolute;
             cursor: pointer;
             top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #8a8d90;
+            background-color: var(--pf-switch-bg);
             transition: .2s;
             border-radius: 20px;
         }
@@ -271,7 +411,7 @@
             width: 14px;
             left: 3px;
             bottom: 3px;
-            background-color: white;
+            background-color: #ffffff;
             transition: .2s;
             border-radius: 50%;
         }
@@ -284,14 +424,15 @@
             transform: translateX(16px);
         }
 
-        /* Panneau Salles & Onglets */
+        /* Cartes et Panneaux PatternFly */
         .pf-card {
             background: var(--pf-bg-card);
             border: 1px solid var(--pf-border);
             border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            box-shadow: var(--pf-shadow);
             margin-bottom: 20px;
             overflow: hidden;
+            transition: background 0.2s ease, border-color 0.2s ease;
         }
 
         .pf-card-header {
@@ -320,7 +461,7 @@
             flex-wrap: wrap;
             gap: 4px;
             padding: 10px 16px;
-            background: var(--pf-bg-page);
+            background: var(--pf-bg-subtle);
             border-bottom: 1px solid var(--pf-border-subtle);
         }
 
@@ -350,7 +491,7 @@
             border-color: var(--pf-border);
             border-bottom-color: var(--pf-bg-card);
             font-weight: 700;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            box-shadow: var(--pf-shadow);
         }
 
         .pf-tab-badge {
@@ -362,7 +503,7 @@
             border-radius: 10px;
         }
 
-        /* Zone détails de la salle */
+        /* Détails de la Salle */
         .room-details-bar {
             padding: 14px 18px;
             border-bottom: 1px solid var(--pf-border-subtle);
@@ -399,12 +540,13 @@
         .pf-badge-info {
             background: var(--pf-badge-bg);
             color: var(--pf-badge-text);
-            border-color: #b8d7f2;
+            border-color: var(--pf-border-subtle);
         }
 
         .pf-badge-gray {
-            background: var(--pf-border-subtle);
-            color: var(--pf-text-secondary);
+            background: var(--pf-badge-gray-bg);
+            color: var(--pf-badge-gray-text);
+            border-color: var(--pf-border-subtle);
         }
 
         /* Grille des Machines */
@@ -424,11 +566,12 @@
             flex-direction: column;
             justify-content: space-between;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: var(--pf-shadow);
         }
 
         .machine-card:hover {
             border-color: var(--pf-primary);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
         }
 
         .machine-card-header {
@@ -445,7 +588,7 @@
             font-family: "Red Hat Mono", monospace;
         }
 
-        /* Statuts en ligne / hors ligne PatternFly */
+        /* Statuts en ligne / hors ligne */
         .status-pill {
             display: inline-flex;
             align-items: center;
@@ -463,9 +606,9 @@
         }
 
         .status-pill.offline {
-            background: var(--pf-border-subtle);
+            background: var(--pf-badge-gray-bg);
             color: var(--pf-text-secondary);
-            border: 1px solid var(--pf-border);
+            border: 1px solid var(--pf-border-subtle);
         }
 
         .status-dot {
@@ -490,7 +633,7 @@
         }
 
         .machine-meta-table td {
-            padding: 2px 0;
+            padding: 3px 0;
         }
 
         .machine-meta-table td.label {
@@ -537,7 +680,7 @@
         .pf-modal-backdrop {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
+            background: var(--pf-modal-backdrop);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -550,7 +693,7 @@
             border-radius: 8px;
             width: 100%;
             max-width: 480px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
             overflow: hidden;
             animation: fadeIn 0.15s ease-out;
         }
@@ -600,7 +743,7 @@
         .pf-modal-footer {
             padding: 14px 20px;
             border-top: 1px solid var(--pf-border-subtle);
-            background: var(--pf-bg-page);
+            background: var(--pf-bg-subtle);
             display: flex;
             align-items: center;
             justify-content: flex-end;
@@ -632,7 +775,7 @@
         }
     </style>
 </head>
-<body>
+<body class="pf-v6-m-tabular-nums">
 
 <div class="parc-container">
 
