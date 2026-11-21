@@ -740,4 +740,36 @@ def get_client_apps():
         "apps": list(APPS_CATALOG.values())
     }
 
+CLIENT_STORAGE_REPORTS = {}
+
+class ClientUserStat(BaseModel):
+    username: str
+    login_count: int = 1
+    last_login: Optional[str] = None
+    is_frequent: bool = False
+    local_cache_mb: float = 0.0
+
+class ClientStorageReport(BaseModel):
+    hostname: str
+    disk_total_gb: float
+    disk_used_gb: float
+    disk_free_gb: float
+    disk_percent: int
+    users: List[ClientUserStat] = []
+    cleaned_space_mb: float = 0.0
+    last_check: Optional[str] = None
+
+@app.post("/api/v1/clients/storage-report")
+def post_client_storage_report(report: ClientStorageReport):
+    report_dict = report.dict()
+    if not report_dict.get("last_check"):
+        report_dict["last_check"] = datetime.datetime.now().isoformat()
+    CLIENT_STORAGE_REPORTS[report.hostname] = report_dict
+    return {"success": True, "message": "Rapport de stockage enregistré"}
+
+@app.get("/api/v1/clients/storage-report")
+def get_client_storage_reports():
+    return CLIENT_STORAGE_REPORTS
+
+
 

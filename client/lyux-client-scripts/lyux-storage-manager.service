@@ -1,0 +1,13 @@
+[Unit]
+Description=LyuX Client Storage & User Retention Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/lyux-storage-manager
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
