@@ -809,6 +809,53 @@
             text-align: right;
         }
 
+        /* Onglets de navigation principale (Parc / Paramètres) */
+        .lyux-main-tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 2px solid var(--pf-t--global--border--color--default, #e5e5e5);
+            margin-bottom: 18px;
+            padding-bottom: 0px;
+        }
+
+        html.pf-v6-theme-dark .lyux-main-tabs {
+            border-bottom-color: #3b3d40;
+        }
+
+        .lyux-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--pf-t--global--text--color--subtle, #6a6e73);
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.15s ease;
+        }
+
+        .lyux-tab-btn:hover {
+            color: var(--pf-t--global--text--color--regular, #151515);
+        }
+
+        html.pf-v6-theme-dark .lyux-tab-btn:hover {
+            color: #ffffff;
+        }
+
+        .lyux-tab-btn.is-active {
+            color: #0066cc;
+            border-bottom-color: #0066cc;
+        }
+
+        html.pf-v6-theme-dark .lyux-tab-btn.is-active {
+            color: #58a6ff;
+            border-bottom-color: #58a6ff;
+        }
+
         /* 8. Modales Cockpit officielles */
         .lyux-modal-overlay {
             position: fixed;
@@ -862,7 +909,19 @@
         <!-- Conteneur Carte Cockpit avec Rebord Arrondi (Style Comptes & Scolarité) -->
         <div class="lyux-page-card">
 
-            <!-- BANDEAU DES BÂTIMENTS (Exactement comme le sous-bloc "Groupes" de Users) -->
+            <!-- ONGLETS DE NAVIGATION PRINCIPALE (PARC & SALLES / PARAMÈTRES & MISES À JOUR) -->
+            <div class="lyux-main-tabs">
+                <button class="lyux-tab-btn is-active" id="tabBtnParc" onclick="switchMainTab('parc')">
+                    <i data-lucide="layout-grid"></i> Parc & Salles
+                </button>
+                <button class="lyux-tab-btn" id="tabBtnSettings" onclick="switchMainTab('settings')">
+                    <i data-lucide="settings"></i> Paramètres & Mises à jour
+                </button>
+            </div>
+
+            <!-- SECTION CONTENU PARC & SALLES -->
+            <div id="mainSectionParc">
+                <!-- BANDEAU DES BÂTIMENTS (Exactement comme le sous-bloc "Groupes" de Users) -->
             <div class="lyux-subcard-groups">
                 <div class="lyux-subcard-left">
                     <i data-lucide="chevron-right" class="lyux-chevron"></i>
@@ -1007,6 +1066,109 @@
                     </div>
                 </div>
             </div>
+            </div> <!-- Fin #mainSectionParc -->
+
+            <!-- SECTION PARAMÈTRES & GESTION DES MISES À JOUR -->
+            <div id="mainSectionSettings" style="display: none;">
+                <div class="lyux-toolbar-row" style="margin-bottom: 24px;">
+                    <div>
+                        <h2 class="lyux-section-title">Paramètres & Mises à Jour LyuX</h2>
+                        <span style="font-size: 12px; color: var(--pf-t--global--text--color--subtle, #6a6e73);">
+                            Administration du système central, surveillance des versions et distribution des mises à jour aux postes clients.
+                        </span>
+                    </div>
+                    <div class="lyux-toolbar-actions">
+                        <button class="pf-v6-c-button pf-m-primary lyux-pill-btn" id="btnCheckUpdates" onclick="triggerUpdateCheck()">
+                            <i data-lucide="refresh-cw"></i> Vérifier les mises à jour
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grille des cartes paramètres -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 24px;">
+                    <!-- Carte 1 : Système & GitHub -->
+                    <div style="background: var(--pf-t--global--background--color--secondary--default, #fafafa); border: 1px solid var(--pf-t--global--border--color--default, #d2d2d2); border-radius: 12px; padding: 20px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                            <i data-lucide="server" style="color: #0066cc; width: 22px; height: 22px;"></i>
+                            <h3 style="margin: 0; font-size: 15px; font-weight: 700;">Infrastructure LyuX Serveur</h3>
+                        </div>
+                        <div class="lyux-prop-row">
+                            <span class="lyux-prop-label">Version installée</span>
+                            <span class="lyux-prop-value" id="cfgServerVersion">1.0.0</span>
+                        </div>
+                        <div class="lyux-prop-row">
+                            <span class="lyux-prop-label">Build / Révision</span>
+                            <span class="lyux-prop-value" id="cfgServerBuild">20261122</span>
+                        </div>
+                        <div class="lyux-prop-row">
+                            <span class="lyux-prop-label">Dépôt GitHub source</span>
+                            <span class="lyux-prop-value" style="font-size: 11px;">FlowCreativeStudio/OperationManchot</span>
+                        </div>
+                        <div class="lyux-prop-row">
+                            <span class="lyux-prop-label">Statut système</span>
+                            <span class="lyux-badge-pill green" id="cfgServerStatusBadge">
+                                <span class="lyux-dot"></span> À jour
+                            </span>
+                        </div>
+                        <div style="margin-top: 16px;">
+                            <button class="pf-v6-c-button pf-m-secondary lyux-pill-btn" style="width: 100%; justify-content: center;" onclick="applyServerUpdate()">
+                                <i data-lucide="download"></i> Mettre à jour l'Admin Panel & Serveur
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Carte 2 : Distribution & Parc Client -->
+                    <div style="background: var(--pf-t--global--background--color--secondary--default, #fafafa); border: 1px solid var(--pf-t--global--border--color--default, #d2d2d2); border-radius: 12px; padding: 20px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+                            <i data-lucide="monitor" style="color: #1e8449; width: 22px; height: 22px;"></i>
+                            <h3 style="margin: 0; font-size: 15px; font-weight: 700;">Gestion du Parc Client</h3>
+                        </div>
+                        <div class="lyux-prop-row">
+                            <span class="lyux-prop-label">Version cible clients</span>
+                            <span class="lyux-prop-value" id="cfgTargetClientVersion">1.0.0</span>
+                        </div>
+                        <div class="lyux-prop-row">
+                            <span class="lyux-prop-label">Postes synchronisés</span>
+                            <span class="lyux-prop-value" id="cfgSyncCount">100% (Tous à jour)</span>
+                        </div>
+                        <div class="lyux-prop-row">
+                            <span class="lyux-prop-label">Mise en cache paquets (APT)</span>
+                            <span class="lyux-badge-pill green">Actif (Port 3142)</span>
+                        </div>
+                        <div class="lyux-prop-row">
+                            <span class="lyux-prop-label">Mises à jour automatiques</span>
+                            <span class="lyux-badge-pill blue">Planifié (Nuit)</span>
+                        </div>
+                        <div style="margin-top: 16px;">
+                            <button class="pf-v6-c-button pf-m-secondary lyux-pill-btn" style="width: 100%; justify-content: center;" onclick="broadcastClientUpdate()">
+                                <i data-lucide="send"></i> Diffuser un ordre de mise à jour au parc
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tableau de l'état des versions par poste client -->
+                <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 12px;">État des Versions & Mises à Jour du Parc Client</h3>
+                <div class="lyux-table-wrap">
+                    <table class="lyux-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Nom du poste</th>
+                                <th scope="col">Bâtiment / Salle</th>
+                                <th scope="col">Adresse IP</th>
+                                <th scope="col">État réseau</th>
+                                <th scope="col">Version LyuX Client</th>
+                                <th scope="col">Build</th>
+                                <th scope="col">Mise à jour auto</th>
+                                <th scope="col">Statut version</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fleetVersionTableBody">
+                            <!-- Rempli dynamiquement -->
+                        </tbody>
+                    </table>
+                </div>
+            </div> <!-- Fin #mainSectionSettings -->
 
         </div>
     </div>
@@ -1076,6 +1238,9 @@
 
     <!-- LOGIQUE JAVASCRIPT DU GESTIONNAIRE DE PARC ET ROUTAGE COCKPIT -->
     <script>
+        // Configuration API dynamique
+        const API_BASE = "http://" + (window.location.hostname || "192.168.10.1") + ":8000";
+
         // État applicatif
         let state = {
             buildings: ["A", "B", "C", "D", "E", "F", "G"],
@@ -1106,7 +1271,7 @@
         async function initApp() {
             // Fetch initial depuis l'API backend si disponible
             try {
-                const res = await fetch("http://localhost:8000/api/v1/parc/status");
+                const res = await fetch(`${API_BASE}/api/v1/parc/status`);
                 if (res.ok) {
                     const data = await res.json();
                     if (data.buildings && data.buildings.length > 0) {
@@ -1120,6 +1285,17 @@
             } catch (e) {
                 console.log("Mode autonome / données locales");
             }
+
+            // Synchronisation en direct de l'état réel des machines (ping + versions + sessions)
+            try {
+                const resInv = await fetch(`${API_BASE}/api/v1/parc/inventory`);
+                if (resInv.ok) {
+                    const dataInv = await resInv.json();
+                    if (dataInv.machines && dataInv.machines.length > 0) {
+                        inventory = dataInv.machines;
+                    }
+                }
+            } catch (e) {}
 
             // Écouter les changements d'URL Cockpit
             if (window.cockpit) {
@@ -1412,7 +1588,7 @@
         // Actions PC & Salles
         async function sendWolPc(pc) {
             try {
-                const res = await fetch("http://localhost:8000/api/v1/parc/wol", {
+                const res = await fetch(`${API_BASE}/api/v1/parc/wol`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ mac: pc.mac })
@@ -1567,13 +1743,131 @@
         document.getElementById("enrollmentToggle").onchange = async (e) => {
             state.enrollmentEnabled = e.target.checked;
             try {
-                await fetch("http://localhost:8000/api/v1/parc/enrollment-toggle", {
+                await fetch(`${API_BASE}/api/v1/parc/enrollment-toggle`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ enabled: state.enrollmentEnabled })
                 });
             } catch (err) {}
         };
+
+        // GESTION DES ONGLETS PRINCIPAUX & PARAMÈTRES
+        function switchMainTab(tab) {
+            const btnParc = document.getElementById("tabBtnParc");
+            const btnSettings = document.getElementById("tabBtnSettings");
+            const secParc = document.getElementById("mainSectionParc");
+            const secSettings = document.getElementById("mainSectionSettings");
+
+            if (tab === "settings") {
+                btnParc.classList.remove("is-active");
+                btnSettings.classList.add("is-active");
+                secParc.style.display = "none";
+                secSettings.style.display = "block";
+                loadSettingsData();
+            } else {
+                btnSettings.classList.remove("is-active");
+                btnParc.classList.add("is-active");
+                secSettings.style.display = "none";
+                secParc.style.display = "block";
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function loadSettingsData() {
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/system/settings`);
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById("cfgServerVersion").textContent = data.lyux_version || "1.0.0";
+                    document.getElementById("cfgServerBuild").textContent = data.lyux_build || "20261122";
+                    document.getElementById("cfgTargetClientVersion").textContent = data.latest_version || "1.0.0";
+                }
+            } catch (e) {}
+
+            try {
+                const resF = await fetch(`${API_BASE}/api/v1/parc/inventory`);
+                if (resF.ok) {
+                    const dataF = await resF.json();
+                    const tbody = document.getElementById("fleetVersionTableBody");
+                    tbody.innerHTML = "";
+                    if (dataF.machines && dataF.machines.length > 0) {
+                        dataF.machines.forEach(c => {
+                            const tr = document.createElement("tr");
+                            const isUpToDate = c.is_up_to_date;
+                            const isOnline = (c.status === "online");
+                            tr.innerHTML = `
+                                <td><strong>${c.hostname}</strong></td>
+                                <td>Bâtiment ${c.building} (Salle ${c.room})</td>
+                                <td><span style="font-family: monospace;">${c.ip}</span></td>
+                                <td>
+                                    <span class="lyux-badge-pill ${isOnline ? 'green' : 'gray'}">
+                                        <span class="lyux-dot"></span> ${isOnline ? 'Allumé (Actif)' : 'Éteint'}
+                                    </span>
+                                </td>
+                                <td><span style="font-family: monospace;">${c.version}</span></td>
+                                <td><span style="font-family: monospace;">${c.build || '20261122'}</span></td>
+                                <td>
+                                    <span class="lyux-badge-pill ${c.auto_update ? 'blue' : 'gray'}">
+                                        ${c.auto_update ? 'Automatique (Actif)' : 'Désactivé'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="lyux-badge-pill ${isUpToDate ? 'green' : 'red'}">
+                                        <span class="lyux-dot"></span> ${isUpToDate ? 'À jour' : 'Mise à jour requise'}
+                                    </span>
+                                </td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+                        const upCount = dataF.machines.filter(m => m.is_up_to_date).length;
+                        document.getElementById("cfgSyncCount").textContent = `${upCount}/${dataF.machines.length} postes à jour (${Math.round(upCount * 100 / dataF.machines.length)}%)`;
+                    }
+                }
+            } catch (e) {}
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function triggerUpdateCheck() {
+            const btn = document.getElementById("btnCheckUpdates");
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader" class="lyux-spinner"></i> Vérification...`;
+            if (window.lucide) lucide.createIcons();
+
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/system/updates/check`);
+                const data = await res.json();
+                alert(data.message || "Système vérifié avec succès. Tout est à jour.");
+            } catch (e) {
+                alert("Impossible de joindre l'API du serveur central.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="refresh-cw"></i> Vérifier les mises à jour`;
+                if (window.lucide) lucide.createIcons();
+                loadSettingsData();
+            }
+        }
+
+        async function applyServerUpdate() {
+            if (!confirm("Voulez-vous synchroniser et recharger les services de l'Admin Panel et du Serveur LyuX ?")) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/system/updates/apply`, { method: "POST" });
+                const data = await res.json();
+                alert(data.message || "Mise à jour appliquée.");
+            } catch (e) {
+                alert("Erreur lors de l'application de la mise à jour.");
+            }
+        }
+
+        async function broadcastClientUpdate() {
+            if (!confirm("Voulez-vous ordonner à l'ensemble du parc client de lancer la synchronisation de leurs paquets et configurations ?")) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/v1/apps/deploy`, { method: "POST" });
+                const data = await res.json();
+                alert(data.message || "Ordre de mise à jour diffusé à tout le parc client avec succès.");
+            } catch (e) {
+                alert("Erreur de diffusion.");
+            }
+        }
 
         // Lancement au chargement
         window.addEventListener("DOMContentLoaded", initApp);
