@@ -1036,6 +1036,14 @@
                                 <span class="lyux-prop-value" id="sidebarPcStatus">-</span>
                             </div>
                             <div class="lyux-prop-row">
+                                <span class="lyux-prop-label">Version LyuX</span>
+                                <span class="lyux-prop-value" id="sidebarPcVersion">-</span>
+                            </div>
+                            <div class="lyux-prop-row">
+                                <span class="lyux-prop-label">Mise à jour</span>
+                                <span class="lyux-prop-value" id="sidebarPcUpdateStatus">-</span>
+                            </div>
+                            <div class="lyux-prop-row">
                                 <span class="lyux-prop-label">Adresse IP</span>
                                 <span class="lyux-prop-value" id="sidebarPcIp">-</span>
                             </div>
@@ -1375,15 +1383,19 @@
             const container = document.getElementById("buildingPillsContainer");
             container.innerHTML = "";
 
-            state.buildings.forEach(bCode => {
+            state.buildings.forEach(bItem => {
+                const bCode = (typeof bItem === "object" && bItem.name) ? bItem.name : bItem;
                 const pill = document.createElement("div");
                 const isActive = (toSlug(state.selectedBuilding) === toSlug(bCode));
                 pill.className = "lyux-building-pill" + (isActive ? " is-active" : "");
 
-                // Calcul du nombre de postes dans ce bâtiment
-                const count = inventory.filter(p => toSlug(p.building) === toSlug(bCode)).length;
+                // Nettoyer l'affichage pour éviter "Bâtiment Bâtiment A"
+                const cleanLabel = bCode.startsWith("Bâtiment") ? bCode : `Bâtiment ${bCode}`;
 
-                pill.innerHTML = `<span>Bâtiment ${bCode}</span><span class="lyux-pill-count">${count}</span>`;
+                // Calcul du nombre de postes dans ce bâtiment
+                const count = inventory.filter(p => toSlug(p.building) === toSlug(bCode) || toSlug(p.building) === toSlug(bCode.replace(/^Bâtiment\s*/i, ""))).length;
+
+                pill.innerHTML = `<span>${cleanLabel}</span><span class="lyux-pill-count">${count}</span>`;
                 pill.onclick = () => navigateTo(bCode, null);
                 container.appendChild(pill);
             });
@@ -1569,14 +1581,24 @@
             titleSpan.textContent = pc.hostname;
 
             const isOnline = (pc.status === "online");
+            const isUpToDate = (pc.is_up_to_date !== false);
             document.getElementById("sidebarPcStatus").innerHTML = `
                 <span class="lyux-badge-pill ${isOnline ? 'green' : 'red'}">
                     <span class="lyux-dot ${isOnline ? 'green' : 'red'}"></span> ${isOnline ? 'Allumé' : 'Éteint'}
                 </span>
             `;
+            document.getElementById("sidebarPcVersion").innerHTML = `
+                <span style="font-family: monospace; font-weight: 700;">${pc.version || '1.0.0'}</span>
+                <span style="font-size: 11px; color: var(--pf-t--global--text--color--subtle, #6a6e73);"> (Build ${pc.build || '20261122'})</span>
+            `;
+            document.getElementById("sidebarPcUpdateStatus").innerHTML = `
+                <span class="lyux-badge-pill ${isUpToDate ? 'green' : 'red'}">
+                    <span class="lyux-dot"></span> ${isUpToDate ? 'À jour' : 'Mise à jour requise'}
+                </span>
+            `;
             document.getElementById("sidebarPcIp").textContent = pc.ip || "Inconnue";
             document.getElementById("sidebarPcMac").textContent = pc.mac || "Inconnue";
-            document.getElementById("sidebarPcSession").textContent = pc.session || "Libre";
+            document.getElementById("sidebarPcSession").textContent = isOnline ? (pc.session || "Session active") : "Aucune";
 
             document.getElementById("btnSidebarWol").onclick = () => sendWolPc(pc);
             document.getElementById("btnSidebarMove").onclick = () => openMovePcModal(pc);
